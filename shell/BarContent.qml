@@ -10,6 +10,7 @@ Item {
     function here(names) { return names.filter(n => at[n] === "top"); }
 
     Row {
+        id: leftSide
         anchors.left: parent.left
         anchors.verticalCenter: parent.verticalCenter
         spacing: 6
@@ -87,8 +88,17 @@ Item {
         }
     }
 
+    // The clock sits in the middle, is pushed aside when buttons need the
+    // room, and springs back.
     Row {
-        anchors.centerIn: parent
+        id: middle
+        anchors.verticalCenter: parent.verticalCenter
+        x: Math.round(Math.max(leftSide.width + 10,
+            Math.min((parent.width - width) / 2, parent.width - rightSide.width - 10 - width)))
+        Behavior on x {
+            enabled: Settings.animations
+            SpringAnimation { spring: 4; damping: 0.4; epsilon: 0.5 }
+        }
         Repeater {
             model: content.here(["clock"])
             Slot {
@@ -101,6 +111,7 @@ Item {
     }
 
     Row {
+        id: rightSide
         anchors.right: parent.right
         anchors.verticalCenter: parent.verticalCenter
         spacing: 10

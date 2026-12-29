@@ -55,9 +55,31 @@ ShellRoot {
         if (!Settings.tiling) {
             floatedBefore = windows.filter(t => t.lastIpcObject?.floating).map(t => t.address);
             windows.forEach(t => setFloat(t.address, true));
+            calm(windows.filter(t => !floatedBefore.includes(t.address)));
         } else {
             windows.filter(t => !floatedBefore.includes(t.address)).forEach(t => setFloat(t.address, false));
             floatedBefore = [];
+        }
+    }
+
+    // A window that filled the screen gets a normal size; each next one sits a
+    // step further down and to the right.
+    function calm(windows) {
+        const step = ({});
+        for (const t of windows) {
+            const monitor = t.monitor, size = t.lastIpcObject?.size;
+            if (!monitor || !size)
+                continue;
+            const width = monitor.width / monitor.scale, height = monitor.height / monitor.scale;
+            if (size[0] < width * 0.7 && size[1] < height * 0.7)
+                continue;
+            const n = step[monitor.name] ?? 0;
+            step[monitor.name] = (n + 1) % 6;
+            const w = Math.round(width * 0.56), h = Math.round(height * 0.62);
+            const x = Math.round(monitor.x + width * 0.1 + n * 48), y = Math.round(monitor.y + height * 0.1 + n * 40);
+            const window = "window = 'address:0x" + t.address + "' })";
+            Hyprland.dispatch("hl.dsp.window.resize({ x = " + w + ", y = " + h + ", " + window);
+            Hyprland.dispatch("hl.dsp.window.move({ x = " + x + ", y = " + y + ", " + window);
         }
     }
 
@@ -114,6 +136,7 @@ ShellRoot {
     }
 
     LockScreen { id: lockScreen }
+    PasswordPrompt {}
 
     Notifications {}
     Idle { shell: root }
@@ -132,7 +155,7 @@ ShellRoot {
         const line = [0, 1, 2, 4, 6, 8, 10][Settings.border] ?? 2;
         const alpha = Math.round(Math.min(1, 0.6 * value / 50) * 255).toString(16).padStart(2, "0");
         const lua = "hl.config({"
-            + " general = { gaps_in = 4, gaps_out = 6, border_size = " + (halo ? Math.min(line, 1) : line) + ","
+            + " general = { resize_on_border = true, extend_border_grab_area = 12, hover_icon_on_border = true, gaps_in = 4, gaps_out = 6, border_size = " + (halo ? Math.min(line, 1) : line) + ","
             + " col = { active_border = 'rgba(" + colour(Theme.accent) + (halo ? "8c" : "ff") + ")', inactive_border = 'rgb(" + colour(Theme.line) + ")' } },"
             + " decoration = { rounding = " + Math.round(Theme.corner(32)) + ", shadow = { enabled = " + halo
             + ", range = " + Math.max(1, Math.round(14 * value / 50)) + ", render_power = 2,"
