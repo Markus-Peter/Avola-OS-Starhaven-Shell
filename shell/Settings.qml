@@ -25,6 +25,7 @@ Singleton {
     property alias haloTogether: data.haloTogether
     property alias border: data.border          // window line, 0 to 6
     property alias tiling: data.tiling
+    property alias titleBars: data.titleBars    // buttons on every window
     property alias buttonSize: data.buttonSize  // icons, share of the bar height
     property alias sidePanels: data.sidePanels  // the switch over all four
     property alias screens: data.screens        // "main" or "all"
@@ -40,7 +41,8 @@ Singleton {
     property alias surface: data.surface        // background colour
     property alias accent: data.accent
     property alias transparency: data.transparency      // bars and pop-ups, 0 to 100
-    property alias seeWindows: data.seeWindows          // windows, 0 to 40
+    property alias seeActive: data.seeActive            // the window in use, 0 to 90
+    property alias seeInactive: data.seeInactive        // all others, 0 to 90
     property alias blur: data.blur
     property alias wallpaper: data.wallpaper    // "shockwave", "eclipse", "pulsar" or "own"
     property alias wallpaperFolder: data.wallpaperFolder
@@ -60,14 +62,14 @@ Singleton {
     // Where the applets and bars are. "main" is the first screen, "other" the rest.
     readonly property var applets: [
         ["menu", "Avola menu"], ["clock", "Clock"], ["weather", "Weather"],
-        ["terminals", "Terminals"], ["meters", "Meters"]
+        ["terminals", "Terminals"], ["meters", "Meters"], ["plug", "PLUG"]
     ]
     readonly property var zoneNames: ({ top: "Top bar", dock: "Dock", p1: "Panel 1", p2: "Panel 2", p3: "Panel 3", p4: "Panel 4" })
 
     function defaults() {
         const panel = name => ({ on: false, hide: "covered", size: 40, apps: [], name: name });
         return {
-            at: { menu: "top", clock: "top", weather: "top", terminals: "top", meters: "top" },
+            at: { menu: "top", clock: "top", weather: "top", terminals: "top", meters: "top", plug: "top" },
             zones: {
                 top: { on: true, hide: "always", size: 32, apps: [] },
                 dock: { on: true, hide: "covered", size: 46, apps: [] },
@@ -153,7 +155,8 @@ Singleton {
             property string surface: "black"
             property string accent: "red"
             property int transparency: 20
-            property int seeWindows: 0
+            property int seeActive: 0
+            property int seeInactive: 0
             property bool blur: true
             property string wallpaper: "shockwave"
             property string wallpaperFolder: ""
@@ -183,6 +186,7 @@ Singleton {
             property bool haloTogether: true
             property int border: 2
             property bool tiling: true
+            property bool titleBars: false
             property int buttonSize: 60
             property bool sidePanels: true
             property string screens: "main"

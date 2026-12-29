@@ -131,10 +131,16 @@ Column {
         onMoved: v => Settings.transparency = v
     }
     Slider {
-        title: "See-through windows"
-        to: 40
-        value: Settings.seeWindows
-        onMoved: v => Settings.seeWindows = v
+        title: "See-through: the window in use"
+        to: 90
+        value: Settings.seeActive
+        onMoved: v => Settings.seeActive = v
+    }
+    Slider {
+        title: "See-through: all other windows"
+        to: 90
+        value: Settings.seeInactive
+        onMoved: v => Settings.seeInactive = v
     }
     Choice {
         title: "Blur behind see-through parts"

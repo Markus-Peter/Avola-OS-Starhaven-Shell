@@ -27,7 +27,7 @@ Popup {
                     ["Super+Tab", "next workspace"], ["Alt+Tab", "next window"],
                     ["Super+S", "scratchpad"], ["Super+Alt+S", "move to scratchpad"],
                     ["Super+Ctrl+V", "clipboard history"], ["Super+Escape", "power menu"],
-                    ["Super+Ctrl+L", "lock"], ["Super+K", "this list"],
+                    ["Super+Ctrl+L", "lock"], ["Super+A", "dictate: once to start, once to stop"], ["Super+K", "this list"],
                     ["Print", "screenshot of an area"], ["Shift+Print", "screenshot of the screen"],
                     ["Strg+C / Strg+V", "copy and paste"], ["Super+mouse", "move or resize a window"]
                 ]

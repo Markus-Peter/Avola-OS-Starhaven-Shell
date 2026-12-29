@@ -1,6 +1,7 @@
 # Hands the shell's colours to the programs: terminal, GTK programs, dark or
 # light (Firefox and Files follow that), and the mouse pointer.
 # Called by the shell with one argument, a JSON object.
+import configparser
 import json
 import os
 import subprocess
@@ -32,7 +33,7 @@ c = {name: hex6(value) for name, value in look["colours"].items()}
     f"background {c['field']}\nforeground {c['text']}\ncursor {c['accent']}\n"
     f"selection_background {c['accent']}\nselection_foreground {c['onAccent']}\n"
     f"url_color {c['accent']}\nactive_tab_background {c['accent']}\nactive_tab_foreground {c['onAccent']}\n")
-run("pkill", "-USR1", "-x", "kitty")
+run("pkill", "--older", "3", "-USR1", "-x", "kitty")
 
 names = {
     "accent_color": "accent", "accent_bg_color": "accent", "accent_fg_color": "onAccent",
@@ -52,6 +53,37 @@ for version in ("gtk-3.0", "gtk-4.0"):
         file.write_text(css)
 
 interface = "org.gnome.desktop.interface"
+
+# Qt programs: a palette for qt6ct. Its order is Qt's list of colour roles.
+roles = ["text", "card", "line", "line", "window", "line", "text", "onAccent", "text", "field", "window", "window",
+         "accent", "onAccent", "accent", "accent", "card", "window", "card", "text", "text", "accent"]
+normal = ", ".join("#ff" + c[r][1:] for r in roles)
+faded = ", ".join("#" + ("80" if r == "text" else "ff") + c[r][1:] for r in roles)
+qt = config / "qt6ct"
+(qt / "colors").mkdir(parents=True, exist_ok=True)
+(qt / "colors/avola.conf").write_text(
+    f"[ColorScheme]\nactive_colors={normal}\ndisabled_colors={faded}\ninactive_colors={normal}\n")
+icon_theme = subprocess.run(["gsettings", "get", interface, "icon-theme"], capture_output=True, text=True,
+                            check=False).stdout.strip().strip("'") or "Adwaita"
+settings = configparser.RawConfigParser()
+settings.optionxform = str
+settings.read(qt / "qt6ct.conf")
+if not settings.has_section("Appearance"):
+    settings.add_section("Appearance")
+for key, value in {"color_scheme_path": str(qt / "colors/avola.conf"), "custom_palette": "true", "style": "Fusion",
+                   "icon_theme": icon_theme, "standard_dialogs": "xdgdesktopportal"}.items():
+    settings.set("Appearance", key, value)
+# Without a font qt6ct takes one with no name, and every line gets far too tall.
+if not settings.has_section("Fonts"):
+    settings["Fonts"] = {"general": '"Noto Sans,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"',
+                         "fixed": '"Noto Sans Mono,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"'}
+with open(qt / "qt6ct.conf", "w") as file:
+    settings.write(file, space_around_delimiters=False)
+
+# SLIDE, PTLA-portal and PLUG read the roundness here.
+state = Path(os.environ.get("XDG_STATE_HOME") or home / ".local/state") / "avola"
+state.mkdir(parents=True, exist_ok=True)
+(state / "bar-buttons").write_text(f"radius={look['roundness']}\n")
 light = look["mode"] == "light"
 run("gsettings", "set", interface, "color-scheme", "prefer-light" if light else "prefer-dark")
 run("gsettings", "set", interface, "gtk-theme", "Adwaita" if light else "Adwaita-dark")
@@ -65,3 +97,6 @@ if template.is_dir():
     run("gsettings", "set", interface, "cursor-theme", name)
     run("gsettings", "set", interface, "cursor-size", size)
     run("hyprctl", "setcursor", name, size)
+
+# PTLA-portal draws app icons in the theme's colours, if that is switched on there.
+run("ptla", "--retint", "--if-changed", "--accent", c["accent"], "--window", c["window"], "--text", c["text"])

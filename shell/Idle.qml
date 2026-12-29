@@ -9,17 +9,13 @@ Scope {
     required property var shell
 
     // At home, with Caffeine on: the screen rests, no password to come back.
-    function rest(now) {
-        if (Settings.caffeineScreen === "off")
-            Quickshell.execDetached(["hyprctl", "dispatch", "hl.dsp.dpms({ action = '" + (now ? "disable" : "enable") + "' })"]);
-        else if (Settings.caffeineScreen === "saver")
-            idle.shell.saver = now;
-    }
+    // Only real input on the black screen ends it (Saver.qml): Hyprland also
+    // calls it activity when the focus changes, and our own screen does that.
     IdleMonitor {
         enabled: Caffeine.on && Settings.caffeineScreen !== "on"
         timeout: Math.max(1, Settings.caffeineAfter) * 60
         respectInhibitors: true
-        onIsIdleChanged: idle.rest(isIdle)
+        onIsIdleChanged: if (isIdle && idle.shell.resting === "") idle.shell.rest(Settings.caffeineScreen)
     }
 
     IdleMonitor {
