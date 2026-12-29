@@ -6,8 +6,8 @@ Item {
     id: content
     required property var shell
     required property var barScreen
-
-    SystemClock { id: clock; precision: SystemClock.Minutes }
+    readonly property var at: Settings.layoutFor(barScreen).at
+    function here(names) { return names.filter(n => at[n] === "top"); }
 
     Row {
         anchors.left: parent.left
@@ -32,10 +32,15 @@ Item {
             spacing: 2
             anchors.verticalCenter: parent.verticalCenter
             Repeater {
+                // With several screens, each bar shows its own screen's workspaces.
                 model: {
-                    const ids = [1, 2, 3, 4];
+                    const mine = ws => Quickshell.screens.length < 2 || ws.monitor?.name === content.barScreen.name;
+                    const ids = [1, 2, 3, 4].filter(id => {
+                        const ws = Hyprland.workspaces.values.find(w => w.id === id);
+                        return ws ? mine(ws) : Settings.isMain(content.barScreen);
+                    });
                     for (const ws of Hyprland.workspaces.values)
-                        if (ws.id > 4)
+                        if (ws.id > 4 && mine(ws))
                             ids.push(ws.id);
                     return ids.sort((a, b) => a - b);
                 }
@@ -70,31 +75,28 @@ Item {
             }
         }
 
-        AvolaMenu {
-            anchors.verticalCenter: parent.verticalCenter
-            shell: content.shell
-            barScreen: content.barScreen
+        Repeater {
+            model: content.here(["menu"])
+            Slot {
+                required property string modelData
+                anchors.verticalCenter: parent.verticalCenter
+                name: modelData
+                shell: content.shell
+                barScreen: content.barScreen
+            }
         }
     }
 
-    Column {
+    Row {
         anchors.centerIn: parent
-        // A click shows the month.
-        TapHandler { onTapped: content.shell.toggle("calendar", content.barScreen) }
-        Text {
-            anchors.horizontalCenter: parent.horizontalCenter
-            text: Qt.formatDateTime(clock.date, "HH:mm")
-            color: Theme.barText
-            font.pixelSize: 13
-            font.bold: true
-            font.features: ({ "tnum": 1 })
-        }
-        Text {
-            anchors.horizontalCenter: parent.horizontalCenter
-            text: clock.date.toLocaleDateString(Qt.locale("de_AT"), "ddd d. MMM")
-            color: Theme.barText
-            opacity: 0.85
-            font.pixelSize: 10
+        Repeater {
+            model: content.here(["clock"])
+            Slot {
+                required property string modelData
+                name: modelData
+                shell: content.shell
+                barScreen: content.barScreen
+            }
         }
     }
 
@@ -103,15 +105,15 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         spacing: 10
 
-        // Terminal buttons.
-        Applet {
-            anchors.verticalCenter: parent.verticalCenter
-            BarButton {
-                icon: "bar-terminal"
-                onClicked: Quickshell.execDetached(["/usr/bin/bash", Quickshell.shellPath("dropdown-terminal.sh")])
+        Repeater {
+            model: content.here(["weather", "terminals", "meters"])
+            Slot {
+                required property string modelData
+                anchors.verticalCenter: parent.verticalCenter
+                name: modelData
+                shell: content.shell
+                barScreen: content.barScreen
             }
-            // Claude CLI is not in the image yet.
-            BarButton { icon: "bar-chat"; usable: false }
         }
 
         Tray {

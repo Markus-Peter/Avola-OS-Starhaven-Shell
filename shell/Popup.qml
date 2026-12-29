@@ -10,6 +10,7 @@ PanelWindow {
     property alias cardHeight: card.height
     default property alias content: inner.data
     property bool centred: false
+    property bool pinned: false         // stays open, the desktop stays usable
     property string side: "left"        // "left", "middle" or "right", under the bar
     // The tallest a centred card gets; its upper edge stays put while it shrinks.
     property int fullHeight: card.height
@@ -17,12 +18,14 @@ PanelWindow {
     screen: shell.openScreen
     WlrLayershell.namespace: "avola-popup"
     WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
+    WlrLayershell.keyboardFocus: pinned ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.Exclusive
     exclusionMode: ExclusionMode.Ignore
     anchors { top: true; bottom: true; left: true; right: true }
     color: "transparent"
+    mask: Region { item: popup.pinned ? card : everything }
 
     MouseArea {
+        id: everything
         anchors.fill: parent
         onClicked: popup.shell.open = ""
     }

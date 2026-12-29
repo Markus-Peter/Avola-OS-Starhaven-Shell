@@ -7,11 +7,26 @@ import Quickshell.Wayland
 
 PanelWindow {
     id: dock
+    required property var shell
 
+    readonly property var layout: Settings.layoutFor(screen)
+    readonly property var zone: layout.zones.dock
+    readonly property var applets: Settings.applets.map(a => a[0]).filter(a => layout.at[a] === "dock")
     readonly property bool floating: Settings.position === "float"
     readonly property int gap: floating ? Theme.floatGap : 0
-    readonly property int bodyHeight: 46
+    readonly property int bodyHeight: zone.size
+    readonly property int room: Theme.glowRoom(Settings.haloSide)
     readonly property var monitor: Hyprland.monitorFor(screen)
+
+    // Which windows belong in this dock.
+    function counts(t) {
+        const h = hyprWindow(t);
+        if (!h)
+            return true;
+        if (Settings.screens === "all" && Quickshell.screens.length > 1 && h.monitor?.name !== monitor?.name)
+            return false;
+        return Settings.openApps === "all" || minimized(t) || h.workspace?.id === monitor?.activeWorkspace?.id;
+    }
 
     // Pinned apps first, then the other open ones.
     readonly property var items: {
@@ -19,6 +34,8 @@ PanelWindow {
         DesktopEntries.applications.values;
         const open = {};
         for (const t of ToplevelManager.toplevels.values) {
+            if (!counts(t))
+                continue;
             const id = DesktopEntries.heuristicLookup(t.appId)?.id ?? t.appId;
             (open[id] = open[id] ?? []).push(t);
         }
@@ -31,16 +48,9 @@ PanelWindow {
         return list;
     }
 
-    // Does a window on this screen's workspace reach down to the dock?
-    readonly property bool covered: {
-        const workspace = monitor?.activeWorkspace?.id;
-        const top = (monitor?.y ?? 0) + screen.height - bodyHeight - gap;
-        return Hyprland.toplevels.values.some(t => {
-            const info = t.lastIpcObject;
-            return t.workspace?.id === workspace && info?.at !== undefined
-                && info.at[1] + info.size[1] > top;
-        });
-    }
+    readonly property bool covered: zone.hide === "covered" && shell.covered(monitor,
+        (screen.width - implicitWidth) / 2 + room, screen.height - bodyHeight - gap,
+        implicitWidth - 2 * room, bodyHeight)
     function hyprWindow(t) {
         return Hyprland.toplevels.values.find(h => h.wayland === t);
     }
@@ -62,27 +72,18 @@ PanelWindow {
 
     property var menuFor: null          // the icon whose right-click menu is open
     property bool revealed: false
-    readonly property bool shown: Settings.dock === "always" || revealed || menuFor !== null
-        || (Settings.dock === "covered" && !covered)
+    readonly property bool shown: zone.hide === "always" || revealed || menuFor !== null
+        || (zone.hide === "covered" && !covered)
 
     WlrLayershell.namespace: "avola-dock"
     anchors { bottom: true }
-    implicitWidth: Math.max(1, row.width + 20) + 2 * Theme.glow
-    implicitHeight: gap + bodyHeight + Theme.glow
+    implicitWidth: Math.max(1, row.width + 20) + 2 * room
+    implicitHeight: gap + bodyHeight + room
     exclusionMode: ExclusionMode.Normal
-    exclusiveZone: Settings.dock === "always" ? gap + bodyHeight : 0
+    exclusiveZone: zone.hide === "always" ? gap + bodyHeight : 0
     color: "transparent"
-    visible: items.length > 0
+    visible: zone.on && (items.length > 0 || applets.length > 0)
     mask: Region { item: dock.shown ? hover : strip }
-
-    // Hyprland sends no event when a window is moved or resized.
-    Timer {
-        running: Settings.dock === "covered"
-        repeat: true
-        triggeredOnStart: true
-        interval: 700
-        onTriggered: Hyprland.refreshToplevels()
-    }
 
     Item { id: strip; width: parent.width; height: 2; y: parent.height - height }
 
@@ -114,31 +115,34 @@ PanelWindow {
             NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
         }
 
-        Rectangle {
-            x: Theme.glow
+        GlowBox {
+            strength: Settings.haloSide
+            x: dock.room
             y: parent.height - dock.gap - dock.bodyHeight
-            width: parent.width - 2 * Theme.glow
+            width: parent.width - 2 * dock.room
             // On the edge, the lower corners are cut off.
             height: dock.bodyHeight + (dock.floating ? 0 : dock.bodyHeight / 2)
             radius: Theme.corner(dock.bodyHeight)
-            color: Theme.bar
-            border.width: 1
-            border.color: Qt.alpha(Theme.accent, 0.55)
-            layer.enabled: true
-            layer.effect: MultiEffect {
-                shadowEnabled: true
-                shadowColor: Theme.accent
-                shadowBlur: 1
-                blurMax: 24
-                shadowOpacity: 0.85
-            }
         }
 
         Row {
             id: row
             anchors.horizontalCenter: parent.horizontalCenter
             y: parent.height - dock.gap - dock.bodyHeight + 3
+            height: dock.bodyHeight - 6
             spacing: 4
+
+            Repeater {
+                model: dock.applets
+                Slot {
+                    required property string modelData
+                    anchors.verticalCenter: parent.verticalCenter
+                    name: modelData
+                    shell: dock.shell
+                    barScreen: dock.screen
+                    k: dock.bodyHeight / 36
+                }
+            }
 
             Repeater {
                 model: dock.items
@@ -147,16 +151,16 @@ PanelWindow {
                     required property var modelData
                     readonly property var entry: DesktopEntries.byId(modelData.id)
                     readonly property bool active: modelData.windows.some(w => w.activated)
-                    width: 40
-                    height: 40
+                    width: dock.bodyHeight - 6
+                    height: width
                     radius: Theme.corner(height)
                     color: active ? Qt.alpha(Theme.accent, 0.3) : (area.containsMouse ? Theme.line : "transparent")
 
                     Image {
                         anchors.centerIn: parent
-                        width: 28
-                        height: 28
-                        sourceSize: Qt.size(56, 56)
+                        width: Math.round(dock.bodyHeight * 0.6)
+                        height: width
+                        sourceSize: Qt.size(width * 2, width * 2)
                         source: Quickshell.iconPath(app.entry?.icon ?? app.modelData.id, "application-x-executable")
                     }
                     // A short line: open. Faint: all its windows are minimized.

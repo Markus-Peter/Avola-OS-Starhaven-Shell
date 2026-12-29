@@ -2,17 +2,22 @@
 import QtQuick
 
 Rectangle {
-    default property alias content: row.data
-    property alias spacing: row.spacing
+    id: applet
+    default property alias content: grid.data
+    property bool vertical: false
+    property alias spacing: grid.spacing
 
-    implicitWidth: row.implicitWidth + 8
-    implicitHeight: 28
-    radius: Theme.corner(height)
+    implicitWidth: vertical ? 30 : grid.implicitWidth + 8
+    implicitHeight: vertical ? grid.implicitHeight + 8 : 28
+    radius: Theme.corner(28)
     color: Theme.field
 
-    Row {
-        id: row
+    Grid {
+        id: grid
         anchors.centerIn: parent
+        columns: applet.vertical ? 1 : 20
         spacing: 2
+        horizontalItemAlignment: Grid.AlignHCenter
+        verticalItemAlignment: Grid.AlignVCenter
     }
 }

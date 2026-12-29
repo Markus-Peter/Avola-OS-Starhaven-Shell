@@ -8,20 +8,105 @@ Singleton {
     id: root
 
     property bool ready: false
-    property alias topBar: data.topBar          // "always" or "hidden"
-    property alias position: data.position      // "float" or "attach"
+    property alias position: data.position      // "float" or "attach", all bars
     property alias windowHalo: data.windowHalo
     property alias animations: data.animations
     property alias roundness: data.roundness    // 0 (square) to 100 (round)
     property alias barText: data.barText        // "theme" or "partner"
     property alias partner: data.partner
-    property alias dock: data.dock              // "always", "covered" or "hidden"
     property alias pinned: data.pinned
     property alias dnd: data.dnd                // do not disturb
     property alias lockAfter: data.lockAfter    // minutes without input, 0 = never
     property alias sleepAfter: data.sleepAfter
 
+    property alias haloBar: data.haloBar        // 0 to 100, 50 is the standard
+    property alias haloSide: data.haloSide      // dock and side panels
+    property alias haloWindow: data.haloWindow
+    property alias haloTogether: data.haloTogether
+    property alias border: data.border          // window line, 0 to 6
+    property alias tiling: data.tiling
+    property alias buttonSize: data.buttonSize  // icons, share of the bar height
+    property alias sidePanels: data.sidePanels  // the switch over all four
+    property alias screens: data.screens        // "main" or "all"
+    property alias otherBars: data.otherBars    // "same" or "own"
+    property alias openApps: data.openApps      // "all" or "workspace"
+    property alias clockLines: data.clockLines
+    property alias city: data.city              // [name, latitude, longitude]
+    property alias caffeineTimes: data.caffeineTimes    // minutes
+    property alias caffeineScreen: data.caffeineScreen  // "on", "off" or "saver"
+    property alias caffeineAfter: data.caffeineAfter    // minutes
+
     readonly property string dir: Quickshell.env("HOME") + "/.config/avola"
+
+    // Where the applets and bars are. "main" is the first screen, "other" the rest.
+    readonly property var applets: [
+        ["menu", "Avola menu"], ["clock", "Clock"], ["weather", "Weather"],
+        ["terminals", "Terminals"], ["meters", "Meters"]
+    ]
+    readonly property var zoneNames: ({ top: "Top bar", dock: "Dock", p1: "Panel 1", p2: "Panel 2", p3: "Panel 3", p4: "Panel 4" })
+
+    function defaults() {
+        const panel = name => ({ on: false, hide: "covered", size: 40, apps: [], name: name });
+        return {
+            at: { menu: "top", clock: "top", weather: "top", terminals: "top", meters: "top" },
+            zones: {
+                top: { on: true, hide: "always", size: 32, apps: [] },
+                dock: { on: true, hide: "covered", size: 46, apps: [] },
+                p1: panel("Panel 1"), p2: panel("Panel 2"), p3: panel("Panel 3"), p4: panel("Panel 4")
+            }
+        };
+    }
+    function filled(raw) {
+        const out = defaults();
+        if (raw?.at)
+            out.at = JSON.parse(JSON.stringify(raw.at));
+        for (const z in out.zones)
+            Object.assign(out.zones[z], JSON.parse(JSON.stringify(raw?.zones?.[z] ?? {})));
+        return out;
+    }
+    readonly property var main: filled(data.layoutMain)
+    readonly property var other: otherBars === "own" && data.layoutOther ? filled(data.layoutOther) : main
+
+    function isMain(screen) { return screen === Quickshell.screens[0]; }
+    function layoutFor(screen) { return isMain(screen) ? main : other; }
+    function barsOn(screen) { return screens === "all" || isMain(screen); }
+
+    // Change one layout: the function gets a copy to work on.
+    function edit(key, change) {
+        const copy = filled(key === "main" ? data.layoutMain : (data.layoutOther ?? data.layoutMain));
+        change(copy);
+        if (key === "main") {
+            data.layoutMain = copy;
+        } else {
+            data.otherBars = "own";
+            data.screens = "all";
+            data.layoutOther = copy;
+        }
+    }
+    // One place for each applet. Returns where it was before.
+    function place(key, applet, zone) {
+        let before = "";
+        edit(key, l => {
+            before = l.at[applet] ?? "";
+            if (before === zone) {
+                if (applet !== "menu")
+                    delete l.at[applet];
+            } else {
+                l.at[applet] = zone;
+                l.zones[zone].on = true;
+                if (zone.startsWith("p"))
+                    data.sidePanels = true;
+            }
+        });
+        return before;
+    }
+    function isPlaced(applet) { return main.at[applet] !== undefined || other.at[applet] !== undefined; }
+
+    function setHalo(which, value) {
+        if (haloTogether || which === "bar") data.haloBar = value;
+        if (haloTogether || which === "side") data.haloSide = value;
+        if (haloTogether || which === "window") data.haloWindow = value;
+    }
 
     Process {
         running: true
@@ -45,18 +130,34 @@ Singleton {
 
         JsonAdapter {
             id: data
-            property string topBar: "always"
             property string position: "float"
             property bool windowHalo: false
             property bool animations: true
             property int roundness: 100
             property string barText: "theme"
             property int partner: 0
-            property string dock: "covered"
             property var pinned: ["kitty", "org.gnome.Nautilus", "org.mozilla.firefox"]
             property bool dnd: false
             property int lockAfter: 10
             property int sleepAfter: 30
+            property int haloBar: 50
+            property int haloSide: 50
+            property int haloWindow: 50
+            property bool haloTogether: true
+            property int border: 2
+            property bool tiling: true
+            property int buttonSize: 60
+            property bool sidePanels: true
+            property string screens: "main"
+            property string otherBars: "same"
+            property string openApps: "all"
+            property int clockLines: 2
+            property var city: ["Wien", 48.21, 16.37]
+            property var caffeineTimes: [120, 240, 480]
+            property string caffeineScreen: "on"
+            property int caffeineAfter: 10
+            property var layoutMain: null
+            property var layoutOther: null
         }
     }
 }

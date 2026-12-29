@@ -33,9 +33,13 @@ Singleton {
         return side / 2 * Settings.roundness / 100;
     }
 
-    readonly property int barHeight: 32
-    readonly property int sideGap: 16
-    readonly property int floatGap: 8
-    // Room around a bar for its glow.
+    readonly property int barHeight: Settings.main.zones.top.size
+    readonly property int sideGap: 8
+    readonly property int floatGap: 6
+    // Room around a bar for its glow. 50 is the standard strength.
+    function glowRoom(strength) {
+        return Math.round(16 * strength / 50);
+    }
+    // Room in pop-ups and settings.
     readonly property int glow: 16
 }
