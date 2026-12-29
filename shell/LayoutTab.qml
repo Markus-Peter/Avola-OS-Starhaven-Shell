@@ -157,7 +157,7 @@ Column {
             Field {
                 id: nameField
                 width: 200
-                text: tab.zone.name
+                text: tab.zone.name ?? ""
                 hint: "Name, then Enter"
                 onAccepted: name => {
                     tab.change(z => z.name = name.trim() || "Panel");

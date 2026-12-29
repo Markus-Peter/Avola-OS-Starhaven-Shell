@@ -81,6 +81,7 @@ ShellRoot {
         function set(key: string, value: string): void { Settings[key] = JSON.parse(value); }
         function place(applet: string, zone: string): void { Settings.place("main", applet, zone); }
         function tab(name: string): void { root.settingsTab = name; }
+        function hide(zone: string, value: string): void { Settings.edit("main", l => l.zones[zone].hide = value); }
         function window(): void { root.open = ""; root.settingsWindow = !root.settingsWindow; }
         function saver(on: bool): void { root.saver = on; }
     }
@@ -197,7 +198,6 @@ ShellRoot {
     Variants {
         model: root.barScreens
         SidePanels {
-            required property var modelData
             screen: modelData
             shell: root
             rightSide: false
@@ -207,7 +207,6 @@ ShellRoot {
     Variants {
         model: root.barScreens
         SidePanels {
-            required property var modelData
             screen: modelData
             shell: root
             rightSide: true

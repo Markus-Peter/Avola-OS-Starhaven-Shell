@@ -8,8 +8,9 @@ PanelWindow {
     id: window
     required property var shell
     required property bool rightSide
+    required property var modelData     // the screen
 
-    readonly property var layout: Settings.layoutFor(screen)
+    readonly property var layout: Settings.layoutFor(modelData)
     readonly property var monitor: Hyprland.monitorFor(screen)
     readonly property int gap: Settings.position === "float" ? Theme.floatGap : 0
     readonly property int room: Theme.glowRoom(Settings.haloSide)
