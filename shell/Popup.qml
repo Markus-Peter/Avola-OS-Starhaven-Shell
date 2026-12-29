@@ -9,6 +9,9 @@ PanelWindow {
     property alias cardWidth: card.width
     property alias cardHeight: card.height
     default property alias content: inner.data
+    property bool centred: false
+    // The tallest a centred card gets; its upper edge stays put while it shrinks.
+    property int fullHeight: card.height
 
     screen: shell.openScreen
     WlrLayershell.namespace: "avola-popup"
@@ -25,9 +28,9 @@ PanelWindow {
 
     Rectangle {
         id: card
-        x: Theme.sideGap + 8
-        y: Theme.floatGap + Theme.barHeight + 8
-        radius: 16
+        x: popup.centred ? Math.round((parent.width - width) / 2) : Theme.sideGap + 8
+        y: popup.centred ? Math.round((parent.height - popup.fullHeight) / 2) : Theme.floatGap + Theme.barHeight + 8
+        radius: Theme.corner(32)
         color: Theme.card
         border.width: 1
         border.color: Qt.alpha(Theme.accent, 0.7)

@@ -30,7 +30,7 @@ Column {
                 readonly property bool on: row.value === modelData[0]
                 width: label.width + 22
                 height: 28
-                radius: 14
+                radius: Theme.corner(height)
                 color: on ? Theme.accent : Theme.field
                 opacity: modelData[2] ? 1 : 0.35
                 Text {

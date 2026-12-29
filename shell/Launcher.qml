@@ -4,8 +4,11 @@ import Quickshell
 
 Popup {
     id: launcher
-    cardWidth: 360
-    cardHeight: 440
+    cardWidth: 420
+    centred: true
+    fullHeight: 440
+    // Only as tall as the results need.
+    cardHeight: Math.min(fullHeight, 28 + 34 + (apps.length > 0 ? 10 + apps.length * 34 : 0))
 
     readonly property var apps: {
         const wanted = search.text.trim().toLowerCase();
@@ -25,7 +28,7 @@ Popup {
         id: field
         width: parent.width
         height: 34
-        radius: 17
+        radius: Theme.corner(height)
         color: Theme.field
         border.width: 1
         border.color: Theme.line
@@ -73,7 +76,7 @@ Popup {
             required property int index
             width: ListView.view.width
             height: 34
-            radius: 8
+            radius: Theme.corner(height)
             color: ListView.isCurrentItem ? Qt.alpha(Theme.accent, 0.3) : "transparent"
 
             Image {

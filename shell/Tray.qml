@@ -106,7 +106,7 @@ Row {
         Text {
             anchors.verticalCenter: parent.verticalCenter
             text: Math.round(UPower.displayDevice.percentage * 100) + "%"
-            color: Theme.text
+            color: Theme.barText
             font.pixelSize: 11
         }
     }

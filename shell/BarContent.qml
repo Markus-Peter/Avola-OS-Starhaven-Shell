@@ -14,17 +14,13 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         spacing: 6
 
-        // Start button: the Avola mark in its own colours.
+        // Start button: the Avola mark. The ring takes the bar's text colour,
+        // the inner arch the theme colour.
         Item {
             width: 28
             height: 28
-            Image {
-                anchors.centerIn: parent
-                width: 24
-                height: 24
-                sourceSize: Qt.size(48, 48)
-                source: Qt.resolvedUrl("icons/start.svg")
-            }
+            Icon { anchors.centerIn: parent; width: 24; height: 24; name: "start-ring"; colour: Theme.barText }
+            Icon { anchors.centerIn: parent; width: 24; height: 24; name: "start-core" }
             MouseArea {
                 anchors.fill: parent
                 onClicked: content.shell.toggle("launcher", content.barScreen)
@@ -33,7 +29,7 @@ Item {
 
         // Four workspaces, and more while they are in use.
         Row {
-            spacing: 4
+            spacing: 2
             anchors.verticalCenter: parent.verticalCenter
             Repeater {
                 model: {
@@ -51,14 +47,12 @@ Item {
                     readonly property bool used: (workspace?.toplevels.values.length ?? 0) > 0
                     width: 34
                     height: 24
-                    radius: 6
-                    color: active ? Qt.alpha(Theme.accent, 0.35) : "transparent"
-                    border.width: active ? 1 : 0
-                    border.color: Theme.accent
+                    radius: Theme.corner(height)
+                    color: active ? Qt.alpha(Theme.accent, 0.6) : Theme.box
                     Text {
                         anchors.centerIn: parent
                         text: box.modelData
-                        color: Theme.text
+                        color: Theme.barText
                         opacity: box.active || box.used ? 1 : 0.45
                         font.pixelSize: 12
                         font.bold: box.active
@@ -76,48 +70,10 @@ Item {
             }
         }
 
-        // The Avola menu. Greyed buttons are not built yet.
-        Row {
-            spacing: 2
-            leftPadding: 8
+        AvolaMenu {
             anchors.verticalCenter: parent.verticalCenter
-
-            BarButton { icon: "images"; usable: false }
-            PowerButton { icon: "logout"; command: ["hyprctl", "dispatch", "hl.dsp.exit()"] }
-            PowerButton { icon: "restart"; command: ["systemctl", "reboot"] }
-            PowerButton { icon: "power"; command: ["systemctl", "poweroff"] }
-
-            // Avola settings, the only button with text.
-            Rectangle {
-                width: label.width + 34
-                height: 26
-                radius: 13
-                color: hoverArea.containsMouse || content.shell.open === "settings" ? Theme.line : Theme.field
-                anchors.verticalCenter: parent.verticalCenter
-                Icon { x: 8; anchors.verticalCenter: parent.verticalCenter; width: 16; height: 16; name: "sliders" }
-                Column {
-                    id: label
-                    x: 28
-                    anchors.verticalCenter: parent.verticalCenter
-                    Text { text: "Avola"; color: Theme.accent; font.pixelSize: 10; font.bold: true }
-                    Text { text: "settings"; color: Theme.text; font.pixelSize: 9 }
-                }
-                MouseArea {
-                    id: hoverArea
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    onClicked: content.shell.toggle("settings", content.barScreen)
-                }
-            }
-
-            BarButton { icon: "bell"; usable: false }
-            BarButton { icon: "lock"; usable: false }
-            BarButton { icon: "cup-empty"; usable: false }
-            BarButton {
-                icon: Settings.animations ? "run" : "stand"
-                onClicked: Settings.animations = !Settings.animations
-            }
-            BarButton { icon: "float"; usable: false }
+            shell: content.shell
+            barScreen: content.barScreen
         }
     }
 
@@ -126,7 +82,7 @@ Item {
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
             text: Qt.formatDateTime(clock.date, "HH:mm")
-            color: Theme.text
+            color: Theme.barText
             font.pixelSize: 13
             font.bold: true
             font.features: ({ "tnum": 1 })
@@ -134,7 +90,7 @@ Item {
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
             text: clock.date.toLocaleDateString(Qt.locale("de_AT"), "ddd d. MMM")
-            color: Theme.text
+            color: Theme.barText
             opacity: 0.85
             font.pixelSize: 10
         }
@@ -146,22 +102,14 @@ Item {
         spacing: 10
 
         // Terminal buttons.
-        Rectangle {
-            width: terminals.width + 8
-            height: 26
-            radius: 13
-            color: Theme.field
+        Applet {
             anchors.verticalCenter: parent.verticalCenter
-            Row {
-                id: terminals
-                anchors.centerIn: parent
-                BarButton {
-                    icon: "bar-terminal"
-                    onClicked: Quickshell.execDetached(["/usr/bin/bash", Quickshell.shellPath("dropdown-terminal.sh")])
-                }
-                // Claude CLI is not in the image yet.
-                BarButton { icon: "bar-chat"; usable: false }
+            BarButton {
+                icon: "bar-terminal"
+                onClicked: Quickshell.execDetached(["/usr/bin/bash", Quickshell.shellPath("dropdown-terminal.sh")])
             }
+            // Claude CLI is not in the image yet.
+            BarButton { icon: "bar-chat"; usable: false }
         }
 
         Tray {
