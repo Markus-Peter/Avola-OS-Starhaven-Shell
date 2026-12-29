@@ -7,6 +7,7 @@ Rectangle {
     property bool armed: false
     property color colour: Theme.accent
     signal clicked
+    signal rightClicked
 
     implicitWidth: 28
     implicitHeight: 26
@@ -16,8 +17,8 @@ Rectangle {
 
     Icon {
         anchors.centerIn: parent
-        width: 19
-        height: 19
+        width: Math.min(26, Math.round(32 * Settings.buttonSize / 100))
+        height: width
         name: button.icon
         colour: button.armed ? Theme.accentText : button.colour
     }
@@ -27,6 +28,7 @@ Rectangle {
         anchors.fill: parent
         hoverEnabled: true
         enabled: button.usable
-        onClicked: button.clicked()
+        acceptedButtons: Qt.LeftButton | Qt.RightButton
+        onClicked: event => event.button === Qt.RightButton ? button.rightClicked() : button.clicked()
     }
 }

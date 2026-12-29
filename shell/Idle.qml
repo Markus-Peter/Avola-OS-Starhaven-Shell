@@ -8,6 +8,20 @@ Scope {
     id: idle
     required property var shell
 
+    // At home, with Caffeine on: the screen rests, no password to come back.
+    function rest(now) {
+        if (Settings.caffeineScreen === "off")
+            Quickshell.execDetached(["hyprctl", "dispatch", "hl.dsp.dpms({ action = '" + (now ? "disable" : "enable") + "' })"]);
+        else if (Settings.caffeineScreen === "saver")
+            idle.shell.saver = now;
+    }
+    IdleMonitor {
+        enabled: Caffeine.on && Settings.caffeineScreen !== "on"
+        timeout: Math.max(1, Settings.caffeineAfter) * 60
+        respectInhibitors: true
+        onIsIdleChanged: idle.rest(isIdle)
+    }
+
     IdleMonitor {
         enabled: Settings.lockAfter > 0 && !Caffeine.on
         timeout: Math.max(1, Settings.lockAfter) * 60

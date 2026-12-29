@@ -11,6 +11,55 @@ ShellRoot {
     // Which panel is open: "", "launcher" or "settings", and on which screen.
     property string open: ""
     property var openScreen: null
+    property string settingsTab: "layout"
+    property bool settingsWindow: false     // settings as a window of its own
+    property bool settingsPinned: false
+    property bool saver: false
+
+    function toggleSettings(screen) {
+        if (settingsWindow)
+            settingsWindow = false;
+        else
+            toggle("settings", screen);
+    }
+
+    // Does a window on the monitor's workspace reach into this area of the screen?
+    function covered(monitor, x, y, width, height) {
+        const workspace = monitor?.activeWorkspace?.id;
+        const left = (monitor?.x ?? 0) + x;
+        const top = (monitor?.y ?? 0) + y;
+        return Hyprland.toplevels.values.some(t => {
+            const info = t.lastIpcObject;
+            return t.workspace?.id === workspace && info?.at !== undefined
+                && info.at[0] < left + width && info.at[0] + info.size[0] > left
+                && info.at[1] < top + height && info.at[1] + info.size[1] > top;
+        });
+    }
+    // Hyprland sends no event when a window is moved or resized.
+    Timer {
+        running: [Settings.main, Settings.other].some(l => Object.values(l.zones).some(z => z.on && z.hide === "covered"))
+        repeat: true
+        triggeredOnStart: true
+        interval: 700
+        onTriggered: Hyprland.refreshToplevels()
+    }
+
+    // Tiling off: every window floats, new ones too. Windows that floated before stay so.
+    property var floatedBefore: []
+    function setFloat(address, on) {
+        Hyprland.dispatch("hl.dsp.window.float({ action = '" + (on ? "enable" : "disable") + "', window = 'address:0x" + address + "' })");
+    }
+    function ours(cls, title) { return cls !== "avola-dropdown" && title !== "Avola settings"; }
+    function applyTiling() {
+        const windows = Hyprland.toplevels.values.filter(t => ours(t.lastIpcObject?.class, t.title));
+        if (!Settings.tiling) {
+            floatedBefore = windows.filter(t => t.lastIpcObject?.floating).map(t => t.address);
+            windows.forEach(t => setFloat(t.address, true));
+        } else {
+            windows.filter(t => !floatedBefore.includes(t.address)).forEach(t => setFloat(t.address, false));
+            floatedBefore = [];
+        }
+    }
 
     function toggle(name, screen) {
         if (open === name) {
@@ -24,6 +73,17 @@ ShellRoot {
     function focusedScreen() {
         const monitor = Hyprland.focusedMonitor;
         return Quickshell.screens.find(s => s.name === monitor?.name) ?? Quickshell.screens[0];
+    }
+
+    // For scripts and the image's own test.
+    IpcHandler {
+        target: "settings"
+        function set(key: string, value: string): void { Settings[key] = JSON.parse(value); }
+        function place(applet: string, zone: string): void { Settings.place("main", applet, zone); }
+        function tab(name: string): void { root.settingsTab = name; }
+        function hide(zone: string, value: string): void { Settings.edit("main", l => l.zones[zone].hide = value); }
+        function window(): void { root.open = ""; root.settingsWindow = !root.settingsWindow; }
+        function saver(on: bool): void { root.saver = on; }
     }
 
     IpcHandler {
@@ -66,31 +126,53 @@ ShellRoot {
 
     // Window settings live in Hyprland; the shell hands them over.
     function applyHyprland() {
-        const halo = Settings.windowHalo;
         const colour = c => c.toString().slice(1);
+        const value = Settings.haloWindow;
+        const halo = Settings.windowHalo && value > 0;
+        const line = [0, 1, 2, 4, 6, 8, 10][Settings.border] ?? 2;
+        const alpha = Math.round(Math.min(1, 0.6 * value / 50) * 255).toString(16).padStart(2, "0");
         const lua = "hl.config({"
-            + " general = { gaps_in = " + (halo ? 8 : 4) + ", gaps_out = " + (halo ? 18 : 8) + ","
-            + " border_size = " + (halo ? 0 : 2) + ","
-            + " col = { active_border = 'rgb(" + colour(Theme.accent) + ")', inactive_border = 'rgb(" + colour(Theme.line) + ")' } },"
-            + " decoration = { rounding = " + Math.round(Theme.corner(32)) + ", shadow = { enabled = " + halo + ", range = 18, render_power = 2,"
-            + " color = 'rgba(" + colour(Theme.accent) + "cc)', color_inactive = 'rgba(00000000)' } },"
+            + " general = { gaps_in = 4, gaps_out = 6, border_size = " + (halo ? Math.min(line, 1) : line) + ","
+            + " col = { active_border = 'rgba(" + colour(Theme.accent) + (halo ? "8c" : "ff") + ")', inactive_border = 'rgb(" + colour(Theme.line) + ")' } },"
+            + " decoration = { rounding = " + Math.round(Theme.corner(32)) + ", shadow = { enabled = " + halo
+            + ", range = " + Math.max(1, Math.round(14 * value / 50)) + ", render_power = 2,"
+            + " color = 'rgba(" + colour(Theme.accent) + alpha + ")', color_inactive = 'rgba(00000000)' } },"
+            + " misc = { mouse_move_enables_dpms = true, key_press_enables_dpms = true },"
             + " animations = { enabled = " + Settings.animations + " } })";
         Quickshell.execDetached(["hyprctl", "eval", lua]);
     }
+    Timer { id: tile; interval: 250; onTriggered: root.applyTiling() }
+    // A dragged slider sends many values: hand over the last one.
+    Timer { id: apply; interval: 80; onTriggered: root.applyHyprland() }
 
     Connections {
         target: Settings
-        function onWindowHaloChanged() { root.applyHyprland(); }
-        function onAnimationsChanged() { root.applyHyprland(); }
-        function onRoundnessChanged() { root.applyHyprland(); }
-        function onReadyChanged() { root.applyHyprland(); }
+        function onWindowHaloChanged() { apply.restart(); }
+        function onHaloWindowChanged() { apply.restart(); }
+        function onBorderChanged() { apply.restart(); }
+        function onAnimationsChanged() { apply.restart(); }
+        function onRoundnessChanged() { apply.restart(); }
+        function onReadyChanged() { apply.restart(); }
+        function onTilingChanged() {
+            if (!Settings.ready)
+                return;
+            // First ask Hyprland how the windows are now.
+            Hyprland.refreshToplevels();
+            tile.restart();
+        }
     }
 
     Connections {
         target: Hyprland
         function onRawEvent(event) {
             if (event.name === "configreloaded")
-                root.applyHyprland();
+                apply.restart();
+            if (event.name === "openwindow" && !Settings.tiling) {
+                // address, workspace, class, title
+                const parts = event.data.split(",");
+                if (root.ours(parts[2], parts.slice(3).join(",")))
+                    root.setFloat(parts[0], true);
+            }
         }
     }
 
@@ -102,16 +184,37 @@ ShellRoot {
         }
     }
 
+    readonly property var barScreens: Quickshell.screens.filter(s => Settings.barsOn(s))
+
     Variants {
-        model: Quickshell.screens
+        model: root.barScreens
         Dock {
             required property var modelData
             screen: modelData
+            shell: root
         }
     }
 
     Variants {
-        model: Quickshell.screens
+        model: root.barScreens
+        SidePanels {
+            screen: modelData
+            shell: root
+            rightSide: false
+        }
+    }
+
+    Variants {
+        model: root.barScreens
+        SidePanels {
+            screen: modelData
+            shell: root
+            rightSide: true
+        }
+    }
+
+    Variants {
+        model: root.barScreens
         TopBar {
             required property var modelData
             screen: modelData
@@ -127,6 +230,25 @@ ShellRoot {
     LazyLoader {
         active: root.open === "settings"
         SettingsPanel { shell: root }
+    }
+
+    LazyLoader {
+        active: root.settingsWindow
+        SettingsWindow { shell: root }
+    }
+
+    LazyLoader {
+        active: root.open === "caffeine"
+        CaffeinePanel { shell: root }
+    }
+
+    Variants {
+        model: root.saver ? Quickshell.screens : []
+        Saver {
+            required property var modelData
+            screen: modelData
+            shell: root
+        }
     }
 
     LazyLoader {

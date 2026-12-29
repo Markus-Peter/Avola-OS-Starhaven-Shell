@@ -8,11 +8,21 @@ import Quickshell.Io
 Singleton {
     id: root
     property bool on: false
+    property real until: 0          // seconds since 1970, 0 = no end
     property bool speakers: false
     property int level: 2
     property string note: ""
 
     function toggle() { switcher.exec(["avola-caffeine", "toggle"]); }
+    function off() { switcher.exec(["avola-caffeine", "off"]); }
+    // 0 minutes: until switched off.
+    function start(minutes) {
+        switcher.exec(minutes > 0 ? ["avola-caffeine", "on", String(minutes)] : ["avola-caffeine", "on"]);
+    }
+    function lasting(minutes) {
+        const hours = Math.floor(minutes / 60), rest = minutes % 60;
+        return hours === 0 ? rest + " min" : hours + " h" + (rest ? " " + rest + " min" : "");
+    }
     function setSpeakers(value) { speaker.exec(["avola-speakers-awake", value ? "on" : "off"]); }
     function setLevel(value) { speaker.exec(["avola-speakers-awake", "level", String(value)]); }
     function play() { note = ""; player.running = true; }
@@ -22,8 +32,14 @@ Singleton {
     Process { id: speaker; onExited: root.refresh() }
     Process {
         id: status
-        command: ["avola-caffeine", "status"]
-        stdout: StdioCollector { onStreamFinished: root.on = text.trim() === "on" }
+        command: ["avola-caffeine", "until"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const end = text.trim();
+                root.on = end !== "";
+                root.until = Number(end) || 0;
+            }
+        }
     }
     Process {
         id: speakerStatus
