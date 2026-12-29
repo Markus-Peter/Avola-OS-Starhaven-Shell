@@ -107,6 +107,13 @@ ShellRoot {
         function window(): void { root.open = ""; root.settingsWindow = !root.settingsWindow; }
         function saver(on: bool): void { root.saver = on; }
         function sound(name: string): void { Sounds.play(name); }
+        // For the image's test: try a size, then keep it or go back.
+        function screen(width: int, height: int): void {
+            const m = Screens.monitors[0];
+            if (m)
+                Screens.change(m, { w: width, h: height, rate: "60.00", scale: 1 });
+        }
+        function screenAnswer(keep: bool): void { keep ? Screens.keep() : Screens.undo(); }
     }
 
     IpcHandler {
@@ -198,6 +205,7 @@ ShellRoot {
             apply.restart();
             look.restart();
             Sounds.play("desktop-login");
+            Screens.restore();
         }
         function onPointerShapeChanged() { look.restart(); }
         function onPointerBusyChanged() { look.restart(); }
@@ -216,8 +224,12 @@ ShellRoot {
     Connections {
         target: Hyprland
         function onRawEvent(event) {
-            if (event.name === "configreloaded")
+            if (event.name === "configreloaded") {
                 apply.restart();
+                Screens.restore();
+            }
+            if (event.name === "monitoraddedv2")
+                Screens.restore();
             if (event.name === "openwindow" && !Settings.tiling) {
                 // address, workspace, class, title
                 const parts = event.data.split(",");
@@ -299,6 +311,19 @@ ShellRoot {
             required property var modelData
             screen: modelData
             shell: root
+        }
+    }
+
+    LazyLoader {
+        active: root.open === "screens"
+        ScreensPanel { shell: root }
+    }
+
+    Variants {
+        model: Screens.pending ? Quickshell.screens : []
+        ScreensAsk {
+            required property var modelData
+            screen: modelData
         }
     }
 
