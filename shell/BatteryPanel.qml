@@ -4,6 +4,7 @@ import Quickshell.Services.UPower
 
 Popup {
     id: panel
+    applet: "tray"
     side: "right"
     cardWidth: 280
     cardHeight: rows.implicitHeight + 28

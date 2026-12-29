@@ -1,19 +1,24 @@
-// The body of a bar with its halo.
+// The body of a bar with its halo or shadow.
 import QtQuick
-import QtQuick.Effects
+import Quickshell
 
 Rectangle {
-    property int strength: 50       // 0 to 100
+    id: body
+    property int strength: 50       // -100 (shadow) to 100 (halo), 0 is flat
 
     color: Theme.bar
     border.width: 1
     border.color: Qt.alpha(Theme.accent, 0.55)
-    layer.enabled: strength > 0
-    layer.effect: MultiEffect {
-        shadowEnabled: true
-        shadowColor: Theme.accent
-        shadowBlur: 1
-        blurMax: Math.max(2, Math.round(24 * strength / 50))
-        shadowOpacity: Math.min(1, 0.85 * strength / 50)
+
+    ShaderEffect {
+        visible: body.strength !== 0
+        anchors.fill: parent
+        anchors.margins: -Theme.reach
+        property color colour: Theme.glowColour(body.strength)
+        property size full: Qt.size(width, height)
+        property real range: Theme.reach
+        property real radius: body.radius
+        property real strength: Theme.glowAlpha(body.strength)
+        fragmentShader: Quickshell.shellPath("glow.frag.qsb")
     }
 }

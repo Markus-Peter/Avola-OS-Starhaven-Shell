@@ -4,6 +4,7 @@ import Quickshell.Services.Pipewire
 
 Popup {
     id: panel
+    applet: "tray"
     side: "right"
     cardWidth: 320
     cardHeight: rows.implicitHeight + 28

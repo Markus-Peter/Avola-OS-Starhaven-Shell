@@ -4,6 +4,7 @@ import Quickshell.Bluetooth
 
 Popup {
     id: panel
+    applet: "tray"
     side: "right"
     cardWidth: 320
     cardHeight: rows.implicitHeight + 28

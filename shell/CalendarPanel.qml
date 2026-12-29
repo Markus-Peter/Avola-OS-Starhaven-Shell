@@ -3,6 +3,7 @@ import QtQuick
 
 Popup {
     id: panel
+    applet: "clock"
     side: "middle"
     cardWidth: 280
     cardHeight: rows.implicitHeight + 28

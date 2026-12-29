@@ -25,6 +25,17 @@ Column {
     width: parent.width
     spacing: 10
 
+    Choice {
+        title: "Layout"
+        note: "Each one keeps its own places and sizes"
+        options: [["top", "Top bar + dock", true], ["bottom", "Bottom panel", true]]
+        value: Settings.arrangement
+        onChosen: v => {
+            Settings.arrangement = v;
+            tab.selected = v === "bottom" ? "dock" : "top";
+        }
+    }
+
     Row {
         spacing: 8
         Text { anchors.verticalCenter: parent.verticalCenter; text: "Screen"; color: Theme.text; font.pixelSize: 12; opacity: 0.6 }
@@ -55,7 +66,7 @@ Column {
             p2: [8, 134, 92, 52],
             p3: [width - 100, 52, 92, 76],
             p4: [width - 100, 134, 92, 52],
-            dock: [110, height - 42, width - 220, 34]
+            dock: Settings.bottom ? [8, height - 42, width - 16, 34] : [110, height - 42, width - 220, 34]
         })
 
         Repeater {
@@ -108,9 +119,13 @@ Column {
     }
     Chips {
         width: parent.width
-        visible: tab.selected !== "top"
+        visible: tab.selected !== (Settings.bottom ? "dock" : "top")
         options: [[true, "Shown", tab.zone.on], [false, "Off", !tab.zone.on]]
         onChosen: v => {
+            if (!v && tab.layout.at.menu === tab.selected) {
+                tab.say("The Avola menu is in here. Choose another place for it first.");
+                return;
+            }
             tab.change(z => z.on = v);
             if (v && tab.panel)
                 Settings.sidePanels = true;
@@ -137,7 +152,7 @@ Column {
         onChosen: v => tab.change(z => z.hide = v)
     }
     Slider {
-        title: tab.selected === "top" ? "Bar height" : tab.selected === "dock" ? "Dock size" : "Panel size"
+        title: tab.selected === "top" ? "Bar height" : tab.selected === "dock" && !Settings.bottom ? "Dock size" : "Panel size"
         from: 24
         to: tab.selected === "top" ? 64 : 72
         step: 2

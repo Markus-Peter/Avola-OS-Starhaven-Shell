@@ -1,4 +1,4 @@
-// How long the screen stays on: right click on the cup.
+// For how long the screen stays on: right click on the cup. A left click is on or off, without a limit.
 import QtQuick
 
 Popup {
@@ -7,10 +7,7 @@ Popup {
     cardHeight: rows.implicitHeight + 28
 
     function pick(minutes) {
-        if (minutes < 0)
-            Caffeine.off();
-        else
-            Caffeine.start(minutes);
+        Caffeine.start(minutes);
         shell.open = "";
     }
 
@@ -20,7 +17,6 @@ Popup {
         spacing: 4
 
         Text { text: "Caffeine"; color: Theme.text; font.pixelSize: 13; font.bold: true }
-        Line { label: "Off"; on: !Caffeine.on; onClicked: panel.pick(-1) }
         Repeater {
             model: Settings.caffeineTimes
             Line {
@@ -29,7 +25,6 @@ Popup {
                 onClicked: panel.pick(modelData)
             }
         }
-        Line { label: "No limit"; on: Caffeine.on && Caffeine.until === 0; onClicked: panel.pick(0) }
         Text {
             visible: Caffeine.on && Caffeine.until > 0
             text: "On until " + Qt.formatDateTime(new Date(Caffeine.until * 1000), "HH:mm")

@@ -14,6 +14,7 @@ ShellRoot {
     property string settingsTab: "layout"
     property bool settingsWindow: false     // settings as a window of its own
     property bool settingsPinned: false
+    property int hides: 0
     // The screen rests: "", "saver" (the wandering clock) or "off" (black, then switched off).
     property string resting: ""
     function rest(how) { open = ""; resting = how; }
@@ -115,6 +116,8 @@ ShellRoot {
         target: "settings"
         function set(key: string, value: string): void { Settings[key] = JSON.parse(value); }
         function place(applet: string, zone: string): void { Settings.place("main", applet, zone); }
+        function halo(value: int): void { Settings.setHalo("bar", value); }
+        function hides(): int { return root.hides; }     // how often the dock went away
         function tab(name: string): void { root.settingsTab = name; }
         function hide(zone: string, value: string): void { Settings.edit("main", l => l.zones[zone].hide = value); }
         function window(): void { root.open = ""; root.settingsWindow = !root.settingsWindow; }
@@ -134,6 +137,8 @@ ShellRoot {
     IpcHandler {
         target: "launcher"
         function toggle(): void { root.toggle("launcher", null); }
+        // For the image's test: does the search know this program?
+        function knows(id: string): bool { return DesktopEntries.byId(id) !== null; }
     }
 
     function lock() {
@@ -175,14 +180,15 @@ ShellRoot {
         const colour = c => c.toString().slice(1);
         const value = Settings.haloWindow;
         const halo = Settings.windowHalo && value > 0;
+        const shadow = Settings.windowHalo && value < 0;
         const line = [0, 1, 2, 4, 6, 8, 10][Settings.border] ?? 2;
-        const alpha = Math.round(Math.min(1, 0.6 * value / 50) * 255).toString(16).padStart(2, "0");
+        const glow = "rgba(" + colour(Theme.glowColour(value)) + Math.round(Theme.glowAlpha(value) * 255).toString(16).padStart(2, "0") + ")";
         const lua = "hl.config({"
             + " general = { resize_on_border = true, extend_border_grab_area = 22, hover_icon_on_border = true, gaps_in = 4, gaps_out = 6, border_size = " + (halo ? Math.min(line, 1) : line) + ","
             + " col = { active_border = 'rgba(" + colour(Theme.accent) + (halo ? "8c" : "ff") + ")', inactive_border = 'rgb(" + colour(Theme.line) + ")' } },"
-            + " decoration = { rounding = " + Math.round(Theme.corner(32)) + ", shadow = { enabled = " + halo
-            + ", range = " + Math.max(1, Math.round(14 * value / 50)) + ", render_power = 2,"
-            + " color = 'rgba(" + colour(Theme.accent) + alpha + ")', color_inactive = 'rgba(00000000)' }"
+            + " decoration = { rounding = " + Math.round(Theme.corner(32)) + ", shadow = { enabled = " + (halo || shadow)
+            + ", range = " + Theme.reach + ", render_power = 3,"
+            + " color = '" + glow + "', color_inactive = '" + (shadow ? glow : "rgba(00000000)") + "' }"
             // One decoration table only: a second one would wipe out the first.
             + ", active_opacity = " + (1 - Settings.seeActive / 100) + ", inactive_opacity = " + (1 - Settings.seeInactive / 100)
             + ", blur = { enabled = " + Settings.blur + ", size = 6, passes = 2 } },"
@@ -244,6 +250,7 @@ ShellRoot {
         target: Settings
         function onWindowHaloChanged() { apply.restart(); }
         function onHaloWindowChanged() { apply.restart(); }
+        function onHaloReachChanged() { apply.restart(); }
         function onBorderChanged() { apply.restart(); }
         function onAnimationsChanged() { apply.restart(); }
         function onRoundnessChanged() { apply.restart(); look.restart(); }
@@ -303,7 +310,7 @@ ShellRoot {
     readonly property var barScreens: Quickshell.screens.filter(s => Settings.barsOn(s))
 
     Variants {
-        model: root.barScreens
+        model: Settings.bottom ? [] : root.barScreens
         Dock {
             required property var modelData
             screen: modelData
@@ -335,6 +342,17 @@ ShellRoot {
             required property var modelData
             screen: modelData
             shell: root
+        }
+    }
+
+    // The bottom panel, instead of the dock.
+    Variants {
+        model: Settings.bottom ? root.barScreens : []
+        TopBar {
+            required property var modelData
+            screen: modelData
+            shell: root
+            place: "dock"
         }
     }
 

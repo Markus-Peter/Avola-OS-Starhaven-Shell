@@ -5,6 +5,7 @@ import Quickshell.Io
 
 Popup {
     id: panel
+    applet: "tray"
     side: "right"
     cardWidth: 340
     cardHeight: rows.implicitHeight + 28

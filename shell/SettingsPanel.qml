@@ -4,7 +4,7 @@ import QtQuick
 Popup {
     id: panel
     cardWidth: 720
-    cardHeight: Math.min(content.wanted + 28, screen.height - Theme.barHeight - 40)
+    cardHeight: Math.min(content.wanted + 28, screen.height - layout.zones.top.size - (Settings.bottom ? layout.zones.dock.size : 0) - 40)
     pinned: shell.settingsPinned
 
     SettingsContent {

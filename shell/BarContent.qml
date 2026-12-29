@@ -6,8 +6,12 @@ Item {
     id: content
     required property var shell
     required property var barScreen
+    property string place: "top"
+    property bool full: true            // with start button, workspaces and tray
     readonly property var at: Settings.layoutFor(barScreen).at
-    function here(names) { return names.filter(n => at[n] === "top"); }
+    // The menu of an open app holds a hiding panel in place.
+    readonly property bool holding: openApps.item ? openApps.item.menuFor !== null : false
+    function here(names) { return names.filter(n => at[n] === content.place); }
 
     Row {
         id: leftSide
@@ -18,6 +22,7 @@ Item {
         // Start button: the Avola mark. The ring takes the bar's text colour,
         // the inner arch the theme colour.
         Item {
+            visible: content.full
             width: 28
             height: 28
             Icon { anchors.centerIn: parent; width: 24; height: 24; name: "start-ring"; colour: Theme.barText }
@@ -30,6 +35,7 @@ Item {
 
         // Four workspaces, and more while they are in use.
         Row {
+            visible: content.full
             spacing: 2
             anchors.verticalCenter: parent.verticalCenter
             Repeater {
@@ -88,12 +94,29 @@ Item {
         }
     }
 
+    // The bottom panel also shows the open apps. They shrink when it gets crowded.
+    Loader {
+        id: openApps
+        active: content.full && content.place === "dock"
+        readonly property real room: Math.max(40, content.width - leftSide.width - rightSide.width - middle.width - 40)
+        x: leftSide.width + 10
+        anchors.verticalCenter: parent.verticalCenter
+        width: item ? item.implicitWidth * item.scale : 0
+        height: 26
+        sourceComponent: DockApps {
+            barScreen: content.barScreen
+            bodyHeight: 32
+            transformOrigin: Item.Left
+            scale: Math.min(1, openApps.room / Math.max(1, implicitWidth))
+        }
+    }
+
     // The clock sits in the middle, is pushed aside when buttons need the
     // room, and springs back.
     Row {
         id: middle
         anchors.verticalCenter: parent.verticalCenter
-        x: Math.round(Math.max(leftSide.width + 10,
+        x: Math.round(Math.max(leftSide.width + 10 + (openApps.active ? openApps.width + 10 : 0),
             Math.min((parent.width - width) / 2, parent.width - rightSide.width - 10 - width)))
         Behavior on x {
             enabled: Settings.animations
@@ -128,6 +151,8 @@ Item {
         }
 
         Tray {
+            visible: content.full
+            low: content.place === "dock"
             anchors.verticalCenter: parent.verticalCenter
             shell: content.shell
             barScreen: content.barScreen
