@@ -14,6 +14,8 @@ Scope {
         onNotification: notification => {
             // Do not disturb: only urgent messages get through.
             notification.tracked = !Settings.dnd || notification.urgency === NotificationUrgency.Critical;
+            if (notification.tracked)
+                Sounds.play(notification.urgency === NotificationUrgency.Critical ? "dialog-warning" : "message-new-instant");
         }
     }
 

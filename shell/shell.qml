@@ -106,6 +106,7 @@ ShellRoot {
         function hide(zone: string, value: string): void { Settings.edit("main", l => l.zones[zone].hide = value); }
         function window(): void { root.open = ""; root.settingsWindow = !root.settingsWindow; }
         function saver(on: bool): void { root.saver = on; }
+        function sound(name: string): void { Sounds.play(name); }
     }
 
     IpcHandler {
@@ -160,10 +161,28 @@ ShellRoot {
             + " decoration = { rounding = " + Math.round(Theme.corner(32)) + ", shadow = { enabled = " + halo
             + ", range = " + Math.max(1, Math.round(14 * value / 50)) + ", render_power = 2,"
             + " color = 'rgba(" + colour(Theme.accent) + alpha + ")', color_inactive = 'rgba(00000000)' } },"
+            + " decoration = { active_opacity = " + (1 - Settings.seeWindows / 100) + ", inactive_opacity = " + (1 - Settings.seeWindows / 100)
+            + ", blur = { enabled = " + Settings.blur + ", size = 6, passes = 2 } },"
             + " misc = { mouse_move_enables_dpms = true, key_press_enables_dpms = true },"
             + " animations = { enabled = " + Settings.animations + " } })";
         Quickshell.execDetached(["hyprctl", "eval", lua]);
     }
+    // Programs take the same colours.
+    function applyLook() {
+        Quickshell.execDetached(["/usr/bin/python3", "-B", Quickshell.shellPath("apply-look.py"), JSON.stringify({
+            theme: Theme.dir, mode: Theme.mode, shape: Settings.pointerShape, busy: Settings.pointerBusy, size: Settings.pointerSize,
+            colours: { window: "" + Theme.window, text: "" + Theme.text, field: "" + Theme.field, card: "" + Theme.solidCard,
+                accent: "" + Theme.accent, onAccent: "" + Theme.accentText }
+        })]);
+    }
+    Timer { id: look; interval: 400; onTriggered: root.applyLook() }
+    Connections {
+        target: Theme
+        function onAccentChanged() { apply.restart(); look.restart(); }
+        function onWindowChanged() { look.restart(); }
+        function onModeChanged() { look.restart(); }
+    }
+
     Timer { id: tile; interval: 250; onTriggered: root.applyTiling() }
     // A dragged slider sends many values: hand over the last one.
     Timer { id: apply; interval: 80; onTriggered: root.applyHyprland() }
@@ -175,7 +194,16 @@ ShellRoot {
         function onBorderChanged() { apply.restart(); }
         function onAnimationsChanged() { apply.restart(); }
         function onRoundnessChanged() { apply.restart(); }
-        function onReadyChanged() { apply.restart(); }
+        function onReadyChanged() {
+            apply.restart();
+            look.restart();
+            Sounds.play("desktop-login");
+        }
+        function onPointerShapeChanged() { look.restart(); }
+        function onPointerBusyChanged() { look.restart(); }
+        function onPointerSizeChanged() { look.restart(); }
+        function onSeeWindowsChanged() { apply.restart(); }
+        function onBlurChanged() { apply.restart(); }
         function onTilingChanged() {
             if (!Settings.ready)
                 return;

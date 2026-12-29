@@ -38,11 +38,9 @@ Scope {
         WlSessionLockSurface {
             color: Theme.desktop
 
-            Image {
+            Scene {
                 anchors.fill: parent
-                source: Qt.resolvedUrl("wallpapers/shockwave-dark.jpg")
-                fillMode: Image.PreserveAspectCrop
-                opacity: 0.6
+                opacity: 0.45
             }
 
             SystemClock { id: clock; precision: SystemClock.Minutes }
