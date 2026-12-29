@@ -56,6 +56,13 @@ ShellRoot {
     LockScreen { id: lockScreen }
 
     Notifications {}
+    Idle { shell: root }
+
+    // The pop-ups by name, for the shortcuts.
+    IpcHandler {
+        target: "panel"
+        function toggle(name: string): void { root.toggle(name, null); }
+    }
 
     // Window settings live in Hyprland; the shell hands them over.
     function applyHyprland() {
@@ -120,5 +127,45 @@ ShellRoot {
     LazyLoader {
         active: root.open === "settings"
         SettingsPanel { shell: root }
+    }
+
+    LazyLoader {
+        active: root.open === "sound"
+        SoundPanel { shell: root }
+    }
+
+    LazyLoader {
+        active: root.open === "network"
+        NetworkPanel { shell: root }
+    }
+
+    LazyLoader {
+        active: root.open === "bluetooth"
+        BluetoothPanel { shell: root }
+    }
+
+    LazyLoader {
+        active: root.open === "battery"
+        BatteryPanel { shell: root }
+    }
+
+    LazyLoader {
+        active: root.open === "calendar"
+        CalendarPanel { shell: root }
+    }
+
+    LazyLoader {
+        active: root.open === "clipboard"
+        ClipboardPanel { shell: root }
+    }
+
+    LazyLoader {
+        active: root.open === "power"
+        PowerPanel { shell: root }
+    }
+
+    LazyLoader {
+        active: root.open === "keys"
+        KeysPanel { shell: root }
     }
 }

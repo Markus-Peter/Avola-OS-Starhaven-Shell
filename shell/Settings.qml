@@ -18,6 +18,8 @@ Singleton {
     property alias dock: data.dock              // "always", "covered" or "hidden"
     property alias pinned: data.pinned
     property alias dnd: data.dnd                // do not disturb
+    property alias lockAfter: data.lockAfter    // minutes without input, 0 = never
+    property alias sleepAfter: data.sleepAfter
 
     readonly property string dir: Quickshell.env("HOME") + "/.config/avola"
 
@@ -53,6 +55,8 @@ Singleton {
             property string dock: "covered"
             property var pinned: ["kitty", "org.gnome.Nautilus", "org.mozilla.firefox"]
             property bool dnd: false
+            property int lockAfter: 10
+            property int sleepAfter: 30
         }
     }
 }

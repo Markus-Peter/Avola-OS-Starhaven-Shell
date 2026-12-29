@@ -10,6 +10,7 @@ PanelWindow {
     property alias cardHeight: card.height
     default property alias content: inner.data
     property bool centred: false
+    property string side: "left"        // "left", "middle" or "right", under the bar
     // The tallest a centred card gets; its upper edge stays put while it shrinks.
     property int fullHeight: card.height
 
@@ -28,7 +29,8 @@ PanelWindow {
 
     Rectangle {
         id: card
-        x: popup.centred ? Math.round((parent.width - width) / 2) : Theme.sideGap + 8
+        x: popup.centred || popup.side === "middle" ? Math.round((parent.width - width) / 2)
+            : popup.side === "right" ? parent.width - width - Theme.sideGap - 8 : Theme.sideGap + 8
         y: popup.centred ? Math.round((parent.height - popup.fullHeight) / 2) : Theme.floatGap + Theme.barHeight + 8
         radius: Theme.corner(32)
         color: Theme.card

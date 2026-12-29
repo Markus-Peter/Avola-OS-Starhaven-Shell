@@ -41,8 +41,28 @@ PanelWindow {
                 && info.at[1] + info.size[1] > top;
         });
     }
+    function hyprWindow(t) {
+        return Hyprland.toplevels.values.find(h => h.wayland === t);
+    }
+    function minimized(t) {
+        return hyprWindow(t)?.workspace?.name === "special:minimized";
+    }
+    function dispatchFor(t, rest) {
+        const h = hyprWindow(t);
+        if (h)
+            Hyprland.dispatch("hl.dsp.window.move({ window = 'address:0x" + h.address + "', " + rest + " })");
+    }
+    function minimize(t) {
+        dispatchFor(t, "workspace = 'special:minimized', follow = false");
+    }
+    function restore(t) {
+        dispatchFor(t, "workspace = " + (monitor?.activeWorkspace?.id ?? 1));
+        t.activate();
+    }
+
+    property var menuFor: null          // the icon whose right-click menu is open
     property bool revealed: false
-    readonly property bool shown: Settings.dock === "always" || revealed
+    readonly property bool shown: Settings.dock === "always" || revealed || menuFor !== null
         || (Settings.dock === "covered" && !covered)
 
     WlrLayershell.namespace: "avola-dock"
@@ -139,6 +159,7 @@ PanelWindow {
                         sourceSize: Qt.size(56, 56)
                         source: Quickshell.iconPath(app.entry?.icon ?? app.modelData.id, "application-x-executable")
                     }
+                    // A short line: open. Faint: all its windows are minimized.
                     Rectangle {
                         visible: app.modelData.windows.length > 0
                         anchors.horizontalCenter: parent.horizontalCenter
@@ -147,6 +168,7 @@ PanelWindow {
                         height: 3
                         radius: Theme.corner(height)
                         color: Theme.accent
+                        opacity: app.modelData.windows.every(t => dock.minimized(t)) ? 0.4 : 1
                     }
                     MouseArea {
                         id: area
@@ -155,20 +177,84 @@ PanelWindow {
                         acceptedButtons: Qt.LeftButton | Qt.RightButton
                         onClicked: event => {
                             const windows = app.modelData.windows;
+                            const now = windows.findIndex(t => t.activated);
                             if (event.button === Qt.RightButton) {
-                                const id = app.modelData.id;
-                                Settings.pinned = app.modelData.pinned
-                                    ? Settings.pinned.filter(p => p !== id)
-                                    : Settings.pinned.concat([id]);
+                                dock.menuFor = dock.menuFor === app ? null : app;
                             } else if (windows.length === 0) {
                                 app.entry?.execute();
+                            } else if (windows.length === 1) {
+                                // As on a taskbar: the window in use goes away again.
+                                const t = windows[0];
+                                if (dock.minimized(t))
+                                    dock.restore(t);
+                                else if (t.activated)
+                                    dock.minimize(t);
+                                else
+                                    t.activate();
                             } else {
                                 // Several windows: each click takes the next one.
-                                const now = windows.findIndex(w => w.activated);
-                                windows[(now + 1) % windows.length].activate();
+                                const next = windows[(now + 1) % windows.length];
+                                if (dock.minimized(next))
+                                    dock.restore(next);
+                                else
+                                    next.activate();
                             }
                         }
                     }
+                }
+            }
+        }
+    }
+
+    PopupWindow {
+        id: menu
+        readonly property var app: dock.menuFor
+        visible: app !== null
+        anchor.item: app
+        anchor.edges: Edges.Top
+        anchor.gravity: Edges.Top
+        grabFocus: true
+        onVisibleChanged: if (!visible) dock.menuFor = null
+        implicitWidth: 200
+        implicitHeight: Math.max(1, entries.implicitHeight + 12)
+        color: "transparent"
+
+        Rectangle {
+            anchors.fill: parent
+            radius: Theme.corner(24)
+            color: Theme.card
+            border.width: 1
+            border.color: Qt.alpha(Theme.accent, 0.7)
+
+            Column {
+                id: entries
+                x: 6
+                y: 6
+                width: parent.width - 12
+
+                Line {
+                    visible: !!menu.app?.entry
+                    label: "New window"
+                    onClicked: { menu.app.entry.execute(); dock.menuFor = null; }
+                }
+                Line {
+                    label: menu.app?.modelData.pinned ? "Remove from the dock" : "Keep in the dock"
+                    onClicked: {
+                        const id = menu.app.modelData.id;
+                        const pinned = menu.app.modelData.pinned;
+                        dock.menuFor = null;
+                        Settings.pinned = pinned ? Settings.pinned.filter(p => p !== id) : Settings.pinned.concat([id]);
+                    }
+                }
+                Line {
+                    visible: (menu.app?.modelData.windows.length ?? 0) > 0
+                    label: "Minimize"
+                    onClicked: { menu.app.modelData.windows.forEach(t => dock.minimize(t)); dock.menuFor = null; }
+                }
+                Line {
+                    visible: (menu.app?.modelData.windows.length ?? 0) > 0
+                    label: "Close"
+                    onClicked: { menu.app.modelData.windows.forEach(t => t.close()); dock.menuFor = null; }
                 }
             }
         }

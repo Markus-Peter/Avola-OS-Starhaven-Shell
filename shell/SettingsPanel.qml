@@ -3,12 +3,12 @@ import QtQuick
 
 Popup {
     id: panel
-    cardWidth: 360
-    cardHeight: rows.implicitHeight + 28
+    cardWidth: 740
+    cardHeight: Math.max(rows.implicitHeight, more.implicitHeight) + 28
 
     Column {
         id: rows
-        width: parent.width
+        width: (parent.width - 24) / 2
         spacing: 14
 
         Choice {
@@ -71,6 +71,56 @@ Popup {
             options: [[false, "Off", true], [true, "On", true]]
             value: Settings.windowHalo
             onChosen: v => Settings.windowHalo = v
+        }
+    }
+
+    Column {
+        id: more
+        x: rows.width + 24
+        width: rows.width
+        spacing: 14
+
+        Choice {
+            title: "Lock the screen"
+            note: "After this long without input"
+            options: [[0, "Never", true], [5, "5 min", true], [10, "10 min", true], [30, "30 min", true]]
+            value: Settings.lockAfter
+            onChosen: v => Settings.lockAfter = v
+        }
+        Choice {
+            title: "Sleep"
+            note: "After this long without input"
+            options: [[0, "Never", true], [15, "15 min", true], [30, "30 min", true], [60, "1 h", true]]
+            value: Settings.sleepAfter
+            onChosen: v => Settings.sleepAfter = v
+        }
+        Choice {
+            title: "Caffeine"
+            note: "Keeps the screen on: no lock, no sleep"
+            options: [[false, "Off", true], [true, "On", true]]
+            value: Caffeine.on
+            onChosen: v => { if (v !== Caffeine.on) Caffeine.toggle(); }
+        }
+        Choice {
+            title: "Speakers awake"
+            note: "While Caffeine is on, a tone nobody hears every 3 minutes,\nso Bluetooth speakers stay on. Speakers with a battery\nrun down faster."
+            options: [[false, "Off", true], [true, "On", true]]
+            value: Caffeine.speakers
+            onChosen: v => Caffeine.setSpeakers(v)
+        }
+        Choice {
+            visible: Caffeine.speakers
+            title: "Strength of the tone"
+            note: "If you hear it, softer. If the speaker sleeps, stronger."
+            options: [[1, "1", true], [2, "2", true], [3, "3", true], [4, "4", true], [5, "5", true]]
+            value: Caffeine.level
+            onChosen: v => Caffeine.setLevel(v)
+        }
+        Line {
+            visible: Caffeine.speakers
+            label: "Play the tone once"
+            detail: Caffeine.note
+            onClicked: Caffeine.play()
         }
     }
 }
