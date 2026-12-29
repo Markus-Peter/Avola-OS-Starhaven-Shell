@@ -40,7 +40,10 @@ Applet {
         onClicked: Settings.dnd = !Settings.dnd
     }
     BarButton { icon: "lock"; onClicked: menu.shell.lock() }
-    BarButton { icon: "cup-empty"; usable: false }
+    BarButton {
+        icon: Caffeine.on ? "cup-full" : "cup-empty"
+        onClicked: Caffeine.toggle()
+    }
     BarButton {
         icon: Settings.animations ? "run" : "stand"
         onClicked: Settings.animations = !Settings.animations

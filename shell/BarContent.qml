@@ -79,6 +79,8 @@ Item {
 
     Column {
         anchors.centerIn: parent
+        // A click shows the month.
+        TapHandler { onTapped: content.shell.toggle("calendar", content.barScreen) }
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
             text: Qt.formatDateTime(clock.date, "HH:mm")
@@ -114,6 +116,8 @@ Item {
 
         Tray {
             anchors.verticalCenter: parent.verticalCenter
+            shell: content.shell
+            barScreen: content.barScreen
         }
     }
 }

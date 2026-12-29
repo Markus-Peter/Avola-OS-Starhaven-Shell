@@ -2,6 +2,7 @@
 import QtQuick
 import QtQuick.Effects
 import Quickshell
+import Quickshell.Bluetooth
 import Quickshell.Io
 import Quickshell.Services.Pipewire
 import Quickshell.Services.SystemTray
@@ -9,6 +10,8 @@ import Quickshell.Services.UPower
 
 Row {
     id: tray
+    required property var shell
+    required property var barScreen
     spacing: 6
 
     Repeater {
@@ -62,9 +65,8 @@ Row {
         id: sound
         readonly property var audio: Pipewire.defaultAudioSink?.audio ?? null
         anchors.verticalCenter: parent.verticalCenter
-        usable: audio !== null
         icon: audio && !audio.muted ? "volume" : "volume-muted"
-        onClicked: audio.muted = !audio.muted
+        onClicked: tray.shell.toggle("sound", tray.barScreen)
 
         MouseArea {
             anchors.fill: parent
@@ -81,6 +83,7 @@ Row {
         property bool online: false
         anchors.verticalCenter: parent.verticalCenter
         icon: online ? "network" : "network-off"
+        onClicked: tray.shell.toggle("network", tray.barScreen)
 
         Process {
             id: check
@@ -98,11 +101,27 @@ Row {
         }
     }
 
+    BarButton {
+        visible: Bluetooth.defaultAdapter !== null
+        anchors.verticalCenter: parent.verticalCenter
+        icon: "bluetooth"
+        onClicked: tray.shell.toggle("bluetooth", tray.barScreen)
+    }
+
     Row {
         visible: UPower.displayDevice.isLaptopBattery
         anchors.verticalCenter: parent.verticalCenter
         spacing: 3
-        Icon { width: 18; height: 18; name: "battery" }
+        Icon {
+            width: 18
+            height: 18
+            name: "battery"
+            MouseArea {
+                anchors.fill: parent
+                anchors.margins: -6
+                onClicked: tray.shell.toggle("battery", tray.barScreen)
+            }
+        }
         Text {
             anchors.verticalCenter: parent.verticalCenter
             text: Math.round(UPower.displayDevice.percentage * 100) + "%"

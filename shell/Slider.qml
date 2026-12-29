@@ -5,12 +5,13 @@ Column {
     id: row
     property string title
     property int value
+    property string shown: value + " %"
     signal moved(int value)
 
     width: parent.width
     spacing: 5
 
-    Text { text: row.title + "  " + row.value + " %"; color: Theme.text; font.pixelSize: 13; font.bold: true }
+    Text { text: row.title + "  " + row.shown; color: Theme.text; font.pixelSize: 13; font.bold: true }
     Item {
         width: parent.width
         height: 18
