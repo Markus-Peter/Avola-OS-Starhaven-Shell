@@ -13,8 +13,8 @@ Item {
     Chips {
         id: tabs
         width: parent.width - 150
-        options: [["layout", "Layout"], ["bars", "Bars"], ["glow", "Halo and windows"], ["look", "Look"],
-                ["power", "Lock and Caffeine"], ["screens", "Screens…"], ["sound", "Sound…"]]
+        options: [["layout", "Layout"], ["bars", "Bars"], ["glow", "Halo"], ["look", "Look"],
+                ["power", "Caffeine"], ["screens", "Screens…"], ["sound", "Sound…"]]
             .map(t => [t[0], t[1], content.shell.settingsTab === t[0]])
         // Screens and sound are menus of their own.
         onChosen: v => {

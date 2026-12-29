@@ -14,6 +14,7 @@ Column {
         property var model
         property string value
         property var colourOf
+        property var accentOf: null
         signal chosen(var entry)
         width: parent.width
         spacing: 6
@@ -30,7 +31,16 @@ Column {
                     radius: Theme.corner(height)
                     color: dots.colourOf(modelData)
                     border.width: dots.value === modelData.id ? 3 : 1
-                    border.color: dots.value === modelData.id ? Theme.text : Theme.line
+                    border.color: dots.value === modelData.id ? Theme.text : Qt.alpha(Theme.text, 0.35)
+                    // A background shows the accent it brings.
+                    Rectangle {
+                        visible: dots.accentOf !== null
+                        anchors.centerIn: parent
+                        width: 10
+                        height: 10
+                        radius: 5
+                        color: visible ? dots.accentOf(parent.modelData) : "transparent"
+                    }
                     MouseArea {
                         anchors.fill: parent
                         hoverEnabled: true
@@ -53,6 +63,7 @@ Column {
         model: Theme.surfaces
         value: Settings.surface
         colourOf: s => s[Theme.mode].s
+        accentOf: s => Theme.accents.find(a => a.id === s.accent)[Theme.mode]
         // A background brings its own accent.
         onChosen: s => { Settings.surface = s.id; Settings.accent = s.accent; tab.say(s.name); }
     }
