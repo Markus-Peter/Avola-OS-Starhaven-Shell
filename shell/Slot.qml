@@ -18,12 +18,13 @@ Item {
         height: item?.implicitHeight ?? 0
         scale: slot.k
         transformOrigin: Item.TopLeft
-        sourceComponent: ({ menu: menu, clock: clock, weather: weather, terminals: terminals, meters: meters })[slot.name]
+        sourceComponent: ({ menu: menu, clock: clock, weather: weather, terminals: terminals, meters: meters, plug: plug })[slot.name]
     }
 
     Component { id: menu; AvolaMenu { shell: slot.shell; barScreen: slot.barScreen; vertical: slot.vertical } }
     Component { id: clock; ClockApplet { shell: slot.shell; barScreen: slot.barScreen; vertical: slot.vertical } }
     Component { id: weather; WeatherApplet { shell: slot.shell; barScreen: slot.barScreen; vertical: slot.vertical } }
     Component { id: terminals; TerminalsApplet { vertical: slot.vertical } }
+    Component { id: plug; PlugApplet { shell: slot.shell; barScreen: slot.barScreen; vertical: slot.vertical } }
     Component { id: meters; MetersApplet { vertical: slot.vertical } }
 }

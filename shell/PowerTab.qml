@@ -49,6 +49,14 @@ Row {
             shown: value + " min"
             onMoved: v => Settings.caffeineAfter = v
         }
+        Line {
+            visible: Settings.caffeineScreen !== "on"
+            label: "Try it now"
+            detail: "Move the mouse to come back"
+            // A moment, so the click itself does not end it.
+            onClicked: tryNow.restart()
+        }
+        Timer { id: tryNow; interval: 700; onTriggered: tab.shell.rest(Settings.caffeineScreen) }
     }
 
     Column {

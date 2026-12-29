@@ -14,7 +14,20 @@ ShellRoot {
     property string settingsTab: "layout"
     property bool settingsWindow: false     // settings as a window of its own
     property bool settingsPinned: false
-    property bool saver: false
+    // The screen rests: "", "saver" (the wandering clock) or "off" (black, then switched off).
+    property string resting: ""
+    function rest(how) { open = ""; resting = how; }
+    function wake() {
+        const was = resting;
+        resting = "";
+        if (was === "off")
+            screenPower("enable");
+    }
+    function screenPower(action) {
+        Quickshell.execDetached(["hyprctl", "dispatch", "hl.dsp.dpms({ action = '" + action + "' })"]);
+    }
+    // Black first, so the screen looks off even where it cannot be switched off.
+    Timer { running: root.resting === "off"; interval: 1500; onTriggered: root.screenPower("disable") }
 
     function toggleSettings(screen) {
         if (settingsWindow)
@@ -105,10 +118,10 @@ ShellRoot {
         function tab(name: string): void { root.settingsTab = name; }
         function hide(zone: string, value: string): void { Settings.edit("main", l => l.zones[zone].hide = value); }
         function window(): void { root.open = ""; root.settingsWindow = !root.settingsWindow; }
-        function saver(on: bool): void { root.saver = on; }
+        function rest(how: string): void { how === "" ? root.wake() : root.rest(how); }
         function sound(name: string): void { Sounds.play(name); }
         // For the image's test: did the screen go to rest?
-        function resting(): bool { return root.saver; }
+        function resting(): string { return root.resting; }
         // For the image's test: try a size, then keep it or go back.
         function screen(width: int, height: int): void {
             const m = Screens.monitors[0];
@@ -165,12 +178,13 @@ ShellRoot {
         const line = [0, 1, 2, 4, 6, 8, 10][Settings.border] ?? 2;
         const alpha = Math.round(Math.min(1, 0.6 * value / 50) * 255).toString(16).padStart(2, "0");
         const lua = "hl.config({"
-            + " general = { resize_on_border = true, extend_border_grab_area = 12, hover_icon_on_border = true, gaps_in = 4, gaps_out = 6, border_size = " + (halo ? Math.min(line, 1) : line) + ","
+            + " general = { resize_on_border = true, extend_border_grab_area = 22, hover_icon_on_border = true, gaps_in = 4, gaps_out = 6, border_size = " + (halo ? Math.min(line, 1) : line) + ","
             + " col = { active_border = 'rgba(" + colour(Theme.accent) + (halo ? "8c" : "ff") + ")', inactive_border = 'rgb(" + colour(Theme.line) + ")' } },"
             + " decoration = { rounding = " + Math.round(Theme.corner(32)) + ", shadow = { enabled = " + halo
             + ", range = " + Math.max(1, Math.round(14 * value / 50)) + ", render_power = 2,"
-            + " color = 'rgba(" + colour(Theme.accent) + alpha + ")', color_inactive = 'rgba(00000000)' } },"
-            + " decoration = { active_opacity = " + (1 - Settings.seeWindows / 100) + ", inactive_opacity = " + (1 - Settings.seeWindows / 100)
+            + " color = 'rgba(" + colour(Theme.accent) + alpha + ")', color_inactive = 'rgba(00000000)' }"
+            // One decoration table only: a second one would wipe out the first.
+            + ", active_opacity = " + (1 - Settings.seeActive / 100) + ", inactive_opacity = " + (1 - Settings.seeInactive / 100)
             + ", blur = { enabled = " + Settings.blur + ", size = 6, passes = 2 } },"
             + " misc = { mouse_move_enables_dpms = true, key_press_enables_dpms = true },"
             + " animations = { enabled = " + Settings.animations + " } })";
@@ -179,19 +193,49 @@ ShellRoot {
     // Programs take the same colours.
     function applyLook() {
         Quickshell.execDetached(["/usr/bin/python3", "-B", Quickshell.shellPath("apply-look.py"), JSON.stringify({
-            theme: Theme.dir, mode: Theme.mode, shape: Settings.pointerShape, busy: Settings.pointerBusy, size: Settings.pointerSize,
+            theme: Theme.dir, mode: Theme.mode, shape: Settings.pointerShape, busy: Settings.pointerBusy, size: Settings.pointerSize, roundness: Settings.roundness,
             colours: { window: "" + Theme.window, text: "" + Theme.text, field: "" + Theme.field, card: "" + Theme.solidCard,
-                accent: "" + Theme.accent, onAccent: "" + Theme.accentText }
+                line: "" + Theme.line, accent: "" + Theme.accent, onAccent: "" + Theme.accentText }
         })]);
     }
+    // Title bars come from a plugin. Loading it, and every reload, clears the buttons,
+    // so they are added after each reload, and a new colour asks for a reload.
+    readonly property string barPlugin: "/usr/lib64/hyprland/libhyprbars.so"
+    function loadTitleBars() {
+        Quickshell.execDetached(["hyprctl", "plugin", Settings.titleBars ? "load" : "unload", barPlugin]);
+    }
+    function addTitleButtons() {
+        if (!Settings.titleBars)
+            return;
+        const lua = c => "rgb(" + c.toString().slice(-6) + ")";
+        const button = (icon, action, close) => "hl.plugin.hyprbars.add_button({ size = 18, icon = '" + icon + "', bg_color = '"
+            + lua(close ? Theme.accent : Theme.line) + "', fg_color = '" + lua(close ? Theme.accentText : Theme.text) + "', action = [[" + action + "]] })\n";
+        Quickshell.execDetached(["hyprctl", "eval",
+            "hl.config({ plugin = { hyprbars = { bar_height = 28, bar_color = '" + lua(Theme.solidBar) + "', ['col.text'] = '" + lua(Theme.text)
+            + "', bar_text_size = 10, bar_text_font = 'DejaVu Sans', bar_part_of_window = true, bar_precedence_over_border = true, bar_padding = 10, bar_button_padding = 8,"
+            + " on_double_click = [[hyprctl dispatch 'hl.dsp.window.fullscreen({ mode = \"maximized\", action = \"toggle\" })']] } } })\n"
+            // From the right edge inwards.
+            + button("\u00d7", "hyprctl dispatch 'hl.dsp.window.close()'", true)
+            + button("\u25a1", "hyprctl dispatch 'hl.dsp.window.fullscreen({ mode = \"maximized\", action = \"toggle\" })'", false)
+            + button("\u2013", "hyprctl dispatch 'hl.dsp.window.move({ workspace = \"special:minimized\", follow = false })'", false)
+            + button("\u25c7", "quickshell ipc -p " + Quickshell.shellDir + " call window float", false)]);
+    }
+    Timer { id: titleButtons; interval: 150; onTriggered: root.addTitleButtons() }
+    function recolourTitleBars() {
+        if (Settings.titleBars)
+            recolour.restart();
+    }
+    Timer { id: recolour; interval: 500; onTriggered: Quickshell.execDetached(["hyprctl", "reload"]) }
+
     Timer { id: look; interval: 400; onTriggered: root.applyLook() }
     Connections {
         target: Theme
-        function onAccentChanged() { apply.restart(); look.restart(); }
-        function onWindowChanged() { look.restart(); }
+        function onAccentChanged() { apply.restart(); look.restart(); root.recolourTitleBars(); }
+        function onWindowChanged() { look.restart(); root.recolourTitleBars(); }
         function onModeChanged() { look.restart(); }
     }
 
+    Timer { id: welcome; interval: 4000; onTriggered: Apps.run("io.github.markuspeter.PTLA", ["ptla", "--first-login"]) }
     Timer { id: tile; interval: 250; onTriggered: root.applyTiling() }
     // A dragged slider sends many values: hand over the last one.
     Timer { id: apply; interval: 80; onTriggered: root.applyHyprland() }
@@ -202,8 +246,13 @@ ShellRoot {
         function onHaloWindowChanged() { apply.restart(); }
         function onBorderChanged() { apply.restart(); }
         function onAnimationsChanged() { apply.restart(); }
-        function onRoundnessChanged() { apply.restart(); }
+        function onRoundnessChanged() { apply.restart(); look.restart(); }
+        function onTitleBarsChanged() { if (Settings.ready) root.loadTitleBars(); }
         function onReadyChanged() {
+            if (Settings.titleBars)
+                root.loadTitleBars();
+            // PTLA-portal's welcome, once: it leaves by itself when it was seen.
+            welcome.start();
             apply.restart();
             look.restart();
             Sounds.play("desktop-login");
@@ -212,7 +261,8 @@ ShellRoot {
         function onPointerShapeChanged() { look.restart(); }
         function onPointerBusyChanged() { look.restart(); }
         function onPointerSizeChanged() { look.restart(); }
-        function onSeeWindowsChanged() { apply.restart(); }
+        function onSeeActiveChanged() { apply.restart(); }
+        function onSeeInactiveChanged() { apply.restart(); }
         function onBlurChanged() { apply.restart(); }
         function onTilingChanged() {
             if (!Settings.ready)
@@ -228,6 +278,7 @@ ShellRoot {
         function onRawEvent(event) {
             if (event.name === "configreloaded") {
                 apply.restart();
+                titleButtons.restart();
                 Screens.restore();
             }
             if (event.name === "monitoraddedv2")
@@ -308,7 +359,7 @@ ShellRoot {
     }
 
     Variants {
-        model: root.saver ? Quickshell.screens : []
+        model: root.resting !== "" ? Quickshell.screens : []
         Saver {
             required property var modelData
             screen: modelData
@@ -327,6 +378,11 @@ ShellRoot {
             required property var modelData
             screen: modelData
         }
+    }
+
+    LazyLoader {
+        active: root.open === "plug"
+        PlugPanel { shell: root }
     }
 
     LazyLoader {

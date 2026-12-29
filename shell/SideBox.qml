@@ -112,7 +112,7 @@ Item {
                         id: area
                         anchors.fill: parent
                         hoverEnabled: true
-                        onClicked: app.entry?.execute()
+                        onClicked: Apps.start(app.entry)
                     }
                 }
             }

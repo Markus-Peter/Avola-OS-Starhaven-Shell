@@ -1,4 +1,4 @@
-// The Avola menu as an applet of its own. Greyed buttons are not built yet.
+// The Avola menu as an applet of its own.
 import QtQuick
 import Quickshell
 
@@ -7,7 +7,8 @@ Applet {
     required property var shell
     required property var barScreen
 
-    BarButton { icon: "images"; usable: false }
+    // SLIDE: the system images.
+    BarButton { icon: "images"; onClicked: Apps.open("io.github.markuspeter.BootcImageSwitcher") }
     PowerButton { icon: "logout"; command: ["hyprctl", "dispatch", "hl.dsp.exit()"] }
     PowerButton { icon: "restart"; command: ["systemctl", "reboot"] }
     PowerButton { icon: "power"; command: ["systemctl", "poweroff"] }

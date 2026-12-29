@@ -117,7 +117,7 @@ Item {
         spacing: 10
 
         Repeater {
-            model: content.here(["weather", "terminals", "meters"])
+            model: content.here(["weather", "terminals", "meters", "plug"])
             Slot {
                 required property string modelData
                 anchors.verticalCenter: parent.verticalCenter

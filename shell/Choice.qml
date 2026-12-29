@@ -15,6 +15,8 @@ Column {
     Text { text: row.title; color: Theme.text; font.pixelSize: 13; font.bold: true }
     Text {
         visible: row.note !== ""
+        width: row.width
+        wrapMode: Text.WordWrap
         text: row.note
         color: Theme.text
         opacity: 0.6

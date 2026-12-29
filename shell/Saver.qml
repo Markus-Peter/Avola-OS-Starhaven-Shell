@@ -1,4 +1,5 @@
-// The screensaver: black, with the time wandering. Any input ends it, no password.
+// The resting screen: black, for the screensaver with the time wandering.
+// Any input ends it, no password.
 import QtQuick
 import Quickshell
 import Quickshell.Wayland
@@ -18,6 +19,7 @@ PanelWindow {
 
     Column {
         id: face
+        visible: saver.shell.resting === "saver"
         opacity: 0.7
         x: saver.width * 0.4
         y: saver.height * 0.4
@@ -50,19 +52,19 @@ PanelWindow {
     Item {
         anchors.fill: parent
         focus: true
-        Keys.onPressed: saver.shell.saver = false
+        Keys.onPressed: saver.shell.wake()
     }
     MouseArea {
         property point first: Qt.point(-1, -1)
         anchors.fill: parent
         hoverEnabled: true
         cursorShape: Qt.BlankCursor
-        onClicked: saver.shell.saver = false
+        onClicked: saver.shell.wake()
         onPositionChanged: mouse => {
             if (first.x < 0)
                 first = Qt.point(mouse.x, mouse.y);
             else if (Math.abs(mouse.x - first.x) + Math.abs(mouse.y - first.y) > 8)
-                saver.shell.saver = false;
+                saver.shell.wake();
         }
     }
 }

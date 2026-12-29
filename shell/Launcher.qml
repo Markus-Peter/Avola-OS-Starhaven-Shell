@@ -20,7 +20,7 @@ Popup {
     function start(app) {
         if (!app)
             return;
-        app.execute();
+        Apps.start(app);
         shell.open = "";
     }
 

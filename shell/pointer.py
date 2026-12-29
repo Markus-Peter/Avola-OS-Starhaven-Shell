@@ -50,7 +50,7 @@ def make(template, icons, mode, accent, body, shape, busy):
     shape = shape if shape in spec["shapes"] else spec["default"]["shape"]
     busy = busy if busy in spec["busy"] else spec["default"]["busy"]
     colours = (rgb(spec["contrast"][mode]), rgb(body), rgb(accent), rgb(spec["track"][mode]))
-    key = f"{mode}|{accent}|{body}|{shape}|{busy}"
+    key = f"2|{mode}|{accent}|{body}|{shape}|{busy}"
     name = "supernova-cursor-" + hashlib.sha1(key.encode()).hexdigest()[:8]
     final = icons / name
     if not (final / "index.theme").is_file():
@@ -65,7 +65,9 @@ def make(template, icons, mode, accent, body, shape, busy):
             (work / "cursors" / pointer).write_bytes(xcursor(frames))
             for alias in p["aliases"]:
                 os.symlink(pointer, work / "cursors" / alias)
-        (work / "index.theme").write_text(f"[Icon Theme]\nName=Supernova ({mode})\nInherits=Adwaita\n")
+        # No Inherits: Hyprland loads the folders in alphabetical order and the first
+        # one wins, so /usr/share/icons/Adwaita would beat /var/home.
+        (work / "index.theme").write_text(f"[Icon Theme]\nName=Supernova ({mode})\n")
         shutil.rmtree(final, ignore_errors=True)
         work.rename(final)
     for old in icons.glob("supernova-cursor-*"):

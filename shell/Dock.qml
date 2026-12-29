@@ -185,7 +185,7 @@ PanelWindow {
                             if (event.button === Qt.RightButton) {
                                 dock.menuFor = dock.menuFor === app ? null : app;
                             } else if (windows.length === 0) {
-                                app.entry?.execute();
+                                Apps.start(app.entry);
                             } else if (windows.length === 1) {
                                 // As on a taskbar: the window in use goes away again.
                                 const t = windows[0];
@@ -239,7 +239,7 @@ PanelWindow {
                 Line {
                     visible: !!menu.app?.entry
                     label: "New window"
-                    onClicked: { menu.app.entry.execute(); dock.menuFor = null; }
+                    onClicked: { Apps.start(menu.app.entry); dock.menuFor = null; }
                 }
                 Line {
                     label: menu.app?.modelData.pinned ? "Remove from the dock" : "Keep in the dock"

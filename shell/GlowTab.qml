@@ -53,6 +53,13 @@ Column {
         onChosen: v => Settings.tiling = v
     }
     Choice {
+        title: "Title bars"
+        note: "Close, maximize, minimize and float buttons on every window. Programs with a bar of their own, such as Files, then show two."
+        options: [[false, "Off", true], [true, "On", true]]
+        value: Settings.titleBars
+        onChosen: v => Settings.titleBars = v
+    }
+    Choice {
         title: "Animations"
         options: [[true, "On", true], [false, "Off", true]]
         value: Settings.animations
