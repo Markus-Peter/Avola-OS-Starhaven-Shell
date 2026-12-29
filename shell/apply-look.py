@@ -33,7 +33,7 @@ c = {name: hex6(value) for name, value in look["colours"].items()}
     f"background {c['field']}\nforeground {c['text']}\ncursor {c['accent']}\n"
     f"selection_background {c['accent']}\nselection_foreground {c['onAccent']}\n"
     f"url_color {c['accent']}\nactive_tab_background {c['accent']}\nactive_tab_foreground {c['onAccent']}\n")
-run("pkill", "-USR1", "-x", "kitty")
+run("pkill", "--older", "3", "-USR1", "-x", "kitty")
 
 names = {
     "accent_color": "accent", "accent_bg_color": "accent", "accent_fg_color": "onAccent",
