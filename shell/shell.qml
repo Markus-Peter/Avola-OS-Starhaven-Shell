@@ -107,6 +107,8 @@ ShellRoot {
         function window(): void { root.open = ""; root.settingsWindow = !root.settingsWindow; }
         function saver(on: bool): void { root.saver = on; }
         function sound(name: string): void { Sounds.play(name); }
+        // For the image's test: did the screen go to rest?
+        function resting(): bool { return root.saver; }
         // For the image's test: try a size, then keep it or go back.
         function screen(width: int, height: int): void {
             const m = Screens.monitors[0];

@@ -33,7 +33,8 @@ Row {
         }
         Choice {
             title: "With Caffeine on, rest the screen"
-            note: "No password to come back: move the mouse"
+            note: Caffeine.on ? "No password to come back: move the mouse"
+                : "Caffeine is OFF now, so this does nothing yet.\nSwitch Caffeine on (the cup)."
             options: [["on", "Never", true], ["off", "Screen off", true], ["saver", "Screensaver", true]]
             value: Settings.caffeineScreen
             onChosen: v => Settings.caffeineScreen = v
