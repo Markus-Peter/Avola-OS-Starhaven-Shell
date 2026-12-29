@@ -1,0 +1,81 @@
+// The Avola Starhaven shell. Started by Hyprland: quickshell -p /usr/share/avola/shell
+//@ pragma UseQApplication
+import QtQuick
+import Quickshell
+import Quickshell.Hyprland
+import Quickshell.Io
+
+ShellRoot {
+    id: root
+
+    // Which panel is open: "", "launcher" or "settings", and on which screen.
+    property string open: ""
+    property var openScreen: null
+
+    function toggle(name, screen) {
+        if (open === name) {
+            open = "";
+            return;
+        }
+        openScreen = screen ?? focusedScreen();
+        open = name;
+    }
+
+    function focusedScreen() {
+        const monitor = Hyprland.focusedMonitor;
+        return Quickshell.screens.find(s => s.name === monitor?.name) ?? Quickshell.screens[0];
+    }
+
+    IpcHandler {
+        target: "launcher"
+        function toggle(): void { root.toggle("launcher", null); }
+    }
+
+    // Window settings live in Hyprland; the shell hands them over.
+    function applyHyprland() {
+        const halo = Settings.windowHalo;
+        const colour = c => c.toString().slice(1);
+        const lua = "hl.config({"
+            + " general = { gaps_in = " + (halo ? 8 : 4) + ", gaps_out = " + (halo ? 18 : 8) + ","
+            + " border_size = " + (halo ? 0 : 2) + ","
+            + " col = { active_border = 'rgb(" + colour(Theme.accent) + ")', inactive_border = 'rgb(" + colour(Theme.line) + ")' } },"
+            + " decoration = { rounding = 10, shadow = { enabled = " + halo + ", range = 18, render_power = 2,"
+            + " color = 'rgba(" + colour(Theme.accent) + "cc)', color_inactive = 'rgba(00000000)' } },"
+            + " animations = { enabled = " + Settings.animations + " } })";
+        Quickshell.execDetached(["hyprctl", "eval", lua]);
+    }
+
+    Connections {
+        target: Settings
+        function onWindowHaloChanged() { root.applyHyprland(); }
+        function onAnimationsChanged() { root.applyHyprland(); }
+        function onReadyChanged() { root.applyHyprland(); }
+    }
+
+    Connections {
+        target: Hyprland
+        function onRawEvent(event) {
+            if (event.name === "configreloaded")
+                root.applyHyprland();
+        }
+    }
+
+    Variants {
+        model: Quickshell.screens
+        TopBar {
+            required property var modelData
+            screen: modelData
+            shell: root
+        }
+    }
+
+    LazyLoader {
+        active: root.open === "launcher"
+        Launcher { shell: root }
+    }
+
+    LazyLoader {
+        active: root.open === "settings"
+        SettingsPanel { shell: root }
+    }
+}
