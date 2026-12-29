@@ -73,6 +73,10 @@ if not settings.has_section("Appearance"):
 for key, value in {"color_scheme_path": str(qt / "colors/avola.conf"), "custom_palette": "true", "style": "Fusion",
                    "icon_theme": icon_theme, "standard_dialogs": "xdgdesktopportal"}.items():
     settings.set("Appearance", key, value)
+# Without a font qt6ct takes one with no name, and every line gets far too tall.
+if not settings.has_section("Fonts"):
+    settings["Fonts"] = {"general": '"Noto Sans,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"',
+                         "fixed": '"Noto Sans Mono,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"'}
 with open(qt / "qt6ct.conf", "w") as file:
     settings.write(file, space_around_delimiters=False)
 
