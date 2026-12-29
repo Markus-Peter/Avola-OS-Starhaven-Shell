@@ -19,7 +19,7 @@ Rectangle {
         width: 19
         height: 19
         name: button.icon
-        colour: button.armed ? Theme.onAccent : button.colour
+        colour: button.armed ? Theme.accentText : button.colour
     }
 
     MouseArea {

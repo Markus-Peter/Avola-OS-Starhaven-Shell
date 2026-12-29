@@ -37,7 +37,7 @@ Column {
                     id: label
                     anchors.centerIn: parent
                     text: option.modelData[1]
-                    color: option.on ? Theme.onAccent : Theme.text
+                    color: option.on ? Theme.accentText : Theme.text
                     font.pixelSize: 12
                 }
                 MouseArea {

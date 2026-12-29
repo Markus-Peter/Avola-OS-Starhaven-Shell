@@ -11,7 +11,7 @@ Singleton {
     readonly property color line: "#26262a"
     readonly property color text: "#e9e9ec"
     readonly property color accent: "#e5383b"
-    readonly property color onAccent: "#0a0a0a"
+    readonly property color accentText: "#0a0a0a"
     readonly property color warning: "#f6c453"
 
     readonly property int barHeight: 32
