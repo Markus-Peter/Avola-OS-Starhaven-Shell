@@ -31,6 +31,32 @@ ShellRoot {
         function toggle(): void { root.toggle("launcher", null); }
     }
 
+    function lock() {
+        open = "";
+        lockScreen.locked = true;
+    }
+
+    function floatWindow() {
+        const screen = focusedScreen();
+        Quickshell.execDetached(["/usr/bin/bash", Quickshell.shellPath("float-window.sh"),
+            Math.round(screen.width * 0.6), Math.round(screen.height * 0.65)]);
+    }
+
+    IpcHandler {
+        target: "window"
+        function float(): void { root.floatWindow(); }
+    }
+
+    IpcHandler {
+        target: "lock"
+        function lock(): void { root.lock(); }
+        function locked(): bool { return lockScreen.locked; }
+    }
+
+    LockScreen { id: lockScreen }
+
+    Notifications {}
+
     // Window settings live in Hyprland; the shell hands them over.
     function applyHyprland() {
         const halo = Settings.windowHalo;
@@ -39,7 +65,7 @@ ShellRoot {
             + " general = { gaps_in = " + (halo ? 8 : 4) + ", gaps_out = " + (halo ? 18 : 8) + ","
             + " border_size = " + (halo ? 0 : 2) + ","
             + " col = { active_border = 'rgb(" + colour(Theme.accent) + ")', inactive_border = 'rgb(" + colour(Theme.line) + ")' } },"
-            + " decoration = { rounding = 10, shadow = { enabled = " + halo + ", range = 18, render_power = 2,"
+            + " decoration = { rounding = " + Math.round(Theme.corner(32)) + ", shadow = { enabled = " + halo + ", range = 18, render_power = 2,"
             + " color = 'rgba(" + colour(Theme.accent) + "cc)', color_inactive = 'rgba(00000000)' } },"
             + " animations = { enabled = " + Settings.animations + " } })";
         Quickshell.execDetached(["hyprctl", "eval", lua]);
@@ -49,6 +75,7 @@ ShellRoot {
         target: Settings
         function onWindowHaloChanged() { root.applyHyprland(); }
         function onAnimationsChanged() { root.applyHyprland(); }
+        function onRoundnessChanged() { root.applyHyprland(); }
         function onReadyChanged() { root.applyHyprland(); }
     }
 
@@ -57,6 +84,22 @@ ShellRoot {
         function onRawEvent(event) {
             if (event.name === "configreloaded")
                 root.applyHyprland();
+        }
+    }
+
+    Variants {
+        model: Quickshell.screens
+        Wallpaper {
+            required property var modelData
+            screen: modelData
+        }
+    }
+
+    Variants {
+        model: Quickshell.screens
+        Dock {
+            required property var modelData
+            screen: modelData
         }
     }
 

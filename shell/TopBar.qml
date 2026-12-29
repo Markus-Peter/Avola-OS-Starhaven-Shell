@@ -60,10 +60,10 @@ PanelWindow {
         Rectangle {
             id: body
             x: Theme.sideGap
-            y: window.floating ? window.gap : -radius
+            y: window.floating ? window.gap : -Theme.barHeight / 2
             width: parent.width - 2 * Theme.sideGap
-            height: Theme.barHeight + (window.floating ? 0 : radius)
-            radius: Theme.barHeight / 2
+            height: Theme.barHeight + (window.floating ? 0 : Theme.barHeight / 2)
+            radius: Theme.corner(Theme.barHeight)
             color: Theme.bar
             border.width: 1
             border.color: Qt.alpha(Theme.accent, 0.55)

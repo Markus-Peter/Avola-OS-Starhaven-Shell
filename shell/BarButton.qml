@@ -10,7 +10,7 @@ Rectangle {
 
     implicitWidth: 28
     implicitHeight: 26
-    radius: height / 2
+    radius: Theme.corner(height)
     color: armed ? Theme.warning : (usable && mouse.containsMouse ? Theme.line : "transparent")
     opacity: usable ? 1 : 0.35
 
