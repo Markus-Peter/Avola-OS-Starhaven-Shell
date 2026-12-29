@@ -6,16 +6,25 @@ Item {
     required property var shell
     property bool isWindow: false
     property string message: "Changes apply at once and are kept."
-    readonly property int wanted: page.implicitHeight + 74
+    readonly property int wanted: page.implicitHeight + 38 + scroll.y
 
     function say(text) { message = text; }
 
     Chips {
         id: tabs
         width: parent.width - 150
-        options: [["layout", "Layout"], ["bars", "Bars and screens"], ["glow", "Halo and windows"], ["power", "Screen and Caffeine"]]
+        options: [["layout", "Layout"], ["bars", "Bars"], ["glow", "Halo"], ["look", "Look"],
+                ["power", "Caffeine"], ["screens", "Screens…"], ["sound", "Sound…"]]
             .map(t => [t[0], t[1], content.shell.settingsTab === t[0]])
-        onChosen: v => content.shell.settingsTab = v
+        // Screens and sound are menus of their own.
+        onChosen: v => {
+            if (v === "screens" || v === "sound") {
+                content.shell.open = "";
+                content.shell.toggle(v, null);
+            } else {
+                content.shell.settingsTab = v;
+            }
+        }
     }
     Chips {
         anchors.right: parent.right
@@ -37,7 +46,7 @@ Item {
 
     Flickable {
         id: scroll
-        y: 36
+        y: Math.max(36, tabs.height + 10)
         width: parent.width
         height: parent.height - y - 26
         contentHeight: page.implicitHeight
@@ -50,7 +59,7 @@ Item {
 
             Loader {
                 width: parent.width
-                sourceComponent: ({ layout: layoutTab, bars: barsTab, glow: glowTab, power: powerTab })[content.shell.settingsTab]
+                sourceComponent: ({ layout: layoutTab, bars: barsTab, glow: glowTab, power: powerTab, look: lookTab })[content.shell.settingsTab]
             }
         }
     }
@@ -67,5 +76,6 @@ Item {
     Component { id: layoutTab; LayoutTab { shell: content.shell; onSay: text => content.say(text) } }
     Component { id: barsTab; BarsTab { shell: content.shell; onSay: text => content.say(text) } }
     Component { id: glowTab; GlowTab { shell: content.shell; onSay: text => content.say(text) } }
+    Component { id: lookTab; LookTab { shell: content.shell; onSay: text => content.say(text) } }
     Component { id: powerTab; PowerTab { shell: content.shell; onSay: text => content.say(text) } }
 }

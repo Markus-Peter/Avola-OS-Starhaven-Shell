@@ -1,0 +1,169 @@
+// Colours, background, watch, pointer and sounds.
+import QtQuick
+
+Column {
+    id: tab
+    required property var shell
+    signal say(string text)
+    spacing: 14
+    width: parent.width
+
+    component Dots: Column {
+        id: dots
+        property string title
+        property var model
+        property string value
+        property var colourOf
+        property var accentOf: null
+        signal chosen(var entry)
+        width: parent.width
+        spacing: 6
+        Text { text: dots.title; color: Theme.text; font.pixelSize: 13; font.bold: true }
+        Flow {
+            width: parent.width
+            spacing: 6
+            Repeater {
+                model: dots.model
+                Rectangle {
+                    required property var modelData
+                    width: 30
+                    height: 30
+                    radius: Theme.corner(height)
+                    color: dots.colourOf(modelData)
+                    border.width: dots.value === modelData.id ? 3 : 1
+                    border.color: dots.value === modelData.id ? Theme.text : Qt.alpha(Theme.text, 0.35)
+                    // A background shows the accent it brings.
+                    Rectangle {
+                        visible: dots.accentOf !== null
+                        anchors.centerIn: parent
+                        width: 10
+                        height: 10
+                        radius: 5
+                        color: visible ? dots.accentOf(parent.modelData) : "transparent"
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        onEntered: tab.say(parent.modelData.name)
+                        onClicked: dots.chosen(parent.modelData)
+                    }
+                }
+            }
+        }
+    }
+
+    Choice {
+        title: "Day or night"
+        options: [["dark", "Dark", true], ["light", "Light", true]]
+        value: Settings.mode
+        onChosen: v => Settings.mode = v
+    }
+    Dots {
+        title: "Background colour"
+        model: Theme.surfaces
+        value: Settings.surface
+        colourOf: s => s[Theme.mode].s
+        accentOf: s => Theme.accents.find(a => a.id === s.accent)[Theme.mode]
+        // A background brings its own accent.
+        onChosen: s => { Settings.surface = s.id; Settings.accent = s.accent; tab.say(s.name); }
+    }
+    Dots {
+        title: "Accent colour"
+        model: Theme.accents
+        value: Settings.accent
+        colourOf: a => a[Theme.mode]
+        onChosen: a => { Settings.accent = a.id; tab.say(a.name); }
+    }
+    Choice {
+        title: "Background picture"
+        options: [["shockwave", "Shockwave", true], ["eclipse", "Eclipse", true], ["pulsar", "Pulsar", true], ["own", "My pictures", true]]
+        value: Settings.wallpaper
+        onChosen: v => Settings.wallpaper = v
+    }
+    Column {
+        visible: Settings.wallpaper === "own"
+        width: parent.width
+        spacing: 8
+        Field {
+            width: parent.width
+            hint: "Folder with pictures, for example /var/home/you/Pictures — press Enter"
+            text: Settings.wallpaperFolder
+            onAccepted: v => Settings.wallpaperFolder = v.trim()
+        }
+        Choice {
+            title: "Change the picture every"
+            options: [[0, "Never", true], [5, "5 min", true], [10, "10 min", true], [30, "30 min", true], [60, "1 h", true]]
+            value: Settings.slideMinutes
+            onChosen: v => Settings.slideMinutes = v
+        }
+    }
+    Choice {
+        title: "Watch"
+        note: "The living watch in the Supernova pictures"
+        options: [[false, "Off", true], [true, "On", true]]
+        value: Settings.watch
+        onChosen: v => Settings.watch = v
+    }
+    Choice {
+        visible: Settings.watch
+        title: "Watch style"
+        options: [["hands", "Hands", true], ["comets", "Comets", true], ["orbits", "Orbits", true], ["stars", "Hour stars", true]]
+        value: Settings.watchStyle
+        onChosen: v => Settings.watchStyle = v
+    }
+    Choice {
+        visible: Settings.watch
+        title: "Hour stars"
+        options: [[false, "Off", true], [true, "On", true]]
+        value: Settings.watchStars
+        onChosen: v => Settings.watchStars = v
+    }
+    Choice {
+        visible: Settings.watch
+        title: "Seconds"
+        options: [[false, "Off", true], [true, "On", true]]
+        value: Settings.watchSeconds
+        onChosen: v => Settings.watchSeconds = v
+    }
+    Slider {
+        title: "See-through bars and pop-ups"
+        value: Settings.transparency
+        onMoved: v => Settings.transparency = v
+    }
+    Slider {
+        title: "See-through windows"
+        to: 40
+        value: Settings.seeWindows
+        onMoved: v => Settings.seeWindows = v
+    }
+    Choice {
+        title: "Blur behind see-through parts"
+        options: [[false, "Off", true], [true, "On", true]]
+        value: Settings.blur
+        onChosen: v => Settings.blur = v
+    }
+    Choice {
+        title: "Mouse pointer"
+        options: [["classic", "Classic", true], ["wing", "Wing", true]]
+        value: Settings.pointerShape
+        onChosen: v => Settings.pointerShape = v
+    }
+    Choice {
+        title: "Busy pointer"
+        options: [["pulsar", "Pulsar", true], ["shockwave", "Shockwave", true]]
+        value: Settings.pointerBusy
+        onChosen: v => Settings.pointerBusy = v
+    }
+    Choice {
+        title: "Pointer size"
+        options: [[24, "Normal", true], [32, "Large", true], [48, "Larger", true], [64, "Very large", true]]
+        value: Settings.pointerSize
+        onChosen: v => Settings.pointerSize = v
+    }
+    Choice {
+        title: "Sounds"
+        options: [[false, "Off", true], [true, "On", true]]
+        value: Settings.sounds
+        onChosen: v => Settings.sounds = v
+    }
+}

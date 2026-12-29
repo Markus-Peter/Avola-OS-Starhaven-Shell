@@ -36,6 +36,25 @@ Singleton {
     property alias caffeineScreen: data.caffeineScreen  // "on", "off" or "saver"
     property alias caffeineAfter: data.caffeineAfter    // minutes
 
+    property alias mode: data.mode              // "dark" or "light"
+    property alias surface: data.surface        // background colour
+    property alias accent: data.accent
+    property alias transparency: data.transparency      // bars and pop-ups, 0 to 100
+    property alias seeWindows: data.seeWindows          // windows, 0 to 40
+    property alias blur: data.blur
+    property alias wallpaper: data.wallpaper    // "shockwave", "eclipse", "pulsar" or "own"
+    property alias wallpaperFolder: data.wallpaperFolder
+    property alias slideMinutes: data.slideMinutes
+    property alias watch: data.watch
+    property alias watchStyle: data.watchStyle
+    property alias watchStars: data.watchStars
+    property alias watchSeconds: data.watchSeconds
+    property alias pointerShape: data.pointerShape
+    property alias pointerBusy: data.pointerBusy
+    property alias pointerSize: data.pointerSize
+    property alias sounds: data.sounds
+    property alias screenModes: data.screenModes        // screen -> chosen mode and scale
+
     readonly property string dir: Quickshell.env("HOME") + "/.config/avola"
 
     // Where the applets and bars are. "main" is the first screen, "other" the rest.
@@ -130,6 +149,24 @@ Singleton {
 
         JsonAdapter {
             id: data
+            property string mode: "dark"
+            property string surface: "black"
+            property string accent: "red"
+            property int transparency: 20
+            property int seeWindows: 0
+            property bool blur: true
+            property string wallpaper: "shockwave"
+            property string wallpaperFolder: ""
+            property int slideMinutes: 10
+            property bool watch: true
+            property string watchStyle: "hands"
+            property bool watchStars: true
+            property bool watchSeconds: false
+            property string pointerShape: "classic"
+            property string pointerBusy: "pulsar"
+            property int pointerSize: 24
+            property bool sounds: true
+            property var screenModes: ({})
             property string position: "float"
             property bool windowHalo: false
             property bool animations: true
