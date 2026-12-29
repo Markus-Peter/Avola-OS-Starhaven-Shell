@@ -36,6 +36,17 @@ ShellRoot {
         lockScreen.locked = true;
     }
 
+    function floatWindow() {
+        const screen = focusedScreen();
+        Quickshell.execDetached(["/usr/bin/bash", Quickshell.shellPath("float-window.sh"),
+            Math.round(screen.width * 0.6), Math.round(screen.height * 0.65)]);
+    }
+
+    IpcHandler {
+        target: "window"
+        function float(): void { root.floatWindow(); }
+    }
+
     IpcHandler {
         target: "lock"
         function lock(): void { root.lock(); }

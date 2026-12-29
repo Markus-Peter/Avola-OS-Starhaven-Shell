@@ -80,7 +80,8 @@ Scope {
                         MouseArea { anchors.fill: parent; onClicked: card.modelData.dismiss() }
                         Timer {
                             running: card.modelData.urgency !== NotificationUrgency.Critical
-                            interval: card.modelData.expireTimeout > 0 ? card.modelData.expireTimeout * 1000 : 6000
+                            // Programs give the time in thousandths of a second.
+                            interval: card.modelData.expireTimeout > 0 ? card.modelData.expireTimeout : 6000
                             onTriggered: card.modelData.expire()
                         }
                     }

@@ -15,6 +15,8 @@ PanelWindow {
 
     // Pinned apps first, then the other open ones.
     readonly property var items: {
+        // The app list is read a moment after start: look again when it arrives.
+        DesktopEntries.applications.values;
         const open = {};
         for (const t of ToplevelManager.toplevels.values) {
             const id = DesktopEntries.heuristicLookup(t.appId)?.id ?? t.appId;

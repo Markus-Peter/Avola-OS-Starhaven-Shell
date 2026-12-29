@@ -1,7 +1,6 @@
 // The Avola menu as an applet of its own. Greyed buttons are not built yet.
 import QtQuick
 import Quickshell
-import Quickshell.Hyprland
 
 Applet {
     id: menu
@@ -49,6 +48,6 @@ Applet {
     // The window in use: out of the tiles, or back.
     BarButton {
         icon: "float"
-        onClicked: Hyprland.dispatch("hl.dsp.window.float({ action = 'toggle' })")
+        onClicked: menu.shell.floatWindow()
     }
 }
