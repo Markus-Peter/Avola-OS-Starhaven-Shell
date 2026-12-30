@@ -11,6 +11,15 @@ ShellRoot {
     // Which panel is open: "", "launcher" or "settings", and on which screen.
     property string open: ""
     property var openScreen: null
+    // The place in the menu that opened this panel; Esc and Left lead back to it.
+    property var trail: null
+    onOpenChanged: if (open !== "menu" && trail?.to !== open) trail = null
+    function goBack() {
+        if (!trail || trail.to !== open)
+            return false;
+        open = "menu";
+        return true;
+    }
     property string settingsTab: "layout"
     property string systemPart: "time"      // the chosen part of the page "System"
     property bool fromLogo: false           // the menu opens at the logo, else in the middle
@@ -253,6 +262,7 @@ ShellRoot {
         function logo(): void { root.fromLogo = true; root.toggle("menu", null); }
         function type(text: string): void { menuLoader.item?.type(text); }
         function enter(): void { menuLoader.item?.enter(); }
+        function where(): string { return menuLoader.item?.where() ?? "closed"; }
         function first(): string { return menuLoader.item?.items[0]?.name ?? ""; }
         function opened(): string { return root.open + " " + root.settingsTab + " " + root.systemPart; }
     }

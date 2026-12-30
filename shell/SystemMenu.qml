@@ -101,18 +101,39 @@ Popup {
         }
         // The action comes first: closing the menu takes this file away.
         const root = shell;
+        const from = { group: group, name: item.name, text: search.text };
         item.act();
         if (root.open === "menu")
             root.open = "";
+        else if (root.open !== "")
+            root.trail = Object.assign(from, { to: root.open });
+    }
+    // Back from a panel: the same group and line as before.
+    function resume() {
+        const from = shell.trail;
+        if (!from)
+            return;
+        shell.trail = null;
+        group = from.group;
+        search.text = from.text;
+        const at = Math.max(0, items.findIndex(e => e.name === from.name));
+        Qt.callLater(() => { list.currentIndex = at; list.positionViewAtIndex(at, ListView.Contain); });
     }
     function back() {
-        if (search.text !== "")
+        let at = 0;
+        armed = "";
+        if (search.text !== "") {
             search.text = "";
-        else if (group !== "")
+        } else if (group !== "") {
+            // Back to the line you came from.
+            at = groups.findIndex(g => g[0] === group);
             group = "";
-        else
+        } else {
             shell.open = "";
-        list.currentIndex = 0;
+            return;
+        }
+        list.currentIndex = at;
+        list.positionViewAtIndex(at, ListView.Contain);
     }
 
     Rectangle {
@@ -139,7 +160,21 @@ Popup {
             Keys.onDownPressed: list.incrementCurrentIndex()
             Keys.onUpPressed: list.decrementCurrentIndex()
             Keys.onEscapePressed: menu.back()
-            Component.onCompleted: forceActiveFocus()
+            // Right goes in, Left goes out. While you search they move in the text.
+            Keys.onRightPressed: event => {
+                const item = menu.items[list.currentIndex];
+                if (text !== "")
+                    event.accepted = false;
+                else if (item?.more)
+                    menu.pick(item);
+            }
+            Keys.onLeftPressed: event => {
+                if (text !== "")
+                    event.accepted = false;
+                else if (menu.group !== "")
+                    menu.back();
+            }
+            Component.onCompleted: { forceActiveFocus(); menu.resume(); }
             Text {
                 anchors.verticalCenter: parent.verticalCenter
                 visible: search.text === ""
@@ -161,6 +196,16 @@ Popup {
         opacity: 0.6
         font.pixelSize: 11
         MouseArea { anchors.fill: parent; enabled: menu.group !== "" && search.text === ""; onClicked: menu.back() }
+    }
+    Text {
+        anchors.right: parent.right
+        anchors.rightMargin: 8
+        anchors.verticalCenter: path.verticalCenter
+        visible: search.text === ""
+        text: menu.group !== "" ? "\u2190 back" : menu.items[list.currentIndex]?.more ? "\u2192 open" : ""
+        color: Theme.text
+        opacity: 0.6
+        font.pixelSize: 11
     }
     ListView {
         id: list
@@ -216,6 +261,7 @@ Popup {
     }
 
     // For the image's test.
+    function where() { return group + "|" + (items[list.currentIndex]?.name ?? ""); }
     function type(text) { search.text = text; }
     function enter() { pick(items[list.currentIndex]); }
 }
