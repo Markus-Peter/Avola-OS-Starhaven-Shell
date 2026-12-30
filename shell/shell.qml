@@ -71,7 +71,7 @@ ShellRoot {
     function setFloat(address, on) {
         Hyprland.dispatch("hl.dsp.window.float({ action = '" + (on ? "enable" : "disable") + "', window = 'address:0x" + address + "' })");
     }
-    function ours(cls, title) { return cls !== "avola-dropdown" && title !== "Avola settings"; }
+    function ours(cls, title) { return cls !== "avola-dropdown" && title !== "Avola settings" && title !== "Welcome to Avola"; }
     function applyTiling() {
         const windows = Hyprland.toplevels.values.filter(t => ours(t.lastIpcObject?.class, t.title));
         if (!Settings.tiling) {
@@ -161,6 +161,8 @@ ShellRoot {
         // One more city for the world clock: a line of cities.js. (Lists cannot be handed over.)
         function city(line: string): void { Settings.worldClocks = Settings.worldClocks.concat([line]); }
         function hides(): int { return root.hides; }     // how often the dock went away
+        function theme(name: string): void { Theme.use(name); }
+        function themeNow(): string { return Theme.name + " " + Theme.dir + " " + Settings.wallpaper + " " + Theme.accent; }
         function tab(name: string): void { root.settingsTab = name; }
         function hide(zone: string, value: string): void { Settings.edit("main", l => l.zones[zone].hide = value); }
         function window(): void { root.open = ""; root.settingsWindow = !root.settingsWindow; }
@@ -186,6 +188,10 @@ ShellRoot {
         // For the image's test: does the search know this program?
         function start(id: string): void { Apps.open(id); }
         function knows(id: string): bool { return DesktopEntries.byId(id) !== null; }
+        // For the image's test: which programs would show no picture?
+        function plain(): string {
+            return DesktopEntries.applications.values.filter(e => Quickshell.iconPath(e.icon, true) === "").map(e => e.id).join(" ");
+        }
     }
 
     // Looked at from the start, so it knows which player was used last.
@@ -312,7 +318,7 @@ ShellRoot {
     // Programs take the same colours.
     function applyLook() {
         Quickshell.execDetached(["/usr/bin/python3", "-B", Quickshell.shellPath("apply-look.py"), JSON.stringify({
-            theme: Theme.dir, mode: Theme.mode, shape: Settings.pointerShape, busy: Settings.pointerBusy, size: Settings.pointerSize, roundness: Settings.roundness,
+            pointer: Theme.pointerDir, mode: Theme.mode, shape: Settings.pointerShape, busy: Settings.pointerBusy, size: Settings.pointerSize, roundness: Settings.roundness,
             colours: { window: "" + Theme.window, text: "" + Theme.text, field: "" + Theme.field, card: "" + Theme.solidCard,
                 line: "" + Theme.line, accent: "" + Theme.accent, onAccent: "" + Theme.accentText }
         })]);
@@ -352,9 +358,29 @@ ShellRoot {
         function onAccentChanged() { apply.restart(); look.restart(); root.recolourTitleBars(); }
         function onWindowChanged() { look.restart(); root.recolourTitleBars(); }
         function onModeChanged() { look.restart(); }
+        function onPointerDirChanged() { look.restart(); }
     }
 
-    Timer { id: welcome; interval: 4000; onTriggered: Apps.run("io.github.markuspeter.PTLA", ["ptla", "--first-login"]) }
+    Timer { id: welcome; interval: 4000; onTriggered: {
+        Apps.run("io.github.markuspeter.PTLA", ["ptla", "--startup"]);
+        // The live system on the installer stick shows its installer instead.
+        live.running = Settings.welcome;
+    } }
+    property bool welcoming: false      // the tour is open
+    Process { id: live; command: ["test", "-e", "/usr/share/avola/live"]; onExited: code => { if (code !== 0) root.welcoming = true; } }
+    LazyLoader {
+        id: tour
+        active: root.welcoming
+        Welcome { shell: root }
+    }
+    IpcHandler {
+        target: "welcome"
+        function open(): void { root.welcoming = true; }
+        // For the image's test.
+        function showing(): bool { return root.welcoming; }
+        function page(number: int): void { if (tour.item) tour.item.page = number; }
+        function close(): void { root.welcoming = false; }
+    }
     Timer { id: tile; interval: 250; onTriggered: root.applyTiling() }
     // A dragged slider sends many values: hand over the last one.
     Timer { id: apply; interval: 80; onTriggered: root.applyHyprland() }
@@ -371,7 +397,7 @@ ShellRoot {
         function onReadyChanged() {
             if (Settings.titleBars)
                 root.loadTitleBars();
-            // PTLA-portal's welcome, once: it leaves by itself when it was seen.
+            // The tour and PTLA-portal, each until its box "Show at startup" is unticked.
             welcome.start();
             apply.restart();
             look.restart();

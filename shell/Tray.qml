@@ -67,7 +67,7 @@ Row {
         id: sound
         readonly property var audio: Pipewire.defaultAudioSink?.audio ?? null
         anchors.verticalCenter: parent.verticalCenter
-        icon: audio && !audio.muted ? "volume" : "volume-muted"
+        icon: audio && !audio.muted ? "volume" : "volume-off"
         onClicked: tray.shell.toggle("sound", tray.barScreen)
 
         MouseArea {

@@ -5,6 +5,7 @@ Column {
     id: tab
     required property var shell
     signal say(string text)
+    readonly property bool hasWatch: Theme.spec.style.wallpapers.watch !== false
     spacing: 14
     width: parent.width
 
@@ -52,6 +53,7 @@ Column {
         }
     }
 
+    ThemesPart { onSay: text => tab.say(text) }
     Choice {
         title: "Day or night"
         options: [["dark", "Dark", true], ["light", "Light", true]]
@@ -74,11 +76,40 @@ Column {
         colourOf: a => a[Theme.mode]
         onChosen: a => { Settings.accent = a.id; tab.say(a.name); }
     }
-    Choice {
-        title: "Background picture"
-        options: [["shockwave", "Shockwave", true], ["eclipse", "Eclipse", true], ["pulsar", "Pulsar", true], ["bing", "Bing of the day", true], ["own", "My pictures", true]]
-        value: Settings.wallpaper
-        onChosen: v => Settings.wallpaper = v
+    Rectangle { width: parent.width; height: 1; color: Theme.line }
+    Text { text: "Background picture"; color: Theme.text; font.pixelSize: 13; font.bold: true }
+    Row {
+        width: parent.width
+        spacing: 12
+        component Group: Rectangle {
+            property alias title: head.title
+            property alias note: head.note
+            property alias options: head.options
+            width: (parent.width - parent.spacing) / 2
+            height: head.height + 24
+            radius: Math.min(16, Theme.corner(32))
+            color: Theme.box
+            border.width: 1
+            border.color: options.some(o => o[0] === Settings.wallpaper) ? Theme.accent : Theme.line
+            Choice {
+                id: head
+                x: 12
+                y: 12
+                width: parent.width - 24
+                value: Settings.wallpaper
+                onChosen: v => Settings.wallpaper = v
+            }
+        }
+        Group {
+            title: Theme.name
+            note: "Drawn for this theme, in your accent colour"
+            options: Theme.papers.map(p => [p.id, p.name, true])
+        }
+        Group {
+            title: "Your own choice"
+            note: "Photos, the same in every theme"
+            options: [["bing", "Bing of the day", true], ["own", "My pictures", true]]
+        }
     }
     Choice {
         visible: Pictures.bing
@@ -129,28 +160,37 @@ Column {
         onMoved: v => Settings.slideMinutes = steps[v]
     }
     Choice {
+        visible: !!Theme.spec.style.wallpapers.motion
+        title: "Moving pictures"
+        note: "Northern lights, rain, snow and water. Off saves battery."
+        options: [[false, "Off", true], [true, "On", true]]
+        value: Settings.motion
+        onChosen: v => Settings.motion = v
+    }
+    Choice {
+        visible: tab.hasWatch
         title: "Watch"
-        note: "The living watch in the Supernova pictures"
+        note: "The living watch in the theme's pictures"
         options: [[false, "Off", true], [true, "On", true]]
         value: Settings.watch
         onChosen: v => Settings.watch = v
     }
     Choice {
-        visible: Settings.watch
+        visible: tab.hasWatch && Settings.watch
         title: "Watch style"
         options: [["hands", "Hands", true], ["comets", "Comets", true], ["orbits", "Orbits", true], ["stars", "Hour stars", true]]
         value: Settings.watchStyle
         onChosen: v => Settings.watchStyle = v
     }
     Choice {
-        visible: Settings.watch
+        visible: tab.hasWatch && Settings.watch
         title: "Hour stars"
         options: [[false, "Off", true], [true, "On", true]]
         value: Settings.watchStars
         onChosen: v => Settings.watchStars = v
     }
     Choice {
-        visible: Settings.watch
+        visible: tab.hasWatch && Settings.watch
         title: "Seconds"
         options: [[false, "Off", true], [true, "On", true]]
         value: Settings.watchSeconds
@@ -181,14 +221,14 @@ Column {
     }
     Choice {
         title: "Mouse pointer"
-        options: [["classic", "Classic", true], ["wing", "Wing", true]]
-        value: Settings.pointerShape
+        options: Theme.pointer.shapes.map(s => [s, s[0].toUpperCase() + s.slice(1), true])
+        value: Theme.pointer.shapes.includes(Settings.pointerShape) ? Settings.pointerShape : Theme.pointer.shapes[0]
         onChosen: v => Settings.pointerShape = v
     }
     Choice {
         title: "Busy pointer"
-        options: [["pulsar", "Pulsar", true], ["shockwave", "Shockwave", true]]
-        value: Settings.pointerBusy
+        options: Theme.pointer.busy.map(s => [s, s[0].toUpperCase() + s.slice(1), true])
+        value: Theme.pointer.busy.includes(Settings.pointerBusy) ? Settings.pointerBusy : Theme.pointer.busy[0]
         onChosen: v => Settings.pointerBusy = v
     }
     Choice {

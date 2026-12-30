@@ -10,6 +10,8 @@ Singleton {
     property var monitors: []       // from hyprctl
     property var pending: null      // { monitor, before, after } while we ask
     property int left: 0            // seconds until the change is undone
+    property string refused: ""     // the size a screen did not take
+    property bool verify: false
 
     function refresh() { list.running = true; }
 
@@ -18,6 +20,42 @@ Singleton {
             const m = text.match(/^(\d+)x(\d+)@([\d.]+)/);
             return m ? { w: Number(m[1]), h: Number(m[2]), rate: Number(m[3]) } : null;
         }).filter(m => m);
+    }
+    // Common sizes of a shape such as "4:3". The biggest one that fits the screen is always there.
+    // own: the screen does not list this size; it is tried and undone if nothing comes of it.
+    readonly property var known: ({
+        "16:9": [[1280, 720], [1600, 900], [1920, 1080], [2560, 1440], [3200, 1800], [3840, 2160], [5120, 2880]],
+        "16:10": [[1280, 800], [1440, 900], [1680, 1050], [1920, 1200], [2560, 1600], [2880, 1800], [3840, 2400]],
+        "21:9": [[2560, 1080], [3440, 1440], [3840, 1600], [5120, 2160]],
+        "32:9": [[2560, 720], [3840, 1080], [5120, 1440], [7680, 2160]],
+        "4:3": [[1024, 768], [1280, 960], [1400, 1050], [1600, 1200], [2048, 1536], [2880, 2160]],
+        "5:4": [[1280, 1024], [1600, 1280], [2560, 2048]],
+        "3:2": [[1440, 960], [1920, 1280], [2160, 1440], [2256, 1504], [2880, 1920], [3240, 2160]]
+    })
+    function ratioOf(shape) {
+        if (shape === "21:9")
+            return 2.37;        // what is sold as 21:9 is 64:27 or 43:18
+        const [w, h] = shape.split(":").map(Number);
+        return w / h;
+    }
+    function sizesFor(monitor, shape) {
+        const modes = modesOf(monitor), ratio = ratioOf(shape), found = ({});
+        const fits = (w, h) => Math.abs(w / h - ratio) / ratio < 0.03;
+        for (const m of modes)
+            if (fits(m.w, m.h))
+                found[m.w + "x" + m.h] = { w: m.w, h: m.h, own: false };
+        const maxW = Math.max(...modes.map(m => m.w)), maxH = Math.max(...modes.map(m => m.h));
+        const add = (w, h) => {
+            if (w <= maxW && h <= maxH && h >= 480 && !found[w + "x" + h])
+                found[w + "x" + h] = { w: w, h: h, own: true };
+        };
+        if (modes.length > 0) {
+            for (const [w, h] of known[shape] ?? [768, 1080, 1440, 2160].map(h => [Math.round(h * ratio / 8) * 8, h]))
+                add(w, h);
+            if (Object.keys(found).length === 0)
+                add(Math.floor(Math.min(maxW, maxH * ratio) / 8) * 8, Math.floor(Math.min(maxH, maxW / ratio) / 2) * 2);
+        }
+        return Object.values(found).sort((a, b) => b.w * b.h - a.w * a.h).slice(0, 8);
     }
     function shapeOf(w, h) {
         const r = w / h;
@@ -56,6 +94,7 @@ Singleton {
         const before = { w: monitor.width, h: monitor.height, rate: monitor.refreshRate.toFixed(2), scale: monitor.scale };
         pending = { name: monitor.name, key: key(monitor), before: before, after: choice };
         left = 15;
+        refused = "";
         set(monitor.name, choice);
     }
     function keep() {
@@ -78,6 +117,10 @@ Singleton {
         interval: 1000
         onTriggered: {
             root.left -= 1;
+            if (root.left === 11) {
+                root.verify = true;
+                root.refresh();
+            }
             if (root.left <= 0)
                 root.undo();
         }
@@ -94,12 +137,20 @@ Singleton {
                 } catch (e) {
                     return;
                 }
+                if (root.verify) {
+                    root.verify = false;
+                    const m = root.monitors.find(m => m.name === root.pending?.name);
+                    if (m && (m.width !== root.pending.after.w || m.height !== root.pending.after.h)) {
+                        root.refused = root.pending.after.w + " x " + root.pending.after.h;
+                        root.undo();
+                    }
+                }
                 if (!root.wanted)
                     return;
                 root.wanted = false;
                 for (const m of root.monitors) {
                     const c = Settings.screenModes[root.key(m)];
-                    if (c && root.modesOf(m).some(x => x.w === c.w && x.h === c.h))
+                    if (c && (c.own || root.modesOf(m).some(x => x.w === c.w && x.h === c.h)))
                         root.set(m.name, c);
                 }
             }

@@ -1,4 +1,4 @@
-// Which picture is behind everything, when it is not a Supernova one: Bing's picture
+// Which picture is behind everything, when it is not one of the theme's: Bing's picture
 // of the day, one picture of yours, or a slideshow. All screens show the same one.
 pragma Singleton
 import Qt.labs.folderlistmodel
@@ -17,7 +17,7 @@ Singleton {
     property var order: []
     property int position: 0
 
-    // "" lets Supernova show.
+    // "" lets the theme's picture show.
     readonly property string current: bing && !slides ? (files[files.length - 1] ?? "")
         : slides ? (order[position] ?? "")
         : own && Settings.wallpaperFile !== "" ? url(Settings.wallpaperFile) : ""

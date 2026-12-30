@@ -88,7 +88,7 @@ light = look["mode"] == "light"
 run("gsettings", "set", interface, "color-scheme", "prefer-light" if light else "prefer-dark")
 run("gsettings", "set", interface, "gtk-theme", "Adwaita" if light else "Adwaita-dark")
 
-template = Path(look["theme"]) / "pointer"
+template = Path(look["pointer"])
 if template.is_dir():
     icons.mkdir(parents=True, exist_ok=True)
     name = pointer.make(template, icons, look["mode"], c["accent"], c["field"] if not light else c["window"],

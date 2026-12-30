@@ -1,4 +1,4 @@
-# The mouse pointer in the theme's colours, made from Supernova's template:
+# The mouse pointer in the theme's colours, made from the theme's template:
 # each pixel holds weights (contrast line, body, accent, alpha), not colours.
 import array
 import hashlib
@@ -50,8 +50,8 @@ def make(template, icons, mode, accent, body, shape, busy):
     shape = shape if shape in spec["shapes"] else spec["default"]["shape"]
     busy = busy if busy in spec["busy"] else spec["default"]["busy"]
     colours = (rgb(spec["contrast"][mode]), rgb(body), rgb(accent), rgb(spec["track"][mode]))
-    key = f"2|{mode}|{accent}|{body}|{shape}|{busy}"
-    name = "supernova-cursor-" + hashlib.sha1(key.encode()).hexdigest()[:8]
+    key = f"3|{spec['theme']}|{mode}|{accent}|{body}|{shape}|{busy}"
+    name = "avola-cursor-" + hashlib.sha1(key.encode()).hexdigest()[:8]
     final = icons / name
     if not (final / "index.theme").is_file():
         blob = zlib.decompress((template / "pointers.bin").read_bytes())
@@ -67,10 +67,11 @@ def make(template, icons, mode, accent, body, shape, busy):
                 os.symlink(pointer, work / "cursors" / alias)
         # No Inherits: Hyprland loads the folders in alphabetical order and the first
         # one wins, so /usr/share/icons/Adwaita would beat /var/home.
-        (work / "index.theme").write_text(f"[Icon Theme]\nName=Supernova ({mode})\n")
+        (work / "index.theme").write_text(f"[Icon Theme]\nName={spec['name']} ({mode})\n")
         shutil.rmtree(final, ignore_errors=True)
         work.rename(final)
-    for old in icons.glob("supernova-cursor-*"):
+    # "supernova-cursor-": the name before there were more themes
+    for old in [*icons.glob("avola-cursor-*"), *icons.glob("supernova-cursor-*")]:
         if old.name != name:
             shutil.rmtree(old, ignore_errors=True)
     return name

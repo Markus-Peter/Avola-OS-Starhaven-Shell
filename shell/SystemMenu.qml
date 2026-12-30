@@ -49,7 +49,7 @@ Popup {
         ["Update", "restart", [
             ["System image", () => Apps.open("io.github.markuspeter.BootcImageSwitcher"), "slide update system version"],
             ["Apps", () => soon(["avola-update-apps"]), "update programs"]]],
-        ["Help", "help", [["All shortcuts", () => shell.toggle("keys", null), "keys keyboard"]]],
+        ["Help", "help", [["Welcome to Avola", () => shell.welcoming = true, "tour introduction start"], ["All shortcuts", () => shell.toggle("keys", null), "keys keyboard"]]],
         ["Power", "power", [
             ["Lock", () => shell.lock(), "screen"],
             ["Sleep", () => soon(["systemctl", "suspend"]), "suspend"],
