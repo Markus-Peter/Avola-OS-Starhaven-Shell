@@ -1,4 +1,4 @@
-// A card over the desktop. A click outside or Esc closes it.
+// A card over the desktop. A click outside or Esc closes it, or leads back to the menu it came from.
 import QtQuick
 import Quickshell
 import Quickshell.Wayland
@@ -62,7 +62,8 @@ PanelWindow {
             anchors.fill: parent
             anchors.margins: 14
             focus: true
-            Keys.onEscapePressed: popup.close()
+            Keys.onEscapePressed: if (!popup.shell.goBack()) popup.close()
+            Keys.onLeftPressed: popup.shell.goBack()
         }
     }
 }

@@ -22,7 +22,8 @@ Column {
         opacity: 0.6
         font.pixelSize: 11
     }
-    Row {
+    Flow {
+        width: row.width
         spacing: 6
         Repeater {
             model: row.options

@@ -47,7 +47,8 @@ Popup {
             onAccepted: launcher.start(launcher.apps[list.currentIndex])
             Keys.onDownPressed: list.incrementCurrentIndex()
             Keys.onUpPressed: list.decrementCurrentIndex()
-            Keys.onEscapePressed: launcher.shell.open = ""
+            Keys.onEscapePressed: if (!launcher.shell.goBack()) launcher.shell.open = ""
+            Keys.onLeftPressed: event => event.accepted = text === "" && launcher.shell.goBack()
             Component.onCompleted: forceActiveFocus()
 
             Text {

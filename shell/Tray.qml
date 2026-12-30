@@ -67,7 +67,7 @@ Row {
         id: sound
         readonly property var audio: Pipewire.defaultAudioSink?.audio ?? null
         anchors.verticalCenter: parent.verticalCenter
-        icon: audio && !audio.muted ? "volume" : "volume-muted"
+        icon: audio && !audio.muted ? "volume" : "volume-off"
         onClicked: tray.shell.toggle("sound", tray.barScreen)
 
         MouseArea {
@@ -110,14 +110,17 @@ Row {
         onClicked: tray.shell.toggle("bluetooth", tray.barScreen)
     }
 
+    // The mouse's battery, then the laptop's.
     Row {
-        visible: UPower.displayDevice.isLaptopBattery
+        id: mouseLevel
+        readonly property var mouse: Batteries.mouse
+        visible: mouse !== null
         anchors.verticalCenter: parent.verticalCenter
         spacing: 3
         Icon {
             width: 18
             height: 18
-            name: "battery"
+            name: "mouse"
             MouseArea {
                 anchors.fill: parent
                 anchors.margins: -6
@@ -126,8 +129,31 @@ Row {
         }
         Text {
             anchors.verticalCenter: parent.verticalCenter
-            text: Math.round(UPower.displayDevice.percentage * 100) + "%"
-            color: Theme.barText
+            text: mouseLevel.mouse ? Batteries.percent(mouseLevel.mouse) + "%" : ""
+            color: mouseLevel.mouse && Batteries.low(mouseLevel.mouse) ? Theme.warning : Theme.barText
+            font.pixelSize: 11
+        }
+    }
+    Row {
+        id: laptopLevel
+        readonly property var battery: Batteries.laptop
+        visible: battery !== null
+        anchors.verticalCenter: parent.verticalCenter
+        spacing: 3
+        BatteryIcon {
+            level: laptopLevel.battery?.percentage ?? 0
+            low: laptopLevel.battery !== null && Batteries.low(laptopLevel.battery)
+            charging: !UPower.onBattery
+            MouseArea {
+                anchors.fill: parent
+                anchors.margins: -6
+                onClicked: tray.shell.toggle("battery", tray.barScreen)
+            }
+        }
+        Text {
+            anchors.verticalCenter: parent.verticalCenter
+            text: laptopLevel.battery ? Batteries.percent(laptopLevel.battery) + "%" : ""
+            color: laptopLevel.battery && Batteries.low(laptopLevel.battery) ? Theme.warning : Theme.barText
             font.pixelSize: 11
         }
     }

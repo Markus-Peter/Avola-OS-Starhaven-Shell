@@ -1,4 +1,4 @@
-// The colours: Supernova's backgrounds x accents, read from the theme folder.
+// The theme and its colours: backgrounds x accents, read from the theme's folder.
 pragma Singleton
 import QtQuick
 import Quickshell
@@ -7,21 +7,81 @@ import Quickshell.Io
 Singleton {
     id: theme
 
-    readonly property string dir: Quickshell.env("AVOLA_THEME") || "/usr/share/avola/themes/supernova"
-
-    FileView {
-        id: file
-        path: theme.dir + "/theme.json"
-        blockLoading: true
+    // Themes come with the system or were loaded into the home folder; the newer one counts.
+    readonly property string shipped: "/usr/share/avola/themes/"
+    readonly property string loaded: Quickshell.env("HOME") + "/.local/share/avola/themes/"
+    readonly property string own: Quickshell.env("AVOLA_THEME") || ""     // for trying one out
+    Component { id: reader; FileView { blockLoading: true; printErrors: false } }
+    function read(folder) {
+        const file = reader.createObject(theme, { path: folder + "/theme.json" });
+        const spec = parsed(file.text());
+        file.destroy();
+        return spec;
     }
-    readonly property var lists: JSON.parse(file.text()).colours
+    FileView { id: spare; path: theme.shipped + "supernova/theme.json"; blockLoading: true }
+    function parsed(text) {
+        try {
+            const t = JSON.parse(text);
+            return t.colours.surfaces.length > 0 && t.colours.accents.length > 0 && t.style.wallpapers.kinds.length > 0 ? t : null;
+        } catch (e) {
+            return null;
+        }
+    }
+    function newer(a, b) {
+        const x = a.split(".").map(Number), y = b.split(".").map(Number);
+        for (let i = 0; i < Math.max(x.length, y.length); i++)
+            if ((x[i] ?? 0) !== (y[i] ?? 0))
+                return (x[i] ?? 0) > (y[i] ?? 0);
+        return false;
+    }
+    property var found: ({ dir: shipped + "supernova", spec: JSON.parse(spare.text()) })
+    function find() {
+        const mine = own !== "" ? read(own) : null;
+        const a = read(shipped + Settings.theme), b = read(loaded + Settings.theme);
+        found = mine ? { dir: own, spec: mine }
+            : b && (!a || newer(b.version, a.version)) ? { dir: loaded + Settings.theme, spec: b }
+            : a ? { dir: shipped + Settings.theme, spec: a }
+            : { dir: shipped + "supernova", spec: JSON.parse(spare.text()) };
+    }
+    Component.onCompleted: find()
+    Connections { target: Settings; function onThemeChanged() { theme.find(); } }
+    readonly property string dir: found.dir
+    readonly property var spec: found.spec
+    readonly property string themeId: spec.id
+    readonly property string name: spec.name
+    // The theme's pictures.
+    readonly property var papers: spec.style.wallpapers.kinds.map(k => ({ id: k, name: k[0].toUpperCase() + k.slice(1) }))
+    // A theme without a pointer or sounds of its own takes Supernova's.
+    readonly property var pointer: spec.style.pointer ?? JSON.parse(spare.text()).style.pointer
+    readonly property string pointerDir: (spec.style.pointer ? dir : shipped + "supernova") + "/pointer"
+    readonly property string soundDir: spec.style.sound ? dir + "/sounds/" + spec.style.sound.id + "/stereo"
+        : "/usr/share/sounds/supernova-pulse/stereo"
+
+    // Another theme: with the colours and picture you had there last, or its own.
+    function use(name) {
+        if (name === Settings.theme)
+            return;
+        const all = Object.assign({}, Settings.themeChoices);
+        all[Settings.theme] = { surface: Settings.surface, accent: Settings.accent, wallpaper: Settings.wallpaper };
+        Settings.themeChoices = all;
+        Settings.theme = name;
+        find();
+        const last = all[themeId] ?? {}, usual = lists.default ?? {};
+        Settings.surface = last.surface ?? usual.surface ?? surfaces[0].id;
+        Settings.accent = last.accent ?? usual.accent ?? surface.accent;
+        // Photos of your own stay.
+        if (Settings.wallpaper !== "bing" && Settings.wallpaper !== "own")
+            Settings.wallpaper = papers.some(p => p.id === last.wallpaper) ? last.wallpaper : papers[0].id;
+    }
+
+    readonly property var lists: spec.colours
     readonly property var surfaces: lists.surfaces
     readonly property var accents: lists.accents
 
     readonly property bool light: Settings.mode === "light"
     readonly property string mode: light ? "light" : "dark"
     readonly property var surface: surfaces.find(s => s.id === Settings.surface) ?? surfaces[0]
-    readonly property var chosen: accents.find(a => a.id === Settings.accent) ?? accents[0]
+    readonly property var chosen: accents.find(a => a.id === Settings.accent) ?? accents.find(a => a.id === surface.accent) ?? accents[0]
     readonly property var base: surface[mode]
 
     function mix(a, b, t) {

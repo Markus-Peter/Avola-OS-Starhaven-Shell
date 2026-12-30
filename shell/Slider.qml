@@ -9,6 +9,7 @@ Column {
     property int to: 100
     property int step: 5
     property string shown: value + " %"
+    property bool off: false            // grey: moving it does nothing you can hear
     readonly property real share: Math.max(0, Math.min(1, (value - from) / (to - from)))
     signal moved(int value)
 
@@ -29,7 +30,7 @@ Column {
                 width: parent.width * row.share
                 height: parent.height
                 radius: parent.radius
-                color: Theme.accent
+                color: row.off ? Qt.alpha(Theme.text, 0.25) : Theme.accent
             }
         }
         Rectangle {
@@ -37,7 +38,7 @@ Column {
             width: 18
             height: 18
             radius: Theme.corner(height)
-            color: Theme.text
+            color: row.off ? Theme.mix(Theme.solidCard, Theme.text, 0.4) : Theme.text
         }
         MouseArea {
             anchors.fill: parent

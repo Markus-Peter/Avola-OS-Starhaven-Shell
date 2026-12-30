@@ -45,6 +45,9 @@ Singleton {
     property alias caffeineScreen: data.caffeineScreen  // "on", "off" or "saver"
     property alias caffeineAfter: data.caffeineAfter    // minutes
 
+    property alias theme: data.theme            // its folder's name
+    property alias themeChoices: data.themeChoices      // theme -> colours and picture chosen there
+    property alias motion: data.motion          // moving pictures
     property alias mode: data.mode              // "dark" or "light"
     property alias surface: data.surface        // background colour
     property alias accent: data.accent
@@ -52,7 +55,7 @@ Singleton {
     property alias seeActive: data.seeActive            // the window in use, 0 to 90
     property alias seeInactive: data.seeInactive        // all others, 0 to 90
     property alias blur: data.blur
-    property alias wallpaper: data.wallpaper    // "shockwave", "eclipse", "pulsar", "bing" or "own"
+    property alias wallpaper: data.wallpaper    // one of the theme's, "bing" or "own"
     property alias wallpaperFolder: data.wallpaperFolder
     property alias wallpaperFile: data.wallpaperFile
     property alias ownShow: data.ownShow        // "one" picture or "slides"
@@ -67,6 +70,7 @@ Singleton {
     property alias pointerBusy: data.pointerBusy
     property alias pointerSize: data.pointerSize
     property alias sounds: data.sounds
+    property alias welcome: data.welcome        // the tour opens at every login
     property alias screenModes: data.screenModes        // screen -> chosen mode and scale
 
     // The page "System".
@@ -196,12 +200,14 @@ Singleton {
         onExited: file.path = root.dir + "/shell.json"
     }
 
+    Timer { id: save; interval: 60; onTriggered: file.writeAdapter() }
     FileView {
         id: file
         printErrors: false
         watchChanges: true
-        onFileChanged: reload()
-        onAdapterUpdated: writeAdapter()
+        // Choices made together are saved together; until then the file on the disk is the older one.
+        onFileChanged: if (!save.running) reload()
+        onAdapterUpdated: save.restart()
         onLoaded: root.ready = true
         onLoadFailed: error => {
             // First start: write the standard choices.
@@ -212,6 +218,9 @@ Singleton {
 
         JsonAdapter {
             id: data
+            property string theme: "supernova"
+            property var themeChoices: ({})
+            property bool motion: true
             property string mode: "dark"
             property string surface: "black"
             property string accent: "red"
@@ -234,6 +243,7 @@ Singleton {
             property string pointerBusy: "pulsar"
             property int pointerSize: 24
             property bool sounds: true
+            property bool welcome: true
             property var screenModes: ({})
             property string arrangement: "top"
             property string position: "float"

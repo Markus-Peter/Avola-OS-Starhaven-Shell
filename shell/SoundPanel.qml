@@ -24,25 +24,19 @@ Popup {
         width: parent.width
         spacing: 8
 
-        Slider {
+        MuteSlider {
             visible: !!panel.sink?.audio
             title: "Volume"
-            value: Math.round((panel.sink?.audio?.volume ?? 0) * 100)
-            onMoved: v => {
-                panel.sink.audio.volume = v / 100;
-                tick.restart();
-            }
+            icon: "volume"
+            audio: panel.sink?.audio
+            onMoved: tick.restart()
             Timer { id: tick; interval: 200; onTriggered: Sounds.play("audio-volume-change") }
         }
-        Line {
-            visible: !!panel.sink?.audio
-            label: panel.sink?.audio?.muted ? "Sound is off – turn on" : "Turn sound off"
-            onClicked: panel.sink.audio.muted = !panel.sink.audio.muted
-        }
-        Line {
+        MuteSlider {
             visible: !!panel.source?.audio
-            label: panel.source?.audio?.muted ? "Microphone is off – turn on" : "Turn microphone off"
-            onClicked: panel.source.audio.muted = !panel.source.audio.muted
+            title: "Microphone"
+            icon: "mic"
+            audio: panel.source?.audio
         }
         Text { text: "Play on"; color: Theme.text; font.pixelSize: 13; font.bold: true }
         Repeater {
@@ -61,13 +55,7 @@ Popup {
             opacity: 0.6
             font.pixelSize: 12
         }
-        Text { visible: panel.inputs.length > 0; text: "Microphone"; color: Theme.text; font.pixelSize: 13; font.bold: true }
-        Slider {
-            visible: !!panel.source?.audio
-            title: "Microphone level"
-            value: Math.round((panel.source?.audio?.volume ?? 0) * 100)
-            onMoved: v => panel.source.audio.volume = v / 100
-        }
+        Text { visible: panel.inputs.length > 0; text: "Record with"; color: Theme.text; font.pixelSize: 13; font.bold: true }
         Repeater {
             model: panel.inputs
             Line {

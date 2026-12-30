@@ -19,8 +19,8 @@ Popup {
             Repeater {
                 model: [
                     ["Super+Space", "search apps"], ["Super+Alt+Space", "Avola menu"], ["Super+Return", "terminal"],
-                    ["Super+E", "files"], ["Super+W / Q", "close window"],
-                    ["Super+M", "minimize to the dock"], ["Super+F", "full screen"],
+                    ["Super+E", "files"], ["Super+W", "close window"],
+                    ["Super+Q", "minimize to the dock"], ["Super+F", "full screen"],
                     ["Super+T", "floating or tiled"], ["Super+J", "split side by side / stacked"],
                     ["Super+arrows", "move focus"], ["Super+Shift+arrows", "swap windows"],
                     ["Super+1…4", "go to workspace"], ["Super+Shift+1…4", "move window there"],
