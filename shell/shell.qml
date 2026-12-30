@@ -246,6 +246,13 @@ ShellRoot {
 
     Notifications {}
     Idle { shell: root }
+    // For the image's test; it also starts the watch over the batteries.
+    IpcHandler {
+        target: "batteries"
+        function list(): string { return (Batteries.laptop ? "laptop " + Batteries.percent(Batteries.laptop) + "; " : "") + Batteries.extras.map(d => d.model + " " + Batteries.percent(d)).join("; "); }
+        function look(): void { Batteries.look(); }
+    }
+    Component.onCompleted: Batteries.look()
 
     // The pop-ups by name, for the shortcuts.
     IpcHandler {
