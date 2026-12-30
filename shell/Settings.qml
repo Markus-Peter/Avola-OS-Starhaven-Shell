@@ -35,6 +35,11 @@ Singleton {
     property alias otherBars: data.otherBars    // "same" or "own"
     property alias openApps: data.openApps      // "all" or "workspace"
     property alias clockLines: data.clockLines
+    property alias pinnedCards: data.pinnedCards        // cards whose pin is on
+    property alias worldView: data.worldView    // 1 orbit, 2 map, 3 watches
+    property alias worldStyle: data.worldStyle  // "soft" or "glow"
+    property alias worldClocks: data.worldClocks        // "name|country|latitude|longitude|time zone"
+    property alias pulseDetail: data.pulseDetail        // the card of PULSE that shows more
     property alias city: data.city              // [name, latitude, longitude]
     property alias caffeineTimes: data.caffeineTimes    // minutes
     property alias caffeineScreen: data.caffeineScreen  // "on", "off" or "saver"
@@ -47,8 +52,12 @@ Singleton {
     property alias seeActive: data.seeActive            // the window in use, 0 to 90
     property alias seeInactive: data.seeInactive        // all others, 0 to 90
     property alias blur: data.blur
-    property alias wallpaper: data.wallpaper    // "shockwave", "eclipse", "pulsar" or "own"
+    property alias wallpaper: data.wallpaper    // "shockwave", "eclipse", "pulsar", "bing" or "own"
     property alias wallpaperFolder: data.wallpaperFolder
+    property alias wallpaperFile: data.wallpaperFile
+    property alias ownShow: data.ownShow        // "one" picture or "slides"
+    property alias bingShow: data.bingShow      // "today" or "slides"
+    property alias slideOrder: data.slideOrder  // "name" or "shuffle"
     property alias slideMinutes: data.slideMinutes
     property alias watch: data.watch
     property alias watchStyle: data.watchStyle
@@ -212,7 +221,11 @@ Singleton {
             property bool blur: true
             property string wallpaper: "shockwave"
             property string wallpaperFolder: ""
-            property int slideMinutes: 10
+            property string wallpaperFile: ""
+            property string ownShow: "one"
+            property string bingShow: "today"
+            property string slideOrder: "shuffle"
+            property int slideMinutes: 30
             property bool watch: true
             property string watchStyle: "hands"
             property bool watchStars: true
@@ -247,6 +260,11 @@ Singleton {
             property string otherBars: "same"
             property string openApps: "all"
             property int clockLines: 2
+            property var pinnedCards: []
+            property int worldView: 1
+            property string worldStyle: "soft"
+            property var worldClocks: ["Vienna|Austria|48.21|16.37|Europe/Vienna", "New York|United States|40.71|-74.01|America/New_York", "Tokyo|Japan|35.68|139.69|Asia/Tokyo"]
+            property string pulseDetail: ""
             property var city: ["Wien", 48.21, 16.37]
             property var caffeineTimes: [120, 240, 480]
             property string caffeineScreen: "on"

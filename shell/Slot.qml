@@ -26,5 +26,5 @@ Item {
     Component { id: weather; WeatherApplet { shell: slot.shell; barScreen: slot.barScreen; vertical: slot.vertical } }
     Component { id: terminals; TerminalsApplet { vertical: slot.vertical } }
     Component { id: plug; PlugApplet { shell: slot.shell; barScreen: slot.barScreen; vertical: slot.vertical } }
-    Component { id: meters; MetersApplet { vertical: slot.vertical } }
+    Component { id: meters; MetersApplet { shell: slot.shell; barScreen: slot.barScreen; vertical: slot.vertical } }
 }

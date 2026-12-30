@@ -76,26 +76,57 @@ Column {
     }
     Choice {
         title: "Background picture"
-        options: [["shockwave", "Shockwave", true], ["eclipse", "Eclipse", true], ["pulsar", "Pulsar", true], ["own", "My pictures", true]]
+        options: [["shockwave", "Shockwave", true], ["eclipse", "Eclipse", true], ["pulsar", "Pulsar", true], ["bing", "Bing of the day", true], ["own", "My pictures", true]]
         value: Settings.wallpaper
         onChosen: v => Settings.wallpaper = v
     }
-    Column {
-        visible: Settings.wallpaper === "own"
-        width: parent.width
-        spacing: 8
-        Field {
-            width: parent.width
-            hint: "Folder with pictures, for example /var/home/you/Pictures — press Enter"
-            text: Settings.wallpaperFolder
-            onAccepted: v => Settings.wallpaperFolder = v.trim()
+    Choice {
+        visible: Pictures.bing
+        title: "Bing"
+        note: Pictures.trouble !== "" ? Pictures.trouble : "Every picture is kept in Pictures/Bing. One download a day."
+        options: [["today", "Today's picture", true], ["slides", "Slideshow of the collection", true]]
+        value: Settings.bingShow
+        onChosen: v => Settings.bingShow = v
+    }
+    Choice {
+        visible: Pictures.own
+        title: "My pictures"
+        options: [["one", "One picture", true], ["slides", "Slideshow of a folder", true]]
+        value: Settings.ownShow
+        onChosen: v => Settings.ownShow = v
+    }
+    Row {
+        visible: Pictures.own
+        spacing: 10
+        PushButton { text: Pictures.slides ? "Choose a folder\u2026" : "Choose a picture\u2026"; onClicked: tab.shell.choosePicture(Pictures.slides) }
+        Text {
+            anchors.verticalCenter: parent.verticalCenter
+            width: tab.width - 160
+            text: (Pictures.slides ? Settings.wallpaperFolder : Settings.wallpaperFile) || "Nothing chosen yet"
+            textFormat: Text.PlainText
+            elide: Text.ElideMiddle
+            color: Theme.text
+            opacity: 0.6
+            font.pixelSize: 11
         }
-        Choice {
-            title: "Change the picture every"
-            options: [[0, "Never", true], [5, "5 min", true], [10, "10 min", true], [30, "30 min", true], [60, "1 h", true]]
-            value: Settings.slideMinutes
-            onChosen: v => Settings.slideMinutes = v
-        }
+    }
+    Choice {
+        visible: Pictures.slides
+        title: "Order"
+        options: [["shuffle", "Shuffle", true], ["name", "By name", true]]
+        value: Settings.slideOrder
+        onChosen: v => Settings.slideOrder = v
+    }
+    Slider {
+        visible: Pictures.slides
+        readonly property var steps: [1, 2, 5, 10, 15, 30, 60, 120, 240, 480, 720, 1440]
+        readonly property int minutes: steps[value]
+        title: "New picture every"
+        to: steps.length - 1
+        step: 1
+        value: Math.max(0, steps.findIndex(s => s >= Settings.slideMinutes))
+        shown: minutes < 60 ? minutes + " min" : minutes === 1440 ? "day" : minutes / 60 + " h"
+        onMoved: v => Settings.slideMinutes = steps[v]
     }
     Choice {
         title: "Watch"

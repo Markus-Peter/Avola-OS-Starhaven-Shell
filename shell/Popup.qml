@@ -10,17 +10,26 @@ PanelWindow {
     property alias cardHeight: card.height
     default property alias content: inner.data
     property bool centred: false
-    property bool pinned: false         // stays open, the desktop stays usable
+    property string name: ""            // a card with a pin has a name
+    property bool pinned: shell.kept[name] !== undefined    // stays open, the desktop stays usable
+    function close() {
+        if (shell.kept[name] !== undefined)
+            shell.shut(name);
+        else
+            shell.open = "";
+    }
     property string side: "left"        // "left", "middle" or "right", under the bar
     // Whose panel this is: it opens beside the bar that holds this applet.
     property string applet: "menu"
     readonly property var layout: Settings.layoutFor(screen)
     readonly property bool low: Settings.bottom && layout.at[applet] !== "top"
     readonly property int away: Theme.floatGap + 8 + layout.zones[low ? "dock" : "top"].size
+    // Out of a side panel it opens next to it, not over it.
+    readonly property int beside: ["p1", "p2", "p3", "p4"].includes(layout.at[applet]) ? layout.zones[layout.at[applet]].size + 4 : 0
     // The tallest a centred card gets; its upper edge stays put while it shrinks.
     property int fullHeight: card.height
 
-    screen: shell.openScreen
+    screen: shell.kept[name] ?? shell.openScreen
     WlrLayershell.namespace: "avola-popup"
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: pinned ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.Exclusive
@@ -32,13 +41,14 @@ PanelWindow {
     MouseArea {
         id: everything
         anchors.fill: parent
-        onClicked: popup.shell.open = ""
+        onClicked: popup.close()
     }
 
     Rectangle {
         id: card
         x: popup.centred || popup.side === "middle" ? Math.round((parent.width - width) / 2)
-            : popup.side === "right" ? parent.width - width - Theme.sideGap - 8 : Theme.sideGap + 8
+            : popup.side === "right" ? Math.max(8, parent.width - width - Theme.sideGap - 8 - popup.beside)
+            : Math.min(parent.width - width - 8, Theme.sideGap + 8 + popup.beside)
         y: popup.centred ? Math.round((parent.height - popup.fullHeight) / 2) : popup.low ? parent.height - height - popup.away : popup.away
         radius: Theme.corner(32)
         color: Theme.card
@@ -52,7 +62,7 @@ PanelWindow {
             anchors.fill: parent
             anchors.margins: 14
             focus: true
-            Keys.onEscapePressed: popup.shell.open = ""
+            Keys.onEscapePressed: popup.close()
         }
     }
 }
