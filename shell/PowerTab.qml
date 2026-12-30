@@ -66,7 +66,7 @@ Row {
         Choice {
             title: "Caffeine"
             note: Caffeine.on && Caffeine.until > 0
-                ? "On until " + Qt.formatDateTime(new Date(Caffeine.until * 1000), "HH:mm") : "Keeps the computer awake: no lock, no sleep"
+                ? "On until " + Qt.formatDateTime(new Date(Caffeine.until * 1000), Settings.timeFormat) : "Keeps the computer awake: no lock, no sleep"
             options: [[false, "Off", true], [true, "On", true]]
             value: Caffeine.on
             onChosen: v => { if (v !== Caffeine.on) Caffeine.toggle(); }

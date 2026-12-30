@@ -12,6 +12,11 @@ PanelWindow {
     property bool centred: false
     property bool pinned: false         // stays open, the desktop stays usable
     property string side: "left"        // "left", "middle" or "right", under the bar
+    // Whose panel this is: it opens beside the bar that holds this applet.
+    property string applet: "menu"
+    readonly property var layout: Settings.layoutFor(screen)
+    readonly property bool low: Settings.bottom && layout.at[applet] !== "top"
+    readonly property int away: Theme.floatGap + 8 + layout.zones[low ? "dock" : "top"].size
     // The tallest a centred card gets; its upper edge stays put while it shrinks.
     property int fullHeight: card.height
 
@@ -34,7 +39,7 @@ PanelWindow {
         id: card
         x: popup.centred || popup.side === "middle" ? Math.round((parent.width - width) / 2)
             : popup.side === "right" ? parent.width - width - Theme.sideGap - 8 : Theme.sideGap + 8
-        y: popup.centred ? Math.round((parent.height - popup.fullHeight) / 2) : Theme.floatGap + Theme.barHeight + 8
+        y: popup.centred ? Math.round((parent.height - popup.fullHeight) / 2) : popup.low ? parent.height - height - popup.away : popup.away
         radius: Theme.corner(32)
         color: Theme.card
         border.width: 1

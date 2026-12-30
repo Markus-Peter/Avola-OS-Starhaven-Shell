@@ -12,13 +12,22 @@ ShellRoot {
     property string open: ""
     property var openScreen: null
     property string settingsTab: "layout"
+    property string systemPart: "time"      // the chosen part of the page "System"
+    property bool fromLogo: false           // the menu opens at the logo, else in the middle
     property bool settingsWindow: false     // settings as a window of its own
     property bool settingsPinned: false
+    property int hides: 0
     // The screen rests: "", "saver" (the wandering clock) or "off" (black, then switched off).
     property string resting: ""
-    function rest(how) { open = ""; resting = how; }
-    function wake() {
+    function rest(how) {
+        console.info("rest: starts,", how);
+        open = "";
+        resting = how;
+    }
+    function wake(why) {
         const was = resting;
+        if (was !== "")
+            console.info("rest: ends,", why);
         resting = "";
         if (was === "off")
             screenPower("enable");
@@ -115,10 +124,12 @@ ShellRoot {
         target: "settings"
         function set(key: string, value: string): void { Settings[key] = JSON.parse(value); }
         function place(applet: string, zone: string): void { Settings.place("main", applet, zone); }
+        function halo(value: int): void { Settings.setHalo("bar", value); }
+        function hides(): int { return root.hides; }     // how often the dock went away
         function tab(name: string): void { root.settingsTab = name; }
         function hide(zone: string, value: string): void { Settings.edit("main", l => l.zones[zone].hide = value); }
         function window(): void { root.open = ""; root.settingsWindow = !root.settingsWindow; }
-        function rest(how: string): void { how === "" ? root.wake() : root.rest(how); }
+        function rest(how: string): void { how === "" ? root.wake("asked") : root.rest(how); }
         function sound(name: string): void { Sounds.play(name); }
         // For the image's test: did the screen go to rest?
         function resting(): string { return root.resting; }
@@ -134,6 +145,9 @@ ShellRoot {
     IpcHandler {
         target: "launcher"
         function toggle(): void { root.toggle("launcher", null); }
+        // For the image's test: does the search know this program?
+        function start(id: string): void { Apps.open(id); }
+        function knows(id: string): bool { return DesktopEntries.byId(id) !== null; }
     }
 
     function lock() {
@@ -167,22 +181,70 @@ ShellRoot {
     // The pop-ups by name, for the shortcuts.
     IpcHandler {
         target: "panel"
-        function toggle(name: string): void { root.toggle(name, null); }
+        function toggle(name: string): void { root.fromLogo = false; root.toggle(name, null); }
     }
+
+    // For the image's test: the menu, and the page "System" without clicks.
+    IpcHandler {
+        target: "menu"
+        function logo(): void { root.fromLogo = true; root.toggle("menu", null); }
+        function type(text: string): void { menuLoader.item?.type(text); }
+        function enter(): void { menuLoader.item?.enter(); }
+        function first(): string { return menuLoader.item?.items[0]?.name ?? ""; }
+        function opened(): string { return root.open + " " + root.settingsTab + " " + root.systemPart; }
+    }
+    IpcHandler {
+        target: "system"
+        property string answer: "none"
+        function part(name: string): void { root.settingsTab = "system"; root.systemPart = name; }
+        function zone(name: string): void { answer = "waiting"; System.setZone(name, (ok, why) => answer = ok ? "ok" : why); }
+        // The password is made up here, so it is on no command line.
+        function newUser(login: string, admin: bool): void {
+            answer = "waiting";
+            System.newUser(login, login, admin, "starhaven-" + login, (ok, why) => answer = ok ? "ok" : why);
+        }
+        function removeUser(login: string): void { answer = "waiting"; System.admin(["remove", login, "delete"], "", (ok, why) => answer = ok ? "ok" : why); }
+        function said(): string { return answer; }
+        function time(): string { return Qt.formatDateTime(new Date(), "HH:mm"); }
+        function night(): string { return Night.active + " " + Night.clockText(Night.sun[0]) + " " + Night.clockText(Night.sun[1]); }
+    }
+
+    // Keyboard, mouse and touchpad. "de:nodeadkeys" is a layout and its variant.
+    function applyInput() {
+        const text = s => "'" + s.replace(/[^A-Za-z0-9_.,:-]/g, "") + "'";
+        const speed = v => ((v - 50) / 50).toFixed(2);
+        const layouts = [Settings.kbLayout || (Settings.kbSecond ? "de" : ""), Settings.kbSecond].filter(k => k !== "");
+        const keys = layouts.length === 0 ? "" : " kb_layout = " + text(layouts.map(k => k.split(":")[0]).join(","))
+            + ", kb_variant = " + text(layouts.map(k => k.split(":")[1] ?? "").join(","))
+            + ", kb_options = " + text(layouts.length > 1 ? "grp:alt_shift_toggle" : "") + ",";
+        const lua = "hl.config({ input = {" + keys + " repeat_rate = " + Settings.kbRate + ", repeat_delay = " + Settings.kbDelay
+            + ", sensitivity = " + speed(Settings.mouseSpeed) + ", natural_scroll = " + Settings.mouseNatural
+            + ", touchpad = { natural_scroll = " + Settings.touchNatural + ", tap_to_click = " + Settings.touchTap
+            + ", disable_while_typing = " + Settings.touchTyping + " } } })";
+        // Touchpads have a speed of their own.
+        System.run(["hyprctl", "devices", "-j"], "", (code, out) => {
+            const mice = code === 0 ? JSON.parse(out).mice : [];
+            const pads = mice.filter(m => /touchpad|trackpad/i.test(m.name))
+                .map(m => "\nhl.device({ name = " + text(m.name) + ", sensitivity = " + speed(Settings.touchSpeed) + ", natural_scroll = " + Settings.touchNatural + " })");
+            Quickshell.execDetached(["hyprctl", "eval", lua + pads.join("")]);
+        });
+    }
+    Timer { id: input; interval: 200; onTriggered: root.applyInput() }
 
     // Window settings live in Hyprland; the shell hands them over.
     function applyHyprland() {
         const colour = c => c.toString().slice(1);
         const value = Settings.haloWindow;
         const halo = Settings.windowHalo && value > 0;
+        const shadow = Settings.windowHalo && value < 0;
         const line = [0, 1, 2, 4, 6, 8, 10][Settings.border] ?? 2;
-        const alpha = Math.round(Math.min(1, 0.6 * value / 50) * 255).toString(16).padStart(2, "0");
+        const glow = "rgba(" + colour(Theme.glowColour(value)) + Math.round(Theme.glowAlpha(value) * 255).toString(16).padStart(2, "0") + ")";
         const lua = "hl.config({"
             + " general = { resize_on_border = true, extend_border_grab_area = 22, hover_icon_on_border = true, gaps_in = 4, gaps_out = 6, border_size = " + (halo ? Math.min(line, 1) : line) + ","
             + " col = { active_border = 'rgba(" + colour(Theme.accent) + (halo ? "8c" : "ff") + ")', inactive_border = 'rgb(" + colour(Theme.line) + ")' } },"
-            + " decoration = { rounding = " + Math.round(Theme.corner(32)) + ", shadow = { enabled = " + halo
-            + ", range = " + Math.max(1, Math.round(14 * value / 50)) + ", render_power = 2,"
-            + " color = 'rgba(" + colour(Theme.accent) + alpha + ")', color_inactive = 'rgba(00000000)' }"
+            + " decoration = { rounding = " + Math.round(Theme.corner(32)) + ", shadow = { enabled = " + (halo || shadow)
+            + ", range = " + Theme.reach + ", render_power = 3,"
+            + " color = '" + glow + "', color_inactive = '" + (shadow ? glow : "rgba(00000000)") + "' }"
             // One decoration table only: a second one would wipe out the first.
             + ", active_opacity = " + (1 - Settings.seeActive / 100) + ", inactive_opacity = " + (1 - Settings.seeInactive / 100)
             + ", blur = { enabled = " + Settings.blur + ", size = 6, passes = 2 } },"
@@ -244,6 +306,7 @@ ShellRoot {
         target: Settings
         function onWindowHaloChanged() { apply.restart(); }
         function onHaloWindowChanged() { apply.restart(); }
+        function onHaloReachChanged() { apply.restart(); }
         function onBorderChanged() { apply.restart(); }
         function onAnimationsChanged() { apply.restart(); }
         function onRoundnessChanged() { apply.restart(); look.restart(); }
@@ -255,9 +318,21 @@ ShellRoot {
             welcome.start();
             apply.restart();
             look.restart();
+            input.restart();
+            Night.again();
             Sounds.play("desktop-login");
             Screens.restore();
         }
+        function onKbLayoutChanged() { input.restart(); }
+        function onKbSecondChanged() { input.restart(); }
+        function onKbRateChanged() { input.restart(); }
+        function onKbDelayChanged() { input.restart(); }
+        function onMouseSpeedChanged() { input.restart(); }
+        function onMouseNaturalChanged() { input.restart(); }
+        function onTouchSpeedChanged() { input.restart(); }
+        function onTouchNaturalChanged() { input.restart(); }
+        function onTouchTapChanged() { input.restart(); }
+        function onTouchTypingChanged() { input.restart(); }
         function onPointerShapeChanged() { look.restart(); }
         function onPointerBusyChanged() { look.restart(); }
         function onPointerSizeChanged() { look.restart(); }
@@ -278,6 +353,8 @@ ShellRoot {
         function onRawEvent(event) {
             if (event.name === "configreloaded") {
                 apply.restart();
+                input.restart();
+                Night.again();
                 titleButtons.restart();
                 Screens.restore();
             }
@@ -303,7 +380,7 @@ ShellRoot {
     readonly property var barScreens: Quickshell.screens.filter(s => Settings.barsOn(s))
 
     Variants {
-        model: root.barScreens
+        model: Settings.bottom ? [] : root.barScreens
         Dock {
             required property var modelData
             screen: modelData
@@ -338,9 +415,26 @@ ShellRoot {
         }
     }
 
+    // The bottom panel, instead of the dock.
+    Variants {
+        model: Settings.bottom ? root.barScreens : []
+        TopBar {
+            required property var modelData
+            screen: modelData
+            shell: root
+            place: "dock"
+        }
+    }
+
     LazyLoader {
         active: root.open === "launcher"
         Launcher { shell: root }
+    }
+
+    LazyLoader {
+        id: menuLoader
+        active: root.open === "menu"
+        SystemMenu { shell: root }
     }
 
     LazyLoader {

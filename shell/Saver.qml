@@ -27,7 +27,7 @@ PanelWindow {
         Behavior on y { NumberAnimation { duration: 4000; easing.type: Easing.InOutSine } }
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
-            text: Qt.formatDateTime(clock.date, "HH:mm")
+            text: Qt.formatDateTime(clock.date, Settings.timeFormat)
             color: Theme.accent
             font.pixelSize: 80
             font.bold: true
@@ -52,19 +52,19 @@ PanelWindow {
     Item {
         anchors.fill: parent
         focus: true
-        Keys.onPressed: saver.shell.wake()
+        Keys.onPressed: saver.shell.wake("key")
     }
     MouseArea {
         property point first: Qt.point(-1, -1)
         anchors.fill: parent
         hoverEnabled: true
         cursorShape: Qt.BlankCursor
-        onClicked: saver.shell.wake()
+        onClicked: saver.shell.wake("click")
         onPositionChanged: mouse => {
             if (first.x < 0)
                 first = Qt.point(mouse.x, mouse.y);
             else if (Math.abs(mouse.x - first.x) + Math.abs(mouse.y - first.y) > 8)
-                saver.shell.wake();
+                saver.shell.wake("mouse");
         }
     }
 }

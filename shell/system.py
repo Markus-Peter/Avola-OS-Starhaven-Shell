@@ -1,0 +1,186 @@
+# What the "System" page shows and changes for the person who is logged in.
+# Prints JSON. Changes for the whole computer go through /usr/libexec/avola-admin.
+import grp
+import json
+import os
+import platform
+import pwd
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+HOME = Path.home()
+CONFIG = Path(os.environ.get("XDG_CONFIG_HOME") or HOME / ".config")
+AUTOSTART = CONFIG / "autostart"
+RULES = Path("/usr/share/X11/xkb/rules/base.lst")
+
+# kind -> the types it opens, the first one decides which programs fit
+KINDS = {
+    "Browser": ["x-scheme-handler/https", "x-scheme-handler/http", "text/html"],
+    "Mail": ["x-scheme-handler/mailto"],
+    "Files": ["inode/directory"],
+    "Text": ["text/plain"],
+    "Pictures": ["image/png", "image/jpeg", "image/webp", "image/gif", "image/svg+xml", "image/bmp", "image/tiff"],
+    "Music": ["audio/mpeg", "audio/flac", "audio/ogg", "audio/x-wav", "audio/mp4"],
+    "Video": ["video/mp4", "video/x-matroska", "video/webm", "video/quicktime", "video/x-msvideo"],
+    "PDF": ["application/pdf"],
+}
+
+
+def out(*command):
+    done = subprocess.run(command, capture_output=True, text=True, check=False)
+    return done.stdout.strip()
+
+
+def gio():
+    import gi
+    gi.require_version("Gio", "2.0")
+    from gi.repository import Gio
+    return Gio
+
+
+def time():
+    show = dict(line.split("=", 1) for line in out("timedatectl", "show").splitlines() if "=" in line)
+    return {"zone": show.get("Timezone", ""), "auto": show.get("NTP") == "yes",
+            "zones": out("timedatectl", "list-timezones").split()}
+
+
+def users():
+    try:
+        wheel = set(grp.getgrnam("wheel").gr_mem)
+    except KeyError:
+        wheel = set()
+    return [{"login": u.pw_name, "name": u.pw_gecos.split(",")[0] or u.pw_name, "admin": u.pw_name in wheel,
+             "me": u.pw_uid == os.getuid()} for u in pwd.getpwall() if 1000 <= u.pw_uid < 60000]
+
+
+def keyboards():
+    found, part = [], ""
+    for line in RULES.read_text().splitlines():
+        if line.startswith("!"):
+            part = line[1:].strip()
+        elif part == "layout" and line.strip():
+            code, name = line.split(None, 1)
+            if code != "custom":
+                found.append([code, name])
+        elif part == "variant" and ":" in line:
+            variant, rest = line.split(None, 1)
+            code, name = rest.split(":", 1)
+            found.append([f"{code.strip()}:{variant}", name.strip()])
+    return sorted(found, key=lambda f: f[1])
+
+
+def terminals(Gio):
+    return [a for a in Gio.AppInfo.get_all() if "TerminalEmulator" in (a.get_categories() or "").split(";")]
+
+
+def programs():
+    Gio = gio()
+    result = []
+    for kind, types in KINDS.items():
+        now = Gio.AppInfo.get_default_for_type(types[0], False)
+        fits = {a.get_id(): a.get_display_name() for a in Gio.AppInfo.get_all_for_type(types[0]) if a.get_id()}
+        result.append({"kind": kind, "now": now.get_id() if now else "", "fits": sorted(fits.items(), key=lambda f: f[1].lower())})
+    now = out("xdg-terminal-exec", "--print-id").split(":")[0]
+    fits = {a.get_id(): a.get_display_name() for a in terminals(Gio)}
+    result.insert(3, {"kind": "Terminal", "now": now, "fits": sorted(fits.items(), key=lambda f: f[1].lower())})
+    return result
+
+
+def program(kind, wanted):
+    Gio = gio()
+    if kind == "Terminal":
+        if wanted not in [a.get_id() for a in terminals(Gio)]:
+            sys.exit("This is not a terminal.")
+        CONFIG.mkdir(parents=True, exist_ok=True)
+        (CONFIG / "xdg-terminals.list").write_text(wanted + "\n")
+        return programs()
+    types = KINDS[kind]
+    app = next((a for a in Gio.AppInfo.get_all_for_type(types[0]) if a.get_id() == wanted), None)
+    if not app:
+        sys.exit("This program is not installed any more.")
+    can = app.get_supported_types() or []
+    for t in types:
+        if t == types[0] or t in can:
+            app.set_as_default_for_type(t)
+    return programs()
+
+
+def entry(path):
+    """The lines of [Desktop Entry] as a dictionary."""
+    values, inside = {}, False
+    for line in path.read_text(errors="replace").splitlines():
+        if line.startswith("["):
+            inside = line.strip() == "[Desktop Entry]"
+        elif inside and "=" in line:
+            key, value = line.split("=", 1)
+            values.setdefault(key.strip(), value.strip())
+    return values
+
+
+def starts():
+    found = []
+    for path in sorted(AUTOSTART.glob("*.desktop")):
+        e = entry(path)
+        on = e.get("Hidden", "").lower() != "true" and e.get("X-GNOME-Autostart-enabled", "").lower() != "false"
+        found.append({"file": path.name, "name": e.get("Name", path.stem), "on": on})
+    return found
+
+
+def own_start(name):
+    if "/" in name or not name.endswith(".desktop"):
+        sys.exit("Not an entry of this list.")
+    return AUTOSTART / name
+
+
+def start_set(name, on):
+    path = own_start(name)
+    lines, inside, result = path.read_text(errors="replace").splitlines(), False, []
+    for line in lines:
+        if line.startswith("["):
+            inside = line.strip() == "[Desktop Entry]"
+            result.append(line)
+            if inside:
+                result.append("X-GNOME-Autostart-enabled=" + ("true" if on == "on" else "false"))
+            continue
+        if inside and re.match(r"(Hidden|X-GNOME-Autostart-enabled)\s*=", line):
+            continue
+        result.append(line)
+    path.write_text("\n".join(result) + "\n")
+    return starts()
+
+
+def start_add(ident):
+    Gio = gio()
+    source = next((a.get_filename() for a in Gio.AppInfo.get_all() if a.get_id() == ident + ".desktop"), None)
+    if not source:
+        sys.exit("This program was not found.")
+    AUTOSTART.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(source, AUTOSTART / (ident + ".desktop"))
+    return start_set(ident + ".desktop", "on")
+
+
+def start_remove(name):
+    own_start(name).unlink(missing_ok=True)
+    return starts()
+
+
+def about():
+    system = platform.freedesktop_os_release()
+    cpu = next((line.split(":", 1)[1].strip() for line in open("/proc/cpuinfo") if line.startswith("model name")), "unknown")
+    memory = next(int(line.split()[1]) for line in open("/proc/meminfo") if line.startswith("MemTotal")) / 1048576
+    graphics = [re.sub(r"^.*?: ", "", line) for line in out("lspci").splitlines()
+                if re.search(r"VGA|3D controller|Display controller", line)]
+    disk = shutil.disk_usage(HOME)
+    return {"host": platform.node(), "rows": [
+        ["System", system.get("PRETTY_NAME", "")], ["Kernel", platform.release()], ["Processor", cpu],
+        ["Memory", f"{memory:.0f} GB"], ["Graphics", ", ".join(graphics) or "unknown"],
+        ["Disk", f"{disk.free / 1e9:.0f} GB free of {disk.total / 1e9:.0f} GB"]]}
+
+
+ACTIONS = {"time": time, "users": users, "keyboards": keyboards, "programs": programs, "program": program,
+           "starts": starts, "start-set": start_set, "start-add": start_add, "start-remove": start_remove, "about": about}
+if __name__ == "__main__":
+    print(json.dumps(ACTIONS[sys.argv[1]](*sys.argv[2:])))

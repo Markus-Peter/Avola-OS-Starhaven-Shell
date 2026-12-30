@@ -77,12 +77,15 @@ Singleton {
         return side / 2 * Settings.roundness / 100;
     }
 
-    readonly property int barHeight: Settings.main.zones.top.size
     readonly property int sideGap: 8
     readonly property int floatGap: 6
-    // Room around a bar for its glow. 50 is the standard strength.
-    function glowRoom(strength) {
-        return Math.round(16 * strength / 50);
+    // Halo and shadow, the same for bars and windows. Reach: up to 7.5 mm, 6 pixels each.
+    readonly property int reach: Math.max(1, Math.round(Settings.haloReach / 100 * 45))
+    function glowRoom(strength) { return strength === 0 ? 0 : reach; }
+    function glowColour(strength) { return strength < 0 ? Qt.color("#000000") : accent; }
+    // KDE's rule for the edge: 35 to 100 % for a halo, 15 to 70 % for a shadow.
+    function glowAlpha(strength) {
+        return strength > 0 ? 0.35 + 0.65 * strength / 100 : strength < 0 ? 0.15 - 0.55 * strength / 100 : 0;
     }
     // Room in pop-ups and settings.
     readonly property int glow: 16

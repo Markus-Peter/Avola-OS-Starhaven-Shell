@@ -12,6 +12,7 @@ Row {
     id: tray
     required property var shell
     required property var barScreen
+    property bool low: false            // in a bar at the bottom: menus open upwards
     spacing: 6
 
     Repeater {
@@ -44,7 +45,8 @@ Row {
                 id: menu
                 menu: entry.modelData.menu
                 anchor.item: entry
-                anchor.edges: Edges.Bottom
+                anchor.edges: tray.low ? Edges.Top : Edges.Bottom
+                anchor.gravity: tray.low ? Edges.Top : Edges.Bottom
             }
             MouseArea {
                 anchors.fill: parent

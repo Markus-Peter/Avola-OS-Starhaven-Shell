@@ -8,6 +8,8 @@ Singleton {
     id: root
 
     property bool ready: false
+    property alias arrangement: data.arrangement    // "top" (bar and dock) or "bottom" (one panel)
+    readonly property bool bottom: arrangement === "bottom"
     property alias position: data.position      // "float" or "attach", all bars
     property alias windowHalo: data.windowHalo
     property alias animations: data.animations
@@ -19,9 +21,10 @@ Singleton {
     property alias lockAfter: data.lockAfter    // minutes without input, 0 = never
     property alias sleepAfter: data.sleepAfter
 
-    property alias haloBar: data.haloBar        // 0 to 100, 50 is the standard
+    property alias haloBar: data.haloBar        // -100 (shadow) to 100 (halo), 0 is flat
     property alias haloSide: data.haloSide      // dock and side panels
     property alias haloWindow: data.haloWindow
+    property alias haloReach: data.haloReach    // 0 to 100, 100 is 7.5 mm
     property alias haloTogether: data.haloTogether
     property alias border: data.border          // window line, 0 to 6
     property alias tiling: data.tiling
@@ -57,6 +60,24 @@ Singleton {
     property alias sounds: data.sounds
     property alias screenModes: data.screenModes        // screen -> chosen mode and scale
 
+    // The page "System".
+    property alias hour12: data.hour12
+    readonly property string timeFormat: hour12 ? "h:mm AP" : "HH:mm"
+    property alias kbLayout: data.kbLayout      // "de" or "de:nodeadkeys"; "" leaves it to hyprland.lua
+    property alias kbSecond: data.kbSecond
+    property alias kbRate: data.kbRate          // per second
+    property alias kbDelay: data.kbDelay        // milliseconds
+    property alias mouseSpeed: data.mouseSpeed  // 0 to 100, 50 is Hyprland's own
+    property alias mouseNatural: data.mouseNatural
+    property alias touchSpeed: data.touchSpeed
+    property alias touchNatural: data.touchNatural
+    property alias touchTap: data.touchTap
+    property alias touchTyping: data.touchTyping
+    property alias night: data.night            // "off", "sun", "own" or "always"
+    property alias nightFrom: data.nightFrom    // minutes of the day
+    property alias nightTo: data.nightTo
+    property alias nightWarmth: data.nightWarmth
+
     readonly property string dir: Quickshell.env("HOME") + "/.config/avola"
 
     // Where the applets and bars are. "main" is the first screen, "other" the rest.
@@ -64,10 +85,20 @@ Singleton {
         ["menu", "Avola menu"], ["clock", "Clock"], ["weather", "Weather"],
         ["terminals", "Terminals"], ["meters", "Meters"], ["plug", "PLUG"]
     ]
-    readonly property var zoneNames: ({ top: "Top bar", dock: "Dock", p1: "Panel 1", p2: "Panel 2", p3: "Panel 3", p4: "Panel 4" })
+    readonly property var zoneNames: ({ top: "Top bar", dock: bottom ? "Bottom panel" : "Dock", p1: "Panel 1", p2: "Panel 2", p3: "Panel 3", p4: "Panel 4" })
 
     function defaults() {
         const panel = name => ({ on: false, hide: "covered", size: 40, apps: [], name: name });
+        // The bottom panel holds everything, a slim bar at the top the clock, weather and terminals.
+        if (bottom)
+            return {
+                at: { menu: "dock", clock: "top", weather: "top", terminals: "top", meters: "dock", plug: "dock" },
+                zones: {
+                    top: { on: true, hide: "always", size: 28, apps: [] },
+                    dock: { on: true, hide: "always", size: 40, apps: [] },
+                    p1: panel("Panel 1"), p2: panel("Panel 2"), p3: panel("Panel 3"), p4: panel("Panel 4")
+                }
+            };
         return {
             at: { menu: "top", clock: "top", weather: "top", terminals: "top", meters: "top", plug: "top" },
             zones: {
@@ -85,8 +116,28 @@ Singleton {
             Object.assign(out.zones[z], JSON.parse(JSON.stringify(raw?.zones?.[z] ?? {})));
         return out;
     }
-    readonly property var main: filled(data.layoutMain)
-    readonly property var other: otherBars === "own" && data.layoutOther ? filled(data.layoutOther) : main
+    // Each arrangement keeps its own places and sizes. The first time at the bottom,
+    // the side panels come along as they are.
+    function current(top, low) {
+        if (!bottom)
+            return filled(top);
+        if (low || !top)
+            return filled(low);
+        const out = defaults();
+        for (const z of ["p1", "p2", "p3", "p4"])
+            Object.assign(out.zones[z], JSON.parse(JSON.stringify(top.zones?.[z] ?? {})));
+        for (const a of applets.map(a => a[0])) {
+            const place = top.at?.[a];
+            if (place === undefined)
+                delete out.at[a];
+            else if (place.startsWith("p"))
+                out.at[a] = place;
+        }
+        return out;
+    }
+    readonly property var main: current(data.layoutMain, data.bottomMain)
+    readonly property var other: otherBars === "own" && (bottom ? data.bottomOther : data.layoutOther)
+        ? current(data.layoutOther, data.bottomOther) : main
 
     function isMain(screen) { return screen === Quickshell.screens[0]; }
     function layoutFor(screen) { return isMain(screen) ? main : other; }
@@ -94,14 +145,15 @@ Singleton {
 
     // Change one layout: the function gets a copy to work on.
     function edit(key, change) {
-        const copy = filled(key === "main" ? data.layoutMain : (data.layoutOther ?? data.layoutMain));
+        const copy = JSON.parse(JSON.stringify(key === "main" ? main
+            : current(data.layoutOther ?? data.layoutMain, data.bottomOther ?? data.bottomMain)));
         change(copy);
         if (key === "main") {
-            data.layoutMain = copy;
+            data[bottom ? "bottomMain" : "layoutMain"] = copy;
         } else {
             data.otherBars = "own";
             data.screens = "all";
-            data.layoutOther = copy;
+            data[bottom ? "bottomOther" : "layoutOther"] = copy;
         }
     }
     // One place for each applet. Returns where it was before.
@@ -170,6 +222,7 @@ Singleton {
             property int pointerSize: 24
             property bool sounds: true
             property var screenModes: ({})
+            property string arrangement: "top"
             property string position: "float"
             property bool windowHalo: false
             property bool animations: true
@@ -183,6 +236,7 @@ Singleton {
             property int haloBar: 50
             property int haloSide: 50
             property int haloWindow: 50
+            property int haloReach: 35
             property bool haloTogether: true
             property int border: 2
             property bool tiling: true
@@ -197,8 +251,25 @@ Singleton {
             property var caffeineTimes: [120, 240, 480]
             property string caffeineScreen: "on"
             property int caffeineAfter: 10
+            property bool hour12: false
+            property string kbLayout: ""
+            property string kbSecond: ""
+            property int kbRate: 25
+            property int kbDelay: 600
+            property int mouseSpeed: 50
+            property bool mouseNatural: false
+            property int touchSpeed: 50
+            property bool touchNatural: true
+            property bool touchTap: true
+            property bool touchTyping: true
+            property string night: "off"
+            property int nightFrom: 1260
+            property int nightTo: 420
+            property int nightWarmth: 40
             property var layoutMain: null
             property var layoutOther: null
+            property var bottomMain: null
+            property var bottomOther: null
         }
     }
 }

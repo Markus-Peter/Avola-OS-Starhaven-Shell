@@ -4,6 +4,7 @@ import Quickshell
 
 Popup {
     id: panel
+    applet: "plug"
     side: ["p1", "p2"].includes(Settings.layoutFor(shell.openScreen).at.plug) ? "left" : "right"
     cardWidth: 370
     cardHeight: Math.min((shell.openScreen?.height ?? 900) - 120, head.height + list.implicitHeight + foot.height + 28 + 20)

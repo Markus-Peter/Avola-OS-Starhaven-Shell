@@ -5,33 +5,47 @@ Column {
     required property var shell
     signal say(string text)
     spacing: 14
+    function named(value) { return value === 0 ? "Flat" : value < 0 ? "Shadow " + -value : "Halo " + value; }
     width: parent.width
 
     Choice {
         title: "Move together"
-        note: "One slider moves all three"
+        note: "One slider moves all three. Left of the middle is a shadow, right of it a halo."
         options: [[true, "On", true], [false, "Off", true]]
         value: Settings.haloTogether
         onChosen: v => Settings.haloTogether = v
     }
     Slider {
-        title: "Halo of the top bar"
+        title: Settings.bottom ? "Bars" : "Top bar"
+        from: -100
+        shown: tab.named(value)
         value: Settings.haloBar
         onMoved: v => Settings.setHalo("bar", v)
     }
     Slider {
-        title: "Halo of the dock and side panels"
+        title: Settings.bottom ? "Side panels" : "Dock and side panels"
+        from: -100
+        shown: tab.named(value)
         value: Settings.haloSide
         onMoved: v => Settings.setHalo("side", v)
     }
     Slider {
-        title: "Halo of the active window"
+        title: "Windows"
+        from: -100
+        shown: tab.named(value)
         value: Settings.haloWindow
         onMoved: v => Settings.setHalo("window", v)
     }
+    Slider {
+        title: "Intensity"
+        from: 5
+        value: Settings.haloReach
+        shown: (value * 0.075).toFixed(1) + " mm (" + Theme.reach + " px)"
+        onMoved: v => Settings.haloReach = v
+    }
     Choice {
-        title: "Window halo"
-        note: "A glow around the active window instead of the red line"
+        title: "Halo or shadow on windows"
+        note: "A halo around the window in use instead of the coloured line, or a shadow behind every window"
         options: [[false, "Off", true], [true, "On", true]]
         value: Settings.windowHalo
         onChosen: v => Settings.windowHalo = v

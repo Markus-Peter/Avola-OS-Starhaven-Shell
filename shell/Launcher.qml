@@ -63,6 +63,7 @@ Popup {
 
     ListView {
         id: list
+        property var seen: null     // where the mouse was last
         anchors.top: field.bottom
         anchors.topMargin: 10
         anchors.bottom: parent.bottom
@@ -97,7 +98,13 @@ Popup {
             MouseArea {
                 anchors.fill: parent
                 hoverEnabled: true
-                onEntered: list.currentIndex = row.index
+                // A resting mouse must not take the choice away from the keyboard.
+                onPositionChanged: mouse => {
+                    const at = mapToItem(null, mouse.x, mouse.y);
+                    if (list.seen && Math.abs(at.x - list.seen.x) + Math.abs(at.y - list.seen.y) > 2)
+                        list.currentIndex = row.index;
+                    list.seen = at;
+                }
                 onClicked: launcher.start(row.modelData)
             }
         }

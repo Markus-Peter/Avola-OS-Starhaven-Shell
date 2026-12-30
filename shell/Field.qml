@@ -5,6 +5,7 @@ Rectangle {
     id: field
     property alias text: input.text
     property string hint: ""
+    property bool secret: false
     signal accepted(string text)
 
     height: 28
@@ -22,6 +23,8 @@ Rectangle {
         color: Theme.text
         font.pixelSize: 12
         clip: true
+        echoMode: field.secret ? TextInput.Password : TextInput.Normal
+        activeFocusOnTab: true
         onAccepted: field.accepted(text)
         Text {
             anchors.verticalCenter: parent.verticalCenter
