@@ -105,13 +105,46 @@ ShellRoot {
         }
     }
 
+    // Pinned cards stay open beside everything else: name -> its screen.
+    property var kept: ({})
+    function setKept(name, screen) {
+        const next = Object.assign({}, kept);
+        if (screen)
+            next[name] = screen;
+        else
+            delete next[name];
+        kept = next;
+    }
+    function shut(name) { setKept(name, null); }
+    // The pin. Each step leaves the card open: first the new state, then the old one goes.
+    function keep(name, on) {
+        Settings.pinnedCards = Settings.pinnedCards.filter(c => c !== name).concat(on ? [name] : []);
+        if (on) {
+            setKept(name, openScreen);
+            open = "";
+        } else {
+            openScreen = kept[name];
+            open = name;
+            setKept(name, null);
+        }
+    }
+
     function toggle(name, screen) {
+        if (kept[name] !== undefined) {
+            shut(name);
+            return;
+        }
         if (open === name) {
             open = "";
             return;
         }
         openScreen = screen ?? focusedScreen();
-        open = name;
+        if (Settings.pinnedCards.includes(name)) {
+            open = "";
+            setKept(name, openScreen);
+        } else {
+            open = name;
+        }
     }
 
     function focusedScreen() {
@@ -131,6 +164,9 @@ ShellRoot {
         function window(): void { root.open = ""; root.settingsWindow = !root.settingsWindow; }
         function rest(how: string): void { how === "" ? root.wake("asked") : root.rest(how); }
         function sound(name: string): void { Sounds.play(name); }
+        // For the image's test: the picture behind everything.
+        function picture(): string { return Pictures.current; }
+        function nextPicture(): void { Pictures.next(); }
         // For the image's test: did the screen go to rest?
         function resting(): string { return root.resting; }
         // For the image's test: try a size, then keep it or go back.
@@ -148,6 +184,22 @@ ShellRoot {
         // For the image's test: does the search know this program?
         function start(id: string): void { Apps.open(id); }
         function knows(id: string): bool { return DesktopEntries.byId(id) !== null; }
+    }
+
+    // Looked at from the start, so it knows which player was used last.
+    readonly property bool music: Player.current !== null
+
+    // The settings lie above all windows, so they step aside while you choose.
+    function choosePicture(folder) {
+        const screen = openScreen, panel = open === "settings";
+        if (panel)
+            open = "";
+        Pictures.pick(folder ? "folder" : "file", path => {
+            if (path !== "")
+                Settings[folder ? "wallpaperFolder" : "wallpaperFile"] = path;
+            if (panel && root.open === "")
+                root.toggle("settings", screen);
+        });
     }
 
     function lock() {
@@ -182,6 +234,9 @@ ShellRoot {
     IpcHandler {
         target: "panel"
         function toggle(name: string): void { root.fromLogo = false; root.toggle(name, null); }
+        // For the image's test.
+        function pin(name: string, on: bool): void { root.keep(name, on); }
+        function pinned(name: string): bool { return root.kept[name] !== undefined; }
     }
 
     // For the image's test: the menu, and the page "System" without clicks.
@@ -500,8 +555,13 @@ ShellRoot {
     }
 
     LazyLoader {
-        active: root.open === "calendar"
-        CalendarPanel { shell: root }
+        active: root.open === "calendar" || root.kept.calendar !== undefined
+        ClockCard { shell: root }
+    }
+
+    LazyLoader {
+        active: root.open === "pulse" || root.kept.pulse !== undefined
+        PulsePanel { shell: root }
     }
 
     LazyLoader {

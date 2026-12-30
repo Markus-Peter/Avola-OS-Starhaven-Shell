@@ -10,7 +10,14 @@ PanelWindow {
     property alias cardHeight: card.height
     default property alias content: inner.data
     property bool centred: false
-    property bool pinned: false         // stays open, the desktop stays usable
+    property string name: ""            // a card with a pin has a name
+    property bool pinned: shell.kept[name] !== undefined    // stays open, the desktop stays usable
+    function close() {
+        if (shell.kept[name] !== undefined)
+            shell.shut(name);
+        else
+            shell.open = "";
+    }
     property string side: "left"        // "left", "middle" or "right", under the bar
     // Whose panel this is: it opens beside the bar that holds this applet.
     property string applet: "menu"
@@ -20,7 +27,7 @@ PanelWindow {
     // The tallest a centred card gets; its upper edge stays put while it shrinks.
     property int fullHeight: card.height
 
-    screen: shell.openScreen
+    screen: shell.kept[name] ?? shell.openScreen
     WlrLayershell.namespace: "avola-popup"
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: pinned ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.Exclusive
@@ -32,7 +39,7 @@ PanelWindow {
     MouseArea {
         id: everything
         anchors.fill: parent
-        onClicked: popup.shell.open = ""
+        onClicked: popup.close()
     }
 
     Rectangle {
@@ -52,7 +59,7 @@ PanelWindow {
             anchors.fill: parent
             anchors.margins: 14
             focus: true
-            Keys.onEscapePressed: popup.shell.open = ""
+            Keys.onEscapePressed: popup.close()
         }
     }
 }

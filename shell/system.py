@@ -47,6 +47,20 @@ def time():
             "zones": out("timedatectl", "list-timezones").split()}
 
 
+def offsets(*zones):
+    """How many minutes each time zone is ahead of UTC now, "" is this computer."""
+    from datetime import datetime, timezone
+    from zoneinfo import ZoneInfo
+    now, found = datetime.now(timezone.utc), {}
+    found[""] = int(now.astimezone().utcoffset().total_seconds() // 60)
+    for zone in zones:
+        try:
+            found[zone] = int(now.astimezone(ZoneInfo(zone)).utcoffset().total_seconds() // 60)
+        except (OSError, ValueError, KeyError):
+            continue
+    return {"zone": os.path.realpath("/etc/localtime").split("/zoneinfo/")[-1], "offsets": found}
+
+
 def users():
     try:
         wheel = set(grp.getgrnam("wheel").gr_mem)
@@ -180,7 +194,7 @@ def about():
         ["Disk", f"{disk.free / 1e9:.0f} GB free of {disk.total / 1e9:.0f} GB"]]}
 
 
-ACTIONS = {"time": time, "users": users, "keyboards": keyboards, "programs": programs, "program": program,
+ACTIONS = {"time": time, "offsets": offsets, "users": users, "keyboards": keyboards, "programs": programs, "program": program,
            "starts": starts, "start-set": start_set, "start-add": start_add, "start-remove": start_remove, "about": about}
 if __name__ == "__main__":
     print(json.dumps(ACTIONS[sys.argv[1]](*sys.argv[2:])))

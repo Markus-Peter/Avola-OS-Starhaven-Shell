@@ -7,6 +7,7 @@ Rectangle {
     property string hint: ""
     property bool secret: false
     signal accepted(string text)
+    function grab() { input.forceActiveFocus(); }
 
     height: 28
     radius: Theme.corner(height)

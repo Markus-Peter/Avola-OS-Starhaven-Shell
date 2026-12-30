@@ -31,7 +31,7 @@ Popup {
             ["Layout", () => tab("layout"), "bar dock panel place"],
             ["Bars", () => tab("bars"), "roundness taskbar weather clock"],
             ["Halo", () => tab("glow"), "glow shadow windows title bars"],
-            ["Look", () => tab("look"), "theme colour background wallpaper dark light"],
+            ["Look", () => tab("look"), "theme colour background wallpaper dark light bing picture slideshow"],
             ["Caffeine", () => tab("power"), "lock sleep screensaver awake"],
             ["Network", () => shell.toggle("network", null), "wifi wi-fi internet wlan"],
             ["Network, all settings", () => Apps.open("nm-connection-editor"), "vpn dns cable"],

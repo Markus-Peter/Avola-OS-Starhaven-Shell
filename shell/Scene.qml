@@ -1,6 +1,5 @@
 // The background: a Supernova picture in the accent colour with its living
-// watch, or pictures from a folder of your own.
-import Qt.labs.folderlistmodel
+// watch, or a picture that Pictures.qml chooses.
 import QtQuick
 import Quickshell
 import Quickshell.Io
@@ -9,7 +8,7 @@ Item {
     id: scene
     clip: true
 
-    readonly property bool own: Settings.wallpaper === "own" && Settings.wallpaperFolder !== "" && pictures.count > 0
+    readonly property bool own: Pictures.current !== ""
     readonly property string design: ["shockwave", "eclipse", "pulsar"].includes(Settings.wallpaper) ? Settings.wallpaper : "shockwave"
     readonly property string pkg: Theme.dir + "/wallpapers/supernova-" + design + "/contents"
 
@@ -76,26 +75,14 @@ Item {
         }
     }
 
-    FolderListModel {
-        id: pictures
-        folder: Settings.wallpaperFolder === "" ? "file:///nonexistent" : "file://" + Settings.wallpaperFolder
-        nameFilters: ["*.jpg", "*.jpeg", "*.png", "*.webp"]
-        caseSensitive: false
-        showDirs: false
-    }
-    property int index: 0
-    Timer {
-        running: scene.own && pictures.count > 1 && Settings.slideMinutes > 0
-        repeat: true
-        interval: Settings.slideMinutes * 60000
-        onTriggered: scene.index = (scene.index + 1) % pictures.count
-    }
+    // The old picture stays until the new one is ready.
     Image {
         anchors.fill: parent
         visible: scene.own
-        source: scene.own ? pictures.get(scene.index % pictures.count, "fileUrl") : ""
+        source: Pictures.current
         sourceSize: Qt.size(scene.width * 1.5, 0)
         fillMode: Image.PreserveAspectCrop
         asynchronous: true
+        retainWhileLoading: true
     }
 }
