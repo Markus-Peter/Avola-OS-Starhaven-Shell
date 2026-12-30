@@ -61,7 +61,7 @@ Popup {
     readonly property var items: {
         const wanted = search.text.trim().toLowerCase();
         if (wanted !== "")
-            return groups.flatMap(leaves).filter(e => (e.name + " " + e.from + " " + e.words).toLowerCase().includes(wanted))
+            return [].concat(...groups.map(leaves)).filter(e => (e.name + " " + e.from + " " + e.words).toLowerCase().includes(wanted))
                 // A match in the name comes first.
                 .sort((a, b) => b.name.toLowerCase().includes(wanted) - a.name.toLowerCase().includes(wanted));
         if (group !== "")
@@ -164,6 +164,7 @@ Popup {
     }
     ListView {
         id: list
+        property var seen: null     // where the mouse was last
         anchors.top: path.bottom
         anchors.topMargin: 4
         anchors.bottom: parent.bottom
@@ -202,7 +203,13 @@ Popup {
             MouseArea {
                 anchors.fill: parent
                 hoverEnabled: true
-                onEntered: list.currentIndex = row.index
+                // A resting mouse must not take the choice away from the keyboard.
+                onPositionChanged: mouse => {
+                    const at = mapToItem(null, mouse.x, mouse.y);
+                    if (list.seen && Math.abs(at.x - list.seen.x) + Math.abs(at.y - list.seen.y) > 2)
+                        list.currentIndex = row.index;
+                    list.seen = at;
+                }
                 onClicked: menu.pick(row.modelData)
             }
         }

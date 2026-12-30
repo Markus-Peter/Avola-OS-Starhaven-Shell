@@ -47,12 +47,13 @@ Singleton {
             done(code === 0, code === 0 ? "" : refused ? "Not changed: no password was given." : error.split("\n").pop() || "That did not work.");
         });
     }
+    // Through our own helper: timedatectl gives up after 25 seconds, while you still type.
     function admin(args, input, done) {
         act(["pkexec", "/usr/libexec/avola-admin"].concat(args), input, done);
     }
 
     function setZone(zone, done) {
-        act(["timedatectl", "set-timezone", zone], "", (ok, why) => {
+        admin(["zone", zone], "", (ok, why) => {
             if (ok)
                 Date.timeZoneUpdated();
             done(ok, why);

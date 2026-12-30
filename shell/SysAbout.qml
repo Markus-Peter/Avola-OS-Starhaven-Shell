@@ -20,7 +20,7 @@ Column {
                 part.say("Only letters, numbers and hyphens.");
                 return;
             }
-            System.act(["hostnamectl", "set-hostname", v], "", (ok, why) => {
+            System.admin(["host", v], "", (ok, why) => {
                 part.say(ok ? "This computer is called " + v + "." : why);
                 host.text = "";
                 part.load();

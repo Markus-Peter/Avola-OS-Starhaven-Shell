@@ -41,7 +41,7 @@ Column {
         title: "Time from the internet"
         options: [[false, "Off", true], [true, "On", true]]
         value: part.auto
-        onChosen: v => System.act(["timedatectl", "set-ntp", v ? "true" : "false"], "", (ok, why) => {
+        onChosen: v => System.admin(["internet-time", v ? "on" : "off"], "", (ok, why) => {
             part.say(ok ? (v ? "The time comes from the internet." : "You set the time yourself.") : why);
             part.load();
         })
@@ -59,7 +59,7 @@ Column {
                     part.say("Write it like 2027-01-31 18:30.");
                     return;
                 }
-                System.act(["timedatectl", "set-time", v.trim() + ":00"], "", (ok, why) => part.say(ok ? "The time is set." : why));
+                System.admin(["clock", v.trim() + ":00"], "", (ok, why) => part.say(ok ? "The time is set." : why));
             }
         }
     }
