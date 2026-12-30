@@ -17,9 +17,15 @@ ShellRoot {
     property int hides: 0
     // The screen rests: "", "saver" (the wandering clock) or "off" (black, then switched off).
     property string resting: ""
-    function rest(how) { open = ""; resting = how; }
-    function wake() {
+    function rest(how) {
+        console.info("rest: starts,", how);
+        open = "";
+        resting = how;
+    }
+    function wake(why) {
         const was = resting;
+        if (was !== "")
+            console.info("rest: ends,", why);
         resting = "";
         if (was === "off")
             screenPower("enable");
@@ -121,7 +127,7 @@ ShellRoot {
         function tab(name: string): void { root.settingsTab = name; }
         function hide(zone: string, value: string): void { Settings.edit("main", l => l.zones[zone].hide = value); }
         function window(): void { root.open = ""; root.settingsWindow = !root.settingsWindow; }
-        function rest(how: string): void { how === "" ? root.wake() : root.rest(how); }
+        function rest(how: string): void { how === "" ? root.wake("asked") : root.rest(how); }
         function sound(name: string): void { Sounds.play(name); }
         // For the image's test: did the screen go to rest?
         function resting(): string { return root.resting; }

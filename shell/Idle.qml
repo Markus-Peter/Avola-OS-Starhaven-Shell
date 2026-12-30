@@ -15,7 +15,13 @@ Scope {
         enabled: Caffeine.on && Settings.caffeineScreen !== "on"
         timeout: Math.max(1, Settings.caffeineAfter) * 60
         respectInhibitors: true
-        onIsIdleChanged: if (isIdle && idle.shell.resting === "") idle.shell.rest(Settings.caffeineScreen)
+        // Written to the log, to find out why the rest sometimes does not come.
+        onEnabledChanged: console.info("rest: waiting", enabled, timeout, "s")
+        onIsIdleChanged: {
+            console.info("rest: no input", isIdle);
+            if (isIdle && idle.shell.resting === "")
+                idle.shell.rest(Settings.caffeineScreen);
+        }
     }
 
     IdleMonitor {
