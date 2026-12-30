@@ -144,6 +144,7 @@ ShellRoot {
         target: "launcher"
         function toggle(): void { root.toggle("launcher", null); }
         // For the image's test: does the search know this program?
+        function start(id: string): void { Apps.open(id); }
         function knows(id: string): bool { return DesktopEntries.byId(id) !== null; }
     }
 
