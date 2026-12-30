@@ -70,7 +70,22 @@ Popup {
         }
     }
 
+    // An opened card comes into view.
+    readonly property string opened: Settings.pulseDetail
+    onOpenedChanged: show.restart()
+    Timer {
+        id: show
+        interval: 60
+        running: true
+        onTriggered: {
+            const card = cards.children.find(c => c.name === panel.opened);
+            if (card)
+                page.contentY = Math.max(0, Math.min(card.y, page.contentHeight - page.height));
+        }
+    }
+
     Flickable {
+        id: page
         anchors { top: head.bottom; topMargin: 12; left: parent.left; right: parent.right; bottom: parent.bottom }
         contentHeight: cards.height
         clip: true

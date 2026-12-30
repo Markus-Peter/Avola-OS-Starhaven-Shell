@@ -34,7 +34,7 @@ def bing():
     folder.mkdir(parents=True, exist_ok=True)
     print(folder, flush=True)
     picture = json.loads(load(PAGE + "/HPImageArchive.aspx?format=js&idx=0&n=1&mkt=de-AT"))["images"][0]
-    day = picture["enddate"]
+    day = picture["startdate"]
     if not re.fullmatch(r"\d{8}", day) or not picture["urlbase"].startswith("/th?id="):
         sys.exit("Bing's answer looks different than expected.")
     date = f"{day[:4]}-{day[4:6]}-{day[6:]}"

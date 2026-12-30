@@ -24,6 +24,8 @@ PanelWindow {
     readonly property var layout: Settings.layoutFor(screen)
     readonly property bool low: Settings.bottom && layout.at[applet] !== "top"
     readonly property int away: Theme.floatGap + 8 + layout.zones[low ? "dock" : "top"].size
+    // Out of a side panel it opens next to it, not over it.
+    readonly property int beside: ["p1", "p2", "p3", "p4"].includes(layout.at[applet]) ? layout.zones[layout.at[applet]].size + 4 : 0
     // The tallest a centred card gets; its upper edge stays put while it shrinks.
     property int fullHeight: card.height
 
@@ -45,7 +47,8 @@ PanelWindow {
     Rectangle {
         id: card
         x: popup.centred || popup.side === "middle" ? Math.round((parent.width - width) / 2)
-            : popup.side === "right" ? parent.width - width - Theme.sideGap - 8 : Theme.sideGap + 8
+            : popup.side === "right" ? Math.max(8, parent.width - width - Theme.sideGap - 8 - popup.beside)
+            : Math.min(parent.width - width - 8, Theme.sideGap + 8 + popup.beside)
         y: popup.centred ? Math.round((parent.height - popup.fullHeight) / 2) : popup.low ? parent.height - height - popup.away : popup.away
         radius: Theme.corner(32)
         color: Theme.card

@@ -263,7 +263,7 @@ Singleton {
             property var pinnedCards: []
             property int worldView: 1
             property string worldStyle: "soft"
-            property var worldClocks: []
+            property var worldClocks: ["Vienna|Austria|48.21|16.37|Europe/Vienna", "New York|United States|40.71|-74.01|America/New_York", "Tokyo|Japan|35.68|139.69|Asia/Tokyo"]
             property string pulseDetail: ""
             property var city: ["Wien", 48.21, 16.37]
             property var caffeineTimes: [120, 240, 480]

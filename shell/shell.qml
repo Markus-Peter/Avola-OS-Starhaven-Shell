@@ -158,6 +158,8 @@ ShellRoot {
         function set(key: string, value: string): void { Settings[key] = JSON.parse(value); }
         function place(applet: string, zone: string): void { Settings.place("main", applet, zone); }
         function halo(value: int): void { Settings.setHalo("bar", value); }
+        // One more city for the world clock: a line of cities.js. (Lists cannot be handed over.)
+        function city(line: string): void { Settings.worldClocks = Settings.worldClocks.concat([line]); }
         function hides(): int { return root.hides; }     // how often the dock went away
         function tab(name: string): void { root.settingsTab = name; }
         function hide(zone: string, value: string): void { Settings.edit("main", l => l.zones[zone].hide = value); }
