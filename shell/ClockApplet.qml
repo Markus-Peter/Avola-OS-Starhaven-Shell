@@ -23,7 +23,7 @@ Item {
         horizontalItemAlignment: Grid.AlignHCenter
         verticalItemAlignment: Grid.AlignVCenter
         Text {
-            text: Qt.formatDateTime(clock.date, face.vertical ? "HH\nmm" : "HH:mm")
+            text: Qt.formatDateTime(clock.date, face.vertical ? (Settings.hour12 ? "h\nmm\nAP" : "HH\nmm") : Settings.timeFormat)
             horizontalAlignment: Text.AlignHCenter
             color: Theme.barText
             font.pixelSize: 13

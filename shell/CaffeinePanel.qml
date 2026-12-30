@@ -27,7 +27,7 @@ Popup {
         }
         Text {
             visible: Caffeine.on && Caffeine.until > 0
-            text: "On until " + Qt.formatDateTime(new Date(Caffeine.until * 1000), "HH:mm")
+            text: "On until " + Qt.formatDateTime(new Date(Caffeine.until * 1000), Settings.timeFormat)
             color: Theme.text
             opacity: 0.6
             font.pixelSize: 11

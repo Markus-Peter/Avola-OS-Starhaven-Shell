@@ -29,7 +29,10 @@ Item {
             Icon { anchors.centerIn: parent; width: 24; height: 24; name: "start-core" }
             MouseArea {
                 anchors.fill: parent
-                onClicked: content.shell.toggle("launcher", content.barScreen)
+                onClicked: {
+                    content.shell.fromLogo = true;
+                    content.shell.toggle("menu", content.barScreen);
+                }
             }
         }
 

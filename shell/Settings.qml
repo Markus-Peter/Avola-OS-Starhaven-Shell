@@ -60,6 +60,24 @@ Singleton {
     property alias sounds: data.sounds
     property alias screenModes: data.screenModes        // screen -> chosen mode and scale
 
+    // The page "System".
+    property alias hour12: data.hour12
+    readonly property string timeFormat: hour12 ? "h:mm AP" : "HH:mm"
+    property alias kbLayout: data.kbLayout      // "de" or "de:nodeadkeys"; "" leaves it to hyprland.lua
+    property alias kbSecond: data.kbSecond
+    property alias kbRate: data.kbRate          // per second
+    property alias kbDelay: data.kbDelay        // milliseconds
+    property alias mouseSpeed: data.mouseSpeed  // 0 to 100, 50 is Hyprland's own
+    property alias mouseNatural: data.mouseNatural
+    property alias touchSpeed: data.touchSpeed
+    property alias touchNatural: data.touchNatural
+    property alias touchTap: data.touchTap
+    property alias touchTyping: data.touchTyping
+    property alias night: data.night            // "off", "sun", "own" or "always"
+    property alias nightFrom: data.nightFrom    // minutes of the day
+    property alias nightTo: data.nightTo
+    property alias nightWarmth: data.nightWarmth
+
     readonly property string dir: Quickshell.env("HOME") + "/.config/avola"
 
     // Where the applets and bars are. "main" is the first screen, "other" the rest.
@@ -233,6 +251,21 @@ Singleton {
             property var caffeineTimes: [120, 240, 480]
             property string caffeineScreen: "on"
             property int caffeineAfter: 10
+            property bool hour12: false
+            property string kbLayout: ""
+            property string kbSecond: ""
+            property int kbRate: 25
+            property int kbDelay: 600
+            property int mouseSpeed: 50
+            property bool mouseNatural: false
+            property int touchSpeed: 50
+            property bool touchNatural: true
+            property bool touchTap: true
+            property bool touchTyping: true
+            property string night: "off"
+            property int nightFrom: 1260
+            property int nightTo: 420
+            property int nightWarmth: 40
             property var layoutMain: null
             property var layoutOther: null
             property var bottomMain: null

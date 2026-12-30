@@ -14,7 +14,7 @@ Item {
         id: tabs
         width: parent.width - 150
         options: [["layout", "Layout"], ["bars", "Bars"], ["glow", "Halo"], ["look", "Look"],
-                ["power", "Caffeine"], ["screens", "Screens…"], ["sound", "Sound…"]]
+                ["power", "Caffeine"], ["system", "System"], ["screens", "Screens…"], ["sound", "Sound…"]]
             .map(t => [t[0], t[1], content.shell.settingsTab === t[0]])
         // Screens and sound are menus of their own.
         onChosen: v => {
@@ -59,7 +59,7 @@ Item {
 
             Loader {
                 width: parent.width
-                sourceComponent: ({ layout: layoutTab, bars: barsTab, glow: glowTab, power: powerTab, look: lookTab })[content.shell.settingsTab]
+                sourceComponent: ({ layout: layoutTab, bars: barsTab, glow: glowTab, power: powerTab, look: lookTab, system: systemTab })[content.shell.settingsTab]
             }
         }
     }
@@ -77,5 +77,6 @@ Item {
     Component { id: barsTab; BarsTab { shell: content.shell; onSay: text => content.say(text) } }
     Component { id: glowTab; GlowTab { shell: content.shell; onSay: text => content.say(text) } }
     Component { id: lookTab; LookTab { shell: content.shell; onSay: text => content.say(text) } }
+    Component { id: systemTab; SystemTab { shell: content.shell; onSay: text => content.say(text) } }
     Component { id: powerTab; PowerTab { shell: content.shell; onSay: text => content.say(text) } }
 }

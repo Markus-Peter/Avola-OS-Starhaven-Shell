@@ -27,7 +27,7 @@ PanelWindow {
         Behavior on y { NumberAnimation { duration: 4000; easing.type: Easing.InOutSine } }
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
-            text: Qt.formatDateTime(clock.date, "HH:mm")
+            text: Qt.formatDateTime(clock.date, Settings.timeFormat)
             color: Theme.accent
             font.pixelSize: 80
             font.bold: true

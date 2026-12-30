@@ -18,7 +18,7 @@ Popup {
             rowSpacing: 4
             Repeater {
                 model: [
-                    ["Super+Space", "search apps"], ["Super+Return", "terminal"],
+                    ["Super+Space", "search apps"], ["Super+Alt+Space", "Avola menu"], ["Super+Return", "terminal"],
                     ["Super+E", "files"], ["Super+W / Q", "close window"],
                     ["Super+M", "minimize to the dock"], ["Super+F", "full screen"],
                     ["Super+T", "floating or tiled"], ["Super+J", "split side by side / stacked"],

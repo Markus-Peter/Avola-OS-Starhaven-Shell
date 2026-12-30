@@ -12,6 +12,8 @@ ShellRoot {
     property string open: ""
     property var openScreen: null
     property string settingsTab: "layout"
+    property string systemPart: "time"      // the chosen part of the page "System"
+    property bool fromLogo: false           // the menu opens at the logo, else in the middle
     property bool settingsWindow: false     // settings as a window of its own
     property bool settingsPinned: false
     property int hides: 0
@@ -178,8 +180,55 @@ ShellRoot {
     // The pop-ups by name, for the shortcuts.
     IpcHandler {
         target: "panel"
-        function toggle(name: string): void { root.toggle(name, null); }
+        function toggle(name: string): void { root.fromLogo = false; root.toggle(name, null); }
     }
+
+    // For the image's test: the menu, and the page "System" without clicks.
+    IpcHandler {
+        target: "menu"
+        function logo(): void { root.fromLogo = true; root.toggle("menu", null); }
+        function type(text: string): void { menuLoader.item?.type(text); }
+        function enter(): void { menuLoader.item?.enter(); }
+        function first(): string { return menuLoader.item?.items[0]?.name ?? ""; }
+        function opened(): string { return root.open + " " + root.settingsTab + " " + root.systemPart; }
+    }
+    IpcHandler {
+        target: "system"
+        property string answer: "none"
+        function part(name: string): void { root.settingsTab = "system"; root.systemPart = name; }
+        function zone(name: string): void { answer = "waiting"; System.setZone(name, (ok, why) => answer = ok ? "ok" : why); }
+        // The password is made up here, so it is on no command line.
+        function newUser(login: string, admin: bool): void {
+            answer = "waiting";
+            System.newUser(login, login, admin, "starhaven-" + login, (ok, why) => answer = ok ? "ok" : why);
+        }
+        function removeUser(login: string): void { answer = "waiting"; System.admin(["remove", login, "delete"], "", (ok, why) => answer = ok ? "ok" : why); }
+        function said(): string { return answer; }
+        function time(): string { return Qt.formatDateTime(new Date(), "HH:mm"); }
+        function night(): string { return Night.active + " " + Night.clockText(Night.sun[0]) + " " + Night.clockText(Night.sun[1]); }
+    }
+
+    // Keyboard, mouse and touchpad. "de:nodeadkeys" is a layout and its variant.
+    function applyInput() {
+        const text = s => "'" + s.replace(/[^A-Za-z0-9_.,:-]/g, "") + "'";
+        const speed = v => ((v - 50) / 50).toFixed(2);
+        const layouts = [Settings.kbLayout || (Settings.kbSecond ? "de" : ""), Settings.kbSecond].filter(k => k !== "");
+        const keys = layouts.length === 0 ? "" : " kb_layout = " + text(layouts.map(k => k.split(":")[0]).join(","))
+            + ", kb_variant = " + text(layouts.map(k => k.split(":")[1] ?? "").join(","))
+            + ", kb_options = " + text(layouts.length > 1 ? "grp:alt_shift_toggle" : "") + ",";
+        const lua = "hl.config({ input = {" + keys + " repeat_rate = " + Settings.kbRate + ", repeat_delay = " + Settings.kbDelay
+            + ", sensitivity = " + speed(Settings.mouseSpeed) + ", natural_scroll = " + Settings.mouseNatural
+            + ", touchpad = { natural_scroll = " + Settings.touchNatural + ", tap_to_click = " + Settings.touchTap
+            + ", disable_while_typing = " + Settings.touchTyping + " } } })";
+        // Touchpads have a speed of their own.
+        System.run(["hyprctl", "devices", "-j"], "", (code, out) => {
+            const mice = code === 0 ? JSON.parse(out).mice : [];
+            const pads = mice.filter(m => /touchpad|trackpad/i.test(m.name))
+                .map(m => "\nhl.device({ name = " + text(m.name) + ", sensitivity = " + speed(Settings.touchSpeed) + ", natural_scroll = " + Settings.touchNatural + " })");
+            Quickshell.execDetached(["hyprctl", "eval", lua + pads.join("")]);
+        });
+    }
+    Timer { id: input; interval: 200; onTriggered: root.applyInput() }
 
     // Window settings live in Hyprland; the shell hands them over.
     function applyHyprland() {
@@ -268,9 +317,21 @@ ShellRoot {
             welcome.start();
             apply.restart();
             look.restart();
+            input.restart();
+            Night.again();
             Sounds.play("desktop-login");
             Screens.restore();
         }
+        function onKbLayoutChanged() { input.restart(); }
+        function onKbSecondChanged() { input.restart(); }
+        function onKbRateChanged() { input.restart(); }
+        function onKbDelayChanged() { input.restart(); }
+        function onMouseSpeedChanged() { input.restart(); }
+        function onMouseNaturalChanged() { input.restart(); }
+        function onTouchSpeedChanged() { input.restart(); }
+        function onTouchNaturalChanged() { input.restart(); }
+        function onTouchTapChanged() { input.restart(); }
+        function onTouchTypingChanged() { input.restart(); }
         function onPointerShapeChanged() { look.restart(); }
         function onPointerBusyChanged() { look.restart(); }
         function onPointerSizeChanged() { look.restart(); }
@@ -291,6 +352,8 @@ ShellRoot {
         function onRawEvent(event) {
             if (event.name === "configreloaded") {
                 apply.restart();
+                input.restart();
+                Night.again();
                 titleButtons.restart();
                 Screens.restore();
             }
@@ -365,6 +428,12 @@ ShellRoot {
     LazyLoader {
         active: root.open === "launcher"
         Launcher { shell: root }
+    }
+
+    LazyLoader {
+        id: menuLoader
+        active: root.open === "menu"
+        SystemMenu { shell: root }
     }
 
     LazyLoader {
