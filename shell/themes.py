@@ -1,5 +1,7 @@
 # Themes: what is here, what our list offers, loading and removing. Answers in JSON.
-#   themes.py list [refresh]   themes.py install <id>   themes.py remove <id>
+#   themes.py list   themes.py install <id>   themes.py remove <id>
+# The list with the checksums is part of the system image, so the image's signature covers it
+# and new themes appear with system updates.
 # A loaded theme lies in ~/.local/share/avola/themes/<id>. It is only pictures, sounds and
 # colour lists; files of any other kind are refused.
 import hashlib
@@ -7,23 +9,19 @@ import json
 import os
 import re
 import shutil
-import subprocess
 import sys
 import tarfile
 import tempfile
-import time
+import urllib.error
 import urllib.request
 from pathlib import Path
 
-REPO = "https://raw.githubusercontent.com/Markus-Peter/Avola-Starhaven-Themes/main/"
 FILES = "https://github.com/Markus-Peter/Avola-Starhaven-Themes/releases/download/"
-LIST = os.environ.get("AVOLA_THEME_LIST") or REPO + "index.json"
 TRYING = "AVOLA_THEME_LIST" in os.environ      # the image's test brings its own list
 SHIPPED = Path("/usr/share/avola/themes")
+LIST = os.environ.get("AVOLA_THEME_LIST") or SHIPPED / "index.json"
+PREVIEWS = SHIPPED / "previews"
 HOME = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share") / "avola/themes"
-CACHE = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "avola/themes.json"
-# From the day we have a key for themes, the list must be signed with it.
-SIGNERS = Path("/usr/share/avola/keys/theme-signers")
 ID = re.compile(r"[a-z0-9][a-z0-9-]{0,40}")
 KINDS = {".json", ".jpg", ".png", ".webp", ".bin", ".oga", ".theme"}
 MOST = 400 * 1024 * 1024
@@ -60,30 +58,14 @@ def fetch(url, most):
     return data
 
 
-def offers(refresh):
-    old = None
-    if CACHE.is_file():
-        old = json.loads(CACHE.read_text())
-        if not refresh and time.time() - CACHE.stat().st_mtime < 86400:
-            return old
-    data = fetch(LIST, 1 << 20)
-    if SIGNERS.is_file():
-        with tempfile.TemporaryDirectory() as work:
-            Path(work, "sig").write_bytes(fetch(LIST + ".sig", 1 << 16))
-            check = subprocess.run(["ssh-keygen", "-Y", "verify", "-f", str(SIGNERS), "-I", "themes@avola", "-n", "avola-theme",
-                                    "-s", str(Path(work, "sig"))], input=data, capture_output=True, check=False)
-        if check.returncode != 0:
-            raise Trouble("The list is not signed by Avola.")
-    found = json.loads(data)
+def offers():
+    found = json.loads(Path(LIST).read_text())
     if found.get("format") != "starhaven-themes-1":
-        raise Trouble("The list is newer than this system. Update the system first.")
-    found = [t for t in found["themes"] if ID.fullmatch(str(t.get("id", "")))]
-    CACHE.parent.mkdir(parents=True, exist_ok=True)
-    CACHE.write_text(json.dumps(found))
-    return found
+        raise Trouble("The list of themes is not readable.")
+    return [t for t in found["themes"] if ID.fullmatch(str(t.get("id", "")))]
 
 
-def everything(refresh):
+def everything():
     out, trouble = {}, ""
     for root in (SHIPPED, HOME):
         for folder in sorted(root.iterdir()) if root.is_dir() else []:
@@ -91,7 +73,7 @@ def everything(refresh):
             if t and (t["id"] not in out or number(t["version"]) > number(out[t["id"]]["version"])):
                 out[t["id"]] = t | {"here": True, "loaded": root == HOME, "shipped": (SHIPPED / t["id"]).is_dir(), "newer": ""}
     try:
-        for o in offers(refresh):
+        for o in offers():
             here = out.get(o["id"])
             if not o.get("package"):
                 continue
@@ -100,18 +82,19 @@ def everything(refresh):
                     here["newer"] = o["version"]
                     here["bytes"] = int(o["bytes"])
             else:
+                picture = PREVIEWS / (o["id"] + ".jpg")
                 out[o["id"]] = {"id": o["id"], "name": str(o["name"]), "version": str(o["version"]), "description": str(o.get("description", "")),
-                                "bytes": int(o["bytes"]), "preview": "", "here": False, "loaded": False, "shipped": False, "newer": ""}
+                                "bytes": int(o["bytes"]), "preview": str(picture) if picture.is_file() else "", "here": False, "loaded": False, "shipped": False, "newer": ""}
     except Trouble as e:
         trouble = str(e)
     except (OSError, ValueError, KeyError, TypeError):
-        trouble = "The list could not be loaded. Is there an internet connection?"
+        trouble = "The list of themes is not readable."
     # Supernova is the usual one, then by name.
     return {"themes": sorted(out.values(), key=lambda t: (not t["here"], t["id"] != "supernova", t["name"])), "trouble": trouble}
 
 
 def install(name):
-    offer = next((t for t in offers(True) if t["id"] == name and t.get("package")), None)
+    offer = next((t for t in offers() if t["id"] == name and t.get("package")), None)
     if not offer:
         raise Trouble("This theme is not in the list.")
     if not (str(offer["package"]).startswith(FILES) or TRYING):
@@ -153,14 +136,16 @@ def main(args):
         install(args[1])
     elif args[:1] == ["remove"] and len(args) == 2:
         remove(args[1])
-    elif args[:1] != ["list"]:
+    elif args != ["list"]:
         raise Trouble("list, install or remove")
-    print(json.dumps(everything(args[1:] == ["refresh"])))
+    print(json.dumps(everything()))
 
 
 try:
     main(sys.argv[1:])
 except Trouble as e:
     sys.exit(str(e))
+except urllib.error.URLError:
+    sys.exit("The theme could not be loaded. Is there an internet connection?")
 except (OSError, ValueError, KeyError, tarfile.TarError) as e:
     sys.exit("That did not work: " + str(e))

@@ -36,7 +36,7 @@ FloatingWindow {
             "Open PULSE", () => shell.toggle("pulse", null)],
         ["PLUG", "PLUG", "plug", "PLUG shows which apps go online, how much they send and where to. Even rock stars go unplugged sometimes, and the music still plays: one click and an app stays open, but can't go online. Two clicks plug it back in.\n\nPLUG is off until you switch it on, and what it counts stays on your computer. It is not protection against malware.",
             "Open PLUG", () => Apps.open("io.github.markuspeter.Plug")],
-        ["Your look", "Make it yours", "look", "From very simple to completely over the top: choose the theme, colours, pictures, bar and dock. Supernova, Midgard and Avola are on board, more themes can be loaded in the settings.",
+        ["Your look", "Make it yours", "look", "From very simple to completely over the top: choose the theme, colours, pictures, bar and dock. Supernova is on board; Midgard and Avola are loaded with one click in the settings, and removed as easily.",
             "Open the look settings", () => { shell.settingsTab = "look"; shell.toggle("settings", null); }],
         ["Dictation", "Speak instead of typing", "dictation", "Press Super + A and talk. Press Super + A again, and your words appear where the cursor is. That is ideal for notes and long messages.\n\nIt works fully offline: no account, no cloud, and your voice never leaves this computer. Only the first time, the speech model is downloaded (about 740 MB)."],
         ["Developers", "Ready for developers", "dx", "Docker, Podman and Distrobox for containers, virtual machines with virt-manager, compilers, debuggers and Git tools are ready to use. Editors, AI helpers and more are in PTLA."]

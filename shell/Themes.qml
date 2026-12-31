@@ -22,7 +22,7 @@ Singleton {
                 done(code === 0);
         });
     }
-    function refresh(online) { call(online ? ["list", "refresh"] : ["list"]); }
+    function refresh() { call(["list"]); }
     function install(id) {
         if (busy !== "")
             return;
