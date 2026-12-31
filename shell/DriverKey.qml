@@ -43,13 +43,14 @@ PanelWindow {
                 keys.forceActiveFocus();
         });
     }
-    function close() { shell.driverKey = false; }
+    function close(answer) { shell.keyAnswer = answer; shell.driverKey = false; }
+    function leave() { close(done ? "set" : "back"); }
 
     Item {
         id: keys
         focus: true
-        Keys.onReturnPressed: if (window.done) window.close()
-        Keys.onEscapePressed: window.close()
+        Keys.onReturnPressed: if (window.done) window.close("set")
+        Keys.onEscapePressed: window.leave()
     }
     Rectangle {
         anchors.centerIn: parent
@@ -67,13 +68,15 @@ PanelWindow {
             width: parent.width - 40
             spacing: 12
 
-            Text { text: window.done ? "The key password is set" : "A password for the driver key"; color: Theme.text; font.pixelSize: 17; font.bold: true }
+            Text { text: window.done ? "All set" : window.installing ? "One small thing first" : "A password for the driver key"; color: Theme.text; font.pixelSize: 17; font.bold: true }
             Text {
                 visible: !window.done
                 width: parent.width
                 wrapMode: Text.WordWrap
                 textFormat: Text.PlainText
-                text: "Secure Boot is on: this computer only loads drivers it trusts. The TUXEDO drivers (keyboard light, fans) are signed with Avola's own key, which it does not know yet.\n\nChoose a password for this. You need it only once, at the next start."
+                text: window.installing
+                    ? "Avola brings drivers for TUXEDO laptops, for the keyboard light and the fans. Your computer is well protected (Secure Boot is on), so it asks you once whether you want them.\n\nThink of a short password for that question. You type it once at the next start and never again."
+                    : "Secure Boot is on: this computer only loads drivers it trusts. The TUXEDO drivers (keyboard light, fans) are signed with Avola's own key, which it does not know yet.\n\nChoose a password for this. You need it only once, at the next start."
                 color: Theme.text
                 font.pixelSize: 13
                 lineHeight: 1.1
@@ -95,9 +98,10 @@ PanelWindow {
             Row {
                 anchors.right: parent.right
                 spacing: 8
-                PushButton { visible: !window.done; text: window.installing ? "Skip" : "Cancel"; onClicked: window.close() }
-                PushButton { visible: !window.done; strong: true; text: window.busy ? "Please wait" : "Set the password"; onClicked: window.save() }
-                PushButton { visible: window.done; strong: true; text: window.installing ? "On to the installer" : "Done"; onClicked: window.close() }
+                PushButton { visible: !window.done; text: window.installing ? "Back" : "Cancel"; onClicked: window.close("back") }
+                PushButton { visible: !window.done && window.installing; text: "Without these drivers"; onClicked: window.close("skip") }
+                PushButton { visible: !window.done; strong: true; text: window.busy ? "Please wait" : window.installing ? "Continue" : "Set the password"; onClicked: window.save() }
+                PushButton { visible: window.done; strong: true; text: window.installing ? "On to the installer" : "Done"; onClicked: window.close("set") }
             }
         }
     }

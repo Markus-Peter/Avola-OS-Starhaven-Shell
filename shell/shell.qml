@@ -247,10 +247,22 @@ ShellRoot {
     property bool driverKey: false      // the window for the driver key's password
     property bool installing: false
     LazyLoader { active: root.driverKey; DriverKey { shell: root; installing: root.installing } }
+    property string keyAnswer: ""       // "set", "skip" or "back"
     IpcHandler {
         target: "driverkey"
-        function install(): void { root.installing = true; root.driverKey = true; }
+        function install(): void { root.installing = true; root.keyAnswer = ""; root.driverKey = true; }
         function open(): bool { return root.driverKey; }
+        function answer(): string { return root.keyAnswer; }
+    }
+    // The installer stick begins with a question: try or install?
+    property bool stickAsking: false
+    property string stickAnswer: ""     // "try" or "install"
+    LazyLoader { active: root.stickAsking; TryInstall { shell: root } }
+    IpcHandler {
+        target: "stick"
+        function ask(): void { root.stickAnswer = ""; root.stickAsking = true; }
+        function asking(): bool { return root.stickAsking; }
+        function answer(): string { return root.stickAnswer; }
     }
 
     Notifications {}
