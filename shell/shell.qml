@@ -349,6 +349,7 @@ ShellRoot {
     // Programs take the same colours.
     function applyLook() {
         Quickshell.execDetached(["/usr/bin/python3", "-B", Quickshell.shellPath("apply-look.py"), JSON.stringify({
+            folders: Theme.spec.style.folders ?? { shape: "classic", line: 2.6 },
             pointer: Theme.pointerDir, mode: Theme.mode, shape: Settings.pointerShape, busy: Settings.pointerBusy, size: Settings.pointerSize, roundness: Settings.roundness,
             colours: { window: "" + Theme.window, text: "" + Theme.text, field: "" + Theme.field, card: "" + Theme.solidCard,
                 line: "" + Theme.line, accent: "" + Theme.accent, onAccent: "" + Theme.accentText }
