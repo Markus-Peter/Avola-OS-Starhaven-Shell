@@ -60,6 +60,14 @@ Column {
         }
     }
     Slider {
+        visible: KeyLight.here
+        title: "Keyboard light"
+        from: 0; to: Math.max(1, KeyLight.most); step: 1
+        value: Math.max(0, KeyLight.level)
+        shown: value === 0 ? "off" : value + " of " + KeyLight.most
+        onMoved: v => KeyLight.set(v)
+    }
+    Slider {
         title: "Repeat speed of a held key"
         from: 10; to: 60; step: 5
         value: Settings.kbRate

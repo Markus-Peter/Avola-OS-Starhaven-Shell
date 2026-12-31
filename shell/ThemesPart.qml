@@ -6,18 +6,9 @@ Column {
     signal say(string text)
     width: parent.width
     spacing: 8
-    Component.onCompleted: Themes.refresh(false)
+    Component.onCompleted: Themes.refresh()
 
-    Item {
-        width: parent.width
-        height: 28
-        Text { anchors.verticalCenter: parent.verticalCenter; text: "Theme"; color: Theme.text; font.pixelSize: 13; font.bold: true }
-        PushButton {
-            anchors.right: parent.right
-            text: "Look for new themes"
-            onClicked: { Themes.refresh(true); part.say("Looking for new themes\u2026"); }
-        }
-    }
+    Text { text: "Theme"; color: Theme.text; font.pixelSize: 13; font.bold: true }
     Flow {
         width: parent.width
         spacing: 10
@@ -54,6 +45,7 @@ Column {
                     sourceSize: Qt.size(480, 270)
                     fillMode: Image.PreserveAspectCrop
                     clip: true
+                    opacity: card.modelData.here ? 1 : 0.45
                 }
                 Column {
                     id: info
@@ -86,7 +78,7 @@ Column {
         width: parent.width
         wrapMode: Text.WordWrap
         text: Themes.trouble !== "" ? Themes.trouble
-            : Themes.list.some(t => !t.here || t.newer !== "") ? "" : "You have all themes. New ones appear here."
+            : Themes.list.some(t => !t.here) ? "Loading needs the internet once. A loaded theme can be removed again. " : "New themes appear here with system updates."
         visible: text !== ""
         color: Themes.trouble !== "" ? Theme.warning : Theme.text
         opacity: Themes.trouble !== "" ? 1 : 0.6

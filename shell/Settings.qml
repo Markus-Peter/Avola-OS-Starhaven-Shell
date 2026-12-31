@@ -79,6 +79,7 @@ Singleton {
     property alias kbLayout: data.kbLayout      // "de" or "de:nodeadkeys"; "" leaves it to hyprland.lua
     property alias kbSecond: data.kbSecond
     property alias kbRate: data.kbRate          // per second
+    property alias keyLight: data.keyLight      // light under the keys, -1: never chosen
     property alias kbDelay: data.kbDelay        // milliseconds
     property alias mouseSpeed: data.mouseSpeed  // 0 to 100, 50 is Hyprland's own
     property alias mouseNatural: data.mouseNatural
@@ -200,13 +201,19 @@ Singleton {
         onExited: file.path = root.dir + "/shell.json"
     }
 
-    Timer { id: save; interval: 60; onTriggered: file.writeAdapter() }
+    Timer { id: save; interval: 60; onTriggered: { own.restart(); file.writeAdapter(); } }
+    // Our own writing is not news: reading it back would undo a choice made in that very moment.
+    Timer { id: own; interval: 700 }
     FileView {
         id: file
         printErrors: false
         watchChanges: true
+        // After a save in the background, Quickshell reads the saved text back into the choices
+        // and undoes one made meanwhile. Saving in one go (a few kilobytes) leaves no meanwhile.
+        blockWrites: true
         // Choices made together are saved together; until then the file on the disk is the older one.
-        onFileChanged: if (!save.running) reload()
+        onFileChanged: if (!save.running && !own.running) reload()
+        onSaved: own.restart()
         onAdapterUpdated: save.restart()
         onLoaded: root.ready = true
         onLoadFailed: error => {
@@ -284,6 +291,7 @@ Singleton {
             property string kbSecond: ""
             property int kbRate: 25
             property int kbDelay: 600
+            property int keyLight: -1
             property int mouseSpeed: 50
             property bool mouseNatural: false
             property int touchSpeed: 50

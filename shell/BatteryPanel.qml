@@ -51,6 +51,14 @@ Popup {
                 }
             }
         }
+        Slider {
+            visible: KeyLight.here
+            title: "Keyboard light"
+            from: 0; to: Math.max(1, KeyLight.most); step: 1
+            value: Math.max(0, KeyLight.level)
+            shown: value === 0 ? "off" : value + " of " + KeyLight.most
+            onMoved: v => KeyLight.set(v)
+        }
         Text { visible: Batteries.laptop !== null; text: "Power mode"; color: Theme.text; opacity: 0.6; font.pixelSize: 11 }
         Line {
             visible: Batteries.laptop !== null

@@ -197,9 +197,10 @@ ShellRoot {
         // For the image's test: does the search know this program?
         function start(id: string): void { Apps.open(id); }
         function knows(id: string): bool { return DesktopEntries.byId(id) !== null; }
+        function picture(id: string): string { return Icons.picture(DesktopEntries.byId(id)?.icon); }
         // For the image's test: which programs would show no picture?
         function plain(): string {
-            return DesktopEntries.applications.values.filter(e => Quickshell.iconPath(e.icon, true) === "").map(e => e.id).join(" ");
+            return DesktopEntries.applications.values.filter(e => Icons.picture(e.icon) === "").map(e => e.id).join(" ");
         }
     }
 
@@ -243,6 +244,14 @@ ShellRoot {
 
     LockScreen { id: lockScreen }
     PasswordPrompt {}
+    property bool driverKey: false      // the window for the driver key's password
+    property bool installing: false
+    LazyLoader { active: root.driverKey; DriverKey { shell: root; installing: root.installing } }
+    IpcHandler {
+        target: "driverkey"
+        function install(): void { root.installing = true; root.driverKey = true; }
+        function open(): bool { return root.driverKey; }
+    }
 
     Notifications {}
     Idle { shell: root }
@@ -252,7 +261,13 @@ ShellRoot {
         function list(): string { return (Batteries.laptop ? "laptop " + Batteries.percent(Batteries.laptop) + "; " : "") + Batteries.extras.map(d => d.model + " " + Batteries.percent(d)).join("; "); }
         function look(): void { Batteries.look(); }
     }
-    Component.onCompleted: Batteries.look()
+    Component.onCompleted: { Batteries.look(); KeyLight.level; }
+    IpcHandler {
+        target: "keylight"
+        function step(by: int): void { KeyLight.step(by); }
+        function level(): int { return KeyLight.level; }
+        function find(): void { KeyLight.find(); }      // for the image's test
+    }
 
     // The pop-ups by name, for the shortcuts.
     IpcHandler {
@@ -335,6 +350,7 @@ ShellRoot {
     // Programs take the same colours.
     function applyLook() {
         Quickshell.execDetached(["/usr/bin/python3", "-B", Quickshell.shellPath("apply-look.py"), JSON.stringify({
+            folders: Theme.spec.style.folders ?? { shape: "classic", line: 2.6 },
             pointer: Theme.pointerDir, mode: Theme.mode, shape: Settings.pointerShape, busy: Settings.pointerBusy, size: Settings.pointerSize, roundness: Settings.roundness,
             colours: { window: "" + Theme.window, text: "" + Theme.text, field: "" + Theme.field, card: "" + Theme.solidCard,
                 line: "" + Theme.line, accent: "" + Theme.accent, onAccent: "" + Theme.accentText }

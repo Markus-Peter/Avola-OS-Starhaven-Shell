@@ -181,6 +181,19 @@ def start_remove(name):
     return starts()
 
 
+def secure_boot():
+    """Does this computer know the key of our drivers? "ask" offers to tell it."""
+    cert = "/usr/share/avola/keys/avola-mok.der"
+    if "enabled" not in out("mokutil", "--sb-state"):
+        return "off", False
+    if "already enrolled" in out("mokutil", "--test-key", cert):
+        return "on, Avola's drivers are trusted", False
+    # Who waits is only told to root; that somebody waits can be seen.
+    if any(Path("/sys/firmware/efi/efivars").glob("MokNew-*")):
+        return "on, the driver key waits for the blue screen at the next start", True
+    return "on, but Avola's drivers are not trusted yet", True
+
+
 def about():
     system = platform.freedesktop_os_release()
     cpu = next((line.split(":", 1)[1].strip() for line in open("/proc/cpuinfo") if line.startswith("model name")), "unknown")
@@ -188,10 +201,12 @@ def about():
     graphics = [re.sub(r"^.*?: ", "", line) for line in out("lspci").splitlines()
                 if re.search(r"VGA|3D controller|Display controller", line)]
     disk = shutil.disk_usage(HOME)
-    return {"host": platform.node(), "rows": [
+    secure, ask = secure_boot()
+    return {"host": platform.node(), "ask": ask, "rows": [
         ["System", system.get("PRETTY_NAME", "")], ["Kernel", platform.release()], ["Processor", cpu],
         ["Memory", f"{memory:.0f} GB"], ["Graphics", ", ".join(graphics) or "unknown"],
-        ["Disk", f"{disk.free / 1e9:.0f} GB free of {disk.total / 1e9:.0f} GB"]]}
+        ["Disk", f"{disk.free / 1e9:.0f} GB free of {disk.total / 1e9:.0f} GB"],
+        ["Secure Boot", secure]]}
 
 
 ACTIONS = {"time": time, "offsets": offsets, "users": users, "keyboards": keyboards, "programs": programs, "program": program,

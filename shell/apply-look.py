@@ -8,6 +8,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+import folders
 import pointer
 
 MARK = "/* avola-colours: rewritten by the Avola settings */"
@@ -65,6 +66,25 @@ qt = config / "qt6ct"
     f"[ColorScheme]\nactive_colors={normal}\ndisabled_colors={faded}\ninactive_colors={normal}\n")
 icon_theme = subprocess.run(["gsettings", "get", interface, "icon-theme"], capture_output=True, text=True,
                             check=False).stdout.strip().strip("'") or "Adwaita"
+state = Path(os.environ.get("XDG_STATE_HOME") or home / ".local/state") / "avola"
+state.mkdir(parents=True, exist_ok=True)
+# Folders in the accent colour. An icon set you chose yourself stays. PTLA-portal's coloured app
+# icons lie on top of ours: it only needs to know the new one, and draws again at the end.
+folder_icons = ""
+ours = lambda name: name in ("", "Adwaita") or name.startswith("avola-folders-")
+if ours(icon_theme):
+    icons.mkdir(parents=True, exist_ok=True)
+    folder_icons = icon_theme = folders.make(icons, c["accent"], look.get("folders") or {})
+    run("gsettings", "set", interface, "icon-theme", folder_icons)
+elif icon_theme.startswith("Avola-Tinted"):
+    try:
+        tinted = json.loads((state / "icons.json").read_text())
+    except (OSError, ValueError):
+        tinted = {}
+    if ours(tinted.get("base", "")):
+        folder_icons = tinted["base"] = folders.make(icons, c["accent"], look.get("folders") or {})
+        (state / "icons.json.new").write_text(json.dumps(tinted))
+        (state / "icons.json.new").replace(state / "icons.json")
 settings = configparser.RawConfigParser()
 settings.optionxform = str
 settings.read(qt / "qt6ct.conf")
@@ -81,8 +101,6 @@ with open(qt / "qt6ct.conf", "w") as file:
     settings.write(file, space_around_delimiters=False)
 
 # SLIDE, PTLA-portal and PLUG read the roundness here.
-state = Path(os.environ.get("XDG_STATE_HOME") or home / ".local/state") / "avola"
-state.mkdir(parents=True, exist_ok=True)
 (state / "bar-buttons").write_text(f"radius={look['roundness']}\n")
 light = look["mode"] == "light"
 run("gsettings", "set", interface, "color-scheme", "prefer-light" if light else "prefer-dark")
@@ -100,3 +118,5 @@ if template.is_dir():
 
 # PTLA-portal draws app icons in the theme's colours, if that is switched on there.
 run("ptla", "--retint", "--if-changed", "--accent", c["accent"], "--window", c["window"], "--text", c["text"])
+if folder_icons:
+    folders.tidy(icons, folder_icons)

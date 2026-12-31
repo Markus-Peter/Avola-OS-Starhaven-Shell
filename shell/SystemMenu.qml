@@ -22,12 +22,12 @@ Popup {
         ["Settings", "sliders", [
             ["Date and time", () => system("time"), "time zone clock hour"],
             ["Users", () => system("users"), "new user account password"],
-            ["Keyboard", () => system("keyboard"), "layout language german"],
+            ["Keyboard", () => system("keyboard"), "layout language german light backlight"],
             ["Mouse and touchpad", () => system("pointer"), "scroll pointer tap"],
             ["Default programs", () => system("programs"), "browser mail standard"],
             ["Night light", () => system("night"), "warm evening blue"],
             ["Start at login", () => system("start"), "autostart"],
-            ["About this computer", () => system("about"), "version memory processor name"],
+            ["About this computer", () => system("about"), "version memory processor name secure boot driver key"],
             ["Layout", () => tab("layout"), "bar dock panel place"],
             ["Bars", () => tab("bars"), "roundness taskbar weather clock"],
             ["Halo", () => tab("glow"), "glow shadow windows title bars"],
@@ -39,6 +39,7 @@ Popup {
             ["Sound", () => shell.toggle("sound", null), "volume microphone speaker"],
             ["Screens", () => shell.toggle("screens", null), "resolution scaling monitor display"],
             ["Printers", () => Apps.open("system-config-printer"), "print"],
+            ["Scan a document", () => Apps.open("org.gnome.SimpleScan"), "scanner paper pdf"],
             ["Disks", () => Apps.open("org.gnome.DiskUtility"), "drive usb format"]]],
         ["Tools", "wrench", [
             ["Screenshot of an area", () => soon(["avola-screenshot"]), "picture print"],
