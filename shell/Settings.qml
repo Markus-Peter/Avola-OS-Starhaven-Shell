@@ -201,13 +201,16 @@ Singleton {
         onExited: file.path = root.dir + "/shell.json"
     }
 
-    Timer { id: save; interval: 60; onTriggered: file.writeAdapter() }
+    Timer { id: save; interval: 60; onTriggered: { own.restart(); file.writeAdapter(); } }
+    // Our own writing is not news: reading it back would undo a choice made in that very moment.
+    Timer { id: own; interval: 700 }
     FileView {
         id: file
         printErrors: false
         watchChanges: true
         // Choices made together are saved together; until then the file on the disk is the older one.
-        onFileChanged: if (!save.running) reload()
+        onFileChanged: if (!save.running && !own.running) reload()
+        onSaved: own.restart()
         onAdapterUpdated: save.restart()
         onLoaded: root.ready = true
         onLoadFailed: error => {
