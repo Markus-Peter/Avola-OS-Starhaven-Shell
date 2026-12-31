@@ -15,25 +15,80 @@ Popup {
     property string asking: ""          // the network that waits for its password
     property string message: ""
 
+    property var known: []              // names of the saved connections
+
+    // A new network without its password, or with a wrong one, must not leave anything waiting.
     function connect(ssid, password) {
+        if (connector.running)
+            return;
         message = "Connecting...";
+        connector.ssid = ssid;
         connector.password = password;
-        connector.command = ["nmcli", "--ask", "device", "wifi", "connect", ssid];
+        connector.asked = 0;
+        connector.command = ["nmcli", "--wait", "30"].concat(password !== "" ? ["--ask"] : [], ["device", "wifi", "connect", ssid]);
         connector.running = true;
+    }
+    function choose(net) {
+        message = "";
+        asking = "";
+        if (net.secure && !net.used && known.indexOf(net.ssid) < 0)
+            asking = net.ssid;
+        else
+            connect(net.ssid, "");
     }
 
     Process {
         id: connector
+        property string ssid: ""
         property string password: ""
+        property bool typed: false
+        property int asked: 0
         stdinEnabled: true
+        // After a wrong password nmcli asks again, and would wait for an answer. Each question
+        // names "802-11-wireless-security" and has no end of line, so that name is the mark.
+        stdout: SplitParser {
+            splitMarker: "802-11-wireless-security"
+            onRead: {
+                if (++connector.asked > 1)
+                    connector.running = false;
+            }
+        }
         // The password goes in through the input, never on the command line.
         onStarted: {
-            write(password + "\n");
+            typed = password !== "";
+            if (typed)
+                write(password + "\n");
             password = "";
         }
         onExited: code => {
-            panel.message = code === 0 ? "Connected" : "Could not connect";
+            const net = panel.networks.find(n => n.ssid === ssid);
+            if (code === 0) {
+                panel.message = "Connected";
+            } else if (net && net.secure) {
+                // A saved network whose password has changed comes here too.
+                panel.message = asked > 1 ? "Wrong password, please try again" : typed ? "That did not work. Is the password right?" : "Please type the password";
+                panel.asking = ssid;
+                if (typed)
+                    forget.exec(["nmcli", "connection", "delete", "id", ssid]);
+            } else {
+                panel.message = "Could not connect";
+            }
+            saved.running = true;
             scan.running = true;
+        }
+    }
+    // What nmcli saved with a wrong password.
+    Process {
+        id: forget
+        onExited: saved.running = true
+    }
+    Process {
+        id: saved
+        running: true
+        command: ["nmcli", "-t", "-f", "TYPE,NAME", "connection"]
+        stdout: StdioCollector {
+            onStreamFinished: panel.known = text.split("\n").filter(l => l.startsWith("802-11-wireless:"))
+                .map(l => l.slice(16).replace(/\\(.)/g, "$1"))
         }
     }
     Process {
@@ -90,13 +145,8 @@ Popup {
                 label: modelData.ssid
                 detail: (modelData.secure ? "locked  " : "") + modelData.signal + " %"
                 on: modelData.used
-                // A known network connects at once; an empty answer fails for a new one.
-                onClicked: {
-                    if (modelData.secure && !modelData.used)
-                        panel.asking = modelData.ssid;
-                    else
-                        panel.connect(modelData.ssid, "");
-                }
+                // A known network connects at once, a new one asks for its password.
+                onClicked: panel.choose(modelData)
             }
         }
         Rectangle {
@@ -117,6 +167,8 @@ Popup {
                 clip: true
                 onVisibleChanged: if (visible) forceActiveFocus()
                 onAccepted: {
+                    if (text === "")
+                        return;
                     panel.connect(panel.asking, text);
                     text = "";
                     panel.asking = "";
