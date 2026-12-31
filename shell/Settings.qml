@@ -79,6 +79,7 @@ Singleton {
     property alias kbLayout: data.kbLayout      // "de" or "de:nodeadkeys"; "" leaves it to hyprland.lua
     property alias kbSecond: data.kbSecond
     property alias kbRate: data.kbRate          // per second
+    property alias keyLight: data.keyLight      // light under the keys, -1: never chosen
     property alias kbDelay: data.kbDelay        // milliseconds
     property alias mouseSpeed: data.mouseSpeed  // 0 to 100, 50 is Hyprland's own
     property alias mouseNatural: data.mouseNatural
@@ -284,6 +285,7 @@ Singleton {
             property string kbSecond: ""
             property int kbRate: 25
             property int kbDelay: 600
+            property int keyLight: -1
             property int mouseSpeed: 50
             property bool mouseNatural: false
             property int touchSpeed: 50

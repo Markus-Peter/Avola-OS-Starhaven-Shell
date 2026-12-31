@@ -29,6 +29,10 @@ Row {
         width: tab.width - 190
         source: ({ time: "SysTime.qml", users: "SysUsers.qml", keyboard: "SysKeyboard.qml", pointer: "SysPointer.qml",
             programs: "SysPrograms.qml", night: "SysNight.qml", start: "SysStart.qml", about: "SysAbout.qml" })[tab.shell.systemPart]
-        onLoaded: item.say.connect(text => tab.say(text))
+        onLoaded: {
+            item.say.connect(text => tab.say(text));
+            if (item.shell !== undefined)
+                item.shell = tab.shell;
+        }
     }
 }

@@ -4,9 +4,10 @@ import Quickshell
 Column {
     id: part
     signal say(string text)
+    property var shell: null
     spacing: 8
 
-    property var info: ({ host: "", rows: [] })
+    property var info: ({ host: "", rows: [], ask: false })
     function load() { System.ask(["about"], r => info = r); }
     Component.onCompleted: load()
 
@@ -36,6 +37,12 @@ Column {
             Text { width: 100; text: row.modelData[0]; color: Theme.accent; font.pixelSize: 12 }
             Text { width: part.width - 100; wrapMode: Text.WordWrap; text: row.modelData[1]; textFormat: Text.PlainText; color: Theme.text; font.pixelSize: 12 }
         }
+    }
+    PushButton {
+        visible: part.info.ask === true
+        strong: true
+        text: "Trust Avola's drivers\u2026"
+        onClicked: { part.shell.installing = false; part.shell.driverKey = true; }
     }
     PushButton {
         text: "Copy"

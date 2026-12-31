@@ -243,6 +243,14 @@ ShellRoot {
 
     LockScreen { id: lockScreen }
     PasswordPrompt {}
+    property bool driverKey: false      // the window for the driver key's password
+    property bool installing: false
+    LazyLoader { active: root.driverKey; DriverKey { shell: root; installing: root.installing } }
+    IpcHandler {
+        target: "driverkey"
+        function install(): void { root.installing = true; root.driverKey = true; }
+        function open(): bool { return root.driverKey; }
+    }
 
     Notifications {}
     Idle { shell: root }
@@ -252,7 +260,13 @@ ShellRoot {
         function list(): string { return (Batteries.laptop ? "laptop " + Batteries.percent(Batteries.laptop) + "; " : "") + Batteries.extras.map(d => d.model + " " + Batteries.percent(d)).join("; "); }
         function look(): void { Batteries.look(); }
     }
-    Component.onCompleted: Batteries.look()
+    Component.onCompleted: { Batteries.look(); KeyLight.level; }
+    IpcHandler {
+        target: "keylight"
+        function step(by: int): void { KeyLight.step(by); }
+        function level(): int { return KeyLight.level; }
+        function find(): void { KeyLight.find(); }      // for the image's test
+    }
 
     // The pop-ups by name, for the shortcuts.
     IpcHandler {
