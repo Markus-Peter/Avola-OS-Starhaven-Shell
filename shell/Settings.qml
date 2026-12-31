@@ -208,6 +208,9 @@ Singleton {
         id: file
         printErrors: false
         watchChanges: true
+        // After a save in the background, Quickshell reads the saved text back into the choices
+        // and undoes one made meanwhile. Saving in one go (a few kilobytes) leaves no meanwhile.
+        blockWrites: true
         // Choices made together are saved together; until then the file on the disk is the older one.
         onFileChanged: if (!save.running && !own.running) reload()
         onSaved: own.restart()
