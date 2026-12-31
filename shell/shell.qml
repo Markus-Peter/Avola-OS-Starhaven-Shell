@@ -197,9 +197,10 @@ ShellRoot {
         // For the image's test: does the search know this program?
         function start(id: string): void { Apps.open(id); }
         function knows(id: string): bool { return DesktopEntries.byId(id) !== null; }
+        function picture(id: string): string { return Icons.picture(DesktopEntries.byId(id)?.icon); }
         // For the image's test: which programs would show no picture?
         function plain(): string {
-            return DesktopEntries.applications.values.filter(e => Quickshell.iconPath(e.icon, true) === "").map(e => e.id).join(" ");
+            return DesktopEntries.applications.values.filter(e => Icons.picture(e.icon) === "").map(e => e.id).join(" ");
         }
     }
 

@@ -87,7 +87,7 @@ Popup {
                 width: 22
                 height: 22
                 sourceSize: Qt.size(44, 44)
-                source: Quickshell.iconPath(row.modelData.icon, true)
+                source: Icons.picture(row.modelData.icon)
             }
             Text {
                 x: 40

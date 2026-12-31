@@ -17,7 +17,7 @@ Popup {
     Component.onDestruction: Plug.watching = false
 
     function picture(icon) {
-        return !icon ? "" : icon.startsWith("/") ? "file://" + icon : Quickshell.iconPath(icon, "application-x-executable");
+        return Icons.picture(icon, "application-x-executable");
     }
     function deviceNote(i) {
         return ({ "no-adapter": "This computer has no Bluetooth adapter", "off": "Off", "connected": "Connected over Bluetooth",

@@ -106,7 +106,7 @@ Item {
                         width: Math.round(box.size * 0.65)
                         height: width
                         sourceSize: Qt.size(width * 2, width * 2)
-                        source: Quickshell.iconPath(app.entry?.icon ?? app.modelData, "application-x-executable")
+                        source: Icons.picture(app.entry?.icon ?? app.modelData, "application-x-executable")
                     }
                     MouseArea {
                         id: area

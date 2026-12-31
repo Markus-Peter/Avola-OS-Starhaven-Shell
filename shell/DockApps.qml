@@ -80,7 +80,7 @@ Row {
                 width: Math.round(dock.bodyHeight * 0.6)
                 height: width
                 sourceSize: Qt.size(width * 2, width * 2)
-                source: Quickshell.iconPath(app.entry?.icon ?? app.modelData.id, "application-x-executable")
+                source: Icons.picture(app.entry?.icon ?? app.modelData.id, "application-x-executable")
             }
             // A short line: open. Faint: all its windows are minimized.
             Rectangle {
