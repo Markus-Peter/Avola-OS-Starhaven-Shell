@@ -32,7 +32,7 @@ Item {
             }
             Text {
                 anchors.verticalCenter: parent.verticalCenter
-                text: "size, scaling, shape"
+                text: "place, size, scaling"
                 color: Theme.text
                 opacity: 0.6
                 font.pixelSize: 12

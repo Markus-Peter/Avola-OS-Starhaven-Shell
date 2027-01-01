@@ -200,6 +200,25 @@ ShellRoot {
 
     // For scripts and the image's own test.
     IpcHandler {
+        target: "gestures"
+        function run(action: string): void {
+            if (action === "apps")
+                root.toggle("launcher", null);
+            else if (action === "menu" || action === "calendar")
+                root.toggle(action, null);
+            else if (action === "play")
+                Gestures.play();
+            else if (action === "lock")
+                root.lock();
+            else if (action === "term")
+                Quickshell.execDetached(["bash", Quickshell.shellPath("default-terminal.sh")]);
+            else if (action === "shot")
+                Quickshell.execDetached(["avola-screenshot"]);
+        }
+        function choose(fingers: int, move: string, action: string): void { Gestures.choose(fingers, move, action); }
+        function answer(): string { return Gestures.answer; }
+    }
+    IpcHandler {
         target: "screens"
         function where(): string { return Screens.monitors.map(m => m.name + " " + m.x + "," + m.y + " " + m.scale).join("; "); }
         function look(): void { Screens.refresh(); }
@@ -404,7 +423,7 @@ ShellRoot {
             Quickshell.execDetached(["hyprctl", "eval", lua + pads.join("")]);
         });
     }
-    Timer { id: input; interval: 200; onTriggered: root.applyInput() }
+    Timer { id: input; interval: 200; onTriggered: { root.applyInput(); Gestures.apply(); } }
 
     // Window settings live in Hyprland; the shell hands them over.
     function applyHyprland() {
@@ -532,6 +551,8 @@ ShellRoot {
         function onTouchNaturalChanged() { input.restart(); }
         function onTouchTapChanged() { input.restart(); }
         function onTouchTypingChanged() { input.restart(); }
+        function onGesturesChanged() { Gestures.apply(); }
+        function onGesturesOnChanged() { Gestures.apply(); }
         function onPointerShapeChanged() { look.restart(); }
         function onPointerBusyChanged() { look.restart(); }
         function onPointerSizeChanged() { look.restart(); }

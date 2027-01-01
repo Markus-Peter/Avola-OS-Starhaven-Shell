@@ -23,7 +23,7 @@ Popup {
                     ["Super+Q", "minimize to the dock"], ["Super+F", "full screen"],
                     ["Super+T", "floating or tiled"], ["Super+J", "split side by side / stacked"],
                     ["Super+arrows", "move focus"], ["Super+Shift+arrows", "swap windows"],
-                    ["Super+1…4", "go to workspace"], ["Super+Shift+1…4", "move window there"],
+                    ["Super+1…9, 0", "go to workspace"], ["Super+Shift+1…9, 0", "move window there"],
                     ["Super+Tab", "next workspace"], ["Alt+Tab", "next window"],
                     ["Super+S", "scratchpad"], ["Super+Alt+S", "move to scratchpad"],
                     ["Super+Ctrl+V", "clipboard history"], ["Super+Escape", "power menu"],

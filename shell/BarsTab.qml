@@ -57,6 +57,23 @@ Row {
                 color: Theme.text; font.pixelSize: 12
             }
         }
+        Slider {
+            title: "Workspaces"
+            from: 1
+            to: 10
+            step: 1
+            value: Settings.workspaces
+            shown: value
+            onMoved: v => Settings.workspaces = v
+        }
+        Text {
+            width: parent.width
+            wrapMode: Text.WordWrap
+            text: "All screens share them: each screen shows one. Super + a number goes there, 0 is the tenth."
+            color: Theme.text
+            opacity: 0.6
+            font.pixelSize: 11
+        }
         Choice {
             title: "Clock"
             options: [[2, "Two lines", true], [1, "One line", true]]

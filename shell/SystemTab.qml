@@ -9,7 +9,8 @@ Row {
     width: parent.width
 
     readonly property var parts: [["time", "Date and time"], ["users", "Users"], ["keyboard", "Keyboard"],
-        ["pointer", "Mouse and touchpad"], ["programs", "Default programs"], ["night", "Night light"],
+        ["pointer", "Mouse and touchpad"], ["gestures", "Gestures"],
+        ["programs", "Default programs"], ["night", "Night light"],
         ["start", "Start at login"], ["about", "About"]]
 
     Column {
@@ -27,7 +28,7 @@ Row {
     }
     Loader {
         width: tab.width - 190
-        source: ({ time: "SysTime.qml", users: "SysUsers.qml", keyboard: "SysKeyboard.qml", pointer: "SysPointer.qml",
+        source: ({ time: "SysTime.qml", users: "SysUsers.qml", keyboard: "SysKeyboard.qml", pointer: "SysPointer.qml", gestures: "SysGestures.qml",
             programs: "SysPrograms.qml", night: "SysNight.qml", start: "SysStart.qml", about: "SysAbout.qml" })[tab.shell.systemPart]
         onLoaded: {
             item.say.connect(text => tab.say(text));
