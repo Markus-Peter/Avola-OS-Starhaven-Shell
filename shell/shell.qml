@@ -395,6 +395,7 @@ ShellRoot {
         // For the image's test.
         function pin(name: string, on: bool): void { root.keep(name, on); }
         function pinned(name: string): bool { return root.kept[name] !== undefined; }
+        function opened(): string { return root.open + (root.open === "settings" ? " " + root.settingsTab + " " + root.systemPart : ""); }
     }
 
     // For the image's test: the menu, and the page "System" without clicks.
