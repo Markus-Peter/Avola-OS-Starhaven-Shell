@@ -413,7 +413,7 @@ ShellRoot {
     function applyInput() {
         const text = s => "'" + s.replace(/[^A-Za-z0-9_.,:-]/g, "") + "'";
         const speed = v => ((v - 50) / 50).toFixed(2);
-        const layouts = [Settings.kbLayout || (Settings.kbSecond ? "de" : ""), Settings.kbSecond].filter(k => k !== "");
+        const layouts = [Settings.kbLayout || (Settings.kbSecond ? Settings.kbSystem : ""), Settings.kbSecond].filter(k => k !== "");
         const keys = layouts.length === 0 ? "" : " kb_layout = " + text(layouts.map(k => k.split(":")[0]).join(","))
             + ", kb_variant = " + text(layouts.map(k => k.split(":")[1] ?? "").join(","))
             + ", kb_options = " + text(layouts.length > 1 ? "grp:alt_shift_toggle" : "") + ",";

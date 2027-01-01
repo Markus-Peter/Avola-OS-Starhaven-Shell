@@ -7,7 +7,7 @@ Column {
 
     property var all: []
     property string choosing: ""        // "first" or "second": which one the list sets
-    readonly property string first: Settings.kbLayout || "de"
+    readonly property string first: Settings.kbLayout || Settings.kbSystem
     readonly property var usual: [["de", "German"], ["at", "German (Austria)"], ["us", "English (US)"]]
     readonly property var found: {
         const wanted = search.text.trim().toLowerCase();

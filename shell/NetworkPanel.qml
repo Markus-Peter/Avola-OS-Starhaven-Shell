@@ -14,18 +14,22 @@ Popup {
     property bool radio: false
     property string asking: ""          // the network that waits for its password
     property string message: ""
+    property string more: ""            // the known network whose "Forget" is open
+    property bool hiding: false         // typing the name of a hidden network
 
     property var known: []              // names of the saved connections
 
     // A new network without its password, or with a wrong one, must not leave anything waiting.
-    function connect(ssid, password) {
+    function connect(ssid, password, hidden) {
         if (connector.running)
             return;
+        more = "";
+        connector.hidden = hidden === true;
         message = "Connecting...";
         connector.ssid = ssid;
         connector.password = password;
         connector.asked = 0;
-        connector.command = ["nmcli", "--wait", "30"].concat(password !== "" ? ["--ask"] : [], ["device", "wifi", "connect", ssid]);
+        connector.command = ["nmcli", "--wait", "30"].concat(password !== "" ? ["--ask"] : [], ["device", "wifi", "connect", ssid], hidden ? ["hidden", "yes"] : []);
         connector.running = true;
     }
     function choose(net) {
@@ -41,6 +45,7 @@ Popup {
         id: connector
         property string ssid: ""
         property string password: ""
+        property bool hidden: false
         property bool typed: false
         property int asked: 0
         stdinEnabled: true
@@ -64,6 +69,7 @@ Popup {
             const net = panel.networks.find(n => n.ssid === ssid);
             if (code === 0) {
                 panel.message = "Connected";
+                hiddenName.text = "";
             } else if (net && net.secure) {
                 // A saved network whose password has changed comes here too.
                 panel.message = asked > 1 ? "Wrong password, please try again" : typed ? "That did not work. Is the password right?" : "Please type the password";
@@ -71,16 +77,24 @@ Popup {
                 if (typed)
                     forget.exec(["nmcli", "connection", "delete", "id", ssid]);
             } else {
-                panel.message = "Could not connect";
+                panel.message = hidden ? "Could not connect. Are the name and the password right?" : "Could not connect";
+                // Only what this try left behind, never a network that was known before.
+                if (hidden && panel.known.indexOf(ssid) < 0)
+                    forget.exec(["nmcli", "connection", "delete", "id", ssid]);
             }
             saved.running = true;
             scan.running = true;
         }
     }
-    // What nmcli saved with a wrong password.
+    function forgetNet(ssid) {
+        more = "";
+        message = "\u201c" + ssid + "\u201d is forgotten";
+        forget.exec(["nmcli", "connection", "delete", "id", ssid]);
+    }
+    // What nmcli saved with a wrong password, or what you no longer want.
     Process {
         id: forget
-        onExited: saved.running = true
+        onExited: { saved.running = true; scan.running = true; }
     }
     Process {
         id: saved
@@ -140,14 +154,61 @@ Popup {
         }
         Repeater {
             model: panel.radio ? panel.networks : []
-            Line {
+            Column {
+                id: net
                 required property var modelData
-                label: modelData.ssid
-                detail: (modelData.secure ? "locked  " : "") + modelData.signal + " %"
-                on: modelData.used
-                // A known network connects at once, a new one asks for its password.
-                onClicked: panel.choose(modelData)
+                readonly property bool known: panel.known.includes(modelData.ssid)
+                width: rows.width
+                Line {
+                    label: net.modelData.ssid
+                    detail: (net.modelData.secure ? "locked  " : "") + net.modelData.signal + " %" + (net.known ? "      " : "")
+                    on: net.modelData.used
+                    // A known network connects at once, a new one asks for its password.
+                    onClicked: panel.choose(net.modelData)
+                    Text {
+                        visible: net.known
+                        anchors.right: parent.right
+                        anchors.rightMargin: 8
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: "\u22ef"
+                        color: Theme.text
+                        font.pixelSize: 15
+                        MouseArea {
+                            anchors.fill: parent
+                            anchors.margins: -7
+                            onClicked: panel.more = panel.more === net.modelData.ssid ? "" : net.modelData.ssid
+                        }
+                    }
+                }
+                Line {
+                    visible: panel.more === net.modelData.ssid
+                    label: "    Forget this network"
+                    colour: Theme.warning
+                    onClicked: panel.forgetNet(net.modelData.ssid)
+                }
             }
+        }
+        Line {
+            visible: panel.radio
+            label: "Hidden network\u2026"
+            on: panel.hiding
+            onClicked: { panel.hiding = !panel.hiding; panel.asking = ""; panel.message = ""; }
+        }
+        Column {
+            visible: panel.radio && panel.hiding
+            width: parent.width
+            spacing: 6
+            function go() {
+                if (hiddenName.text === "")
+                    return;
+                panel.connect(hiddenName.text, hiddenSecret.text, true);
+                hiddenSecret.text = "";
+                panel.hiding = false;
+            }
+            onVisibleChanged: if (visible) (hiddenName.text === "" ? hiddenName : hiddenSecret).grab()
+            Field { id: hiddenName; width: parent.width; hint: "Name of the network"; onAccepted: hiddenSecret.grab() }
+            Field { id: hiddenSecret; width: parent.width; hint: "Password (empty if it has none)"; secret: true; onAccepted: parent.go() }
+            PushButton { text: "Connect"; onClicked: parent.go() }
         }
         Rectangle {
             visible: panel.asking !== ""

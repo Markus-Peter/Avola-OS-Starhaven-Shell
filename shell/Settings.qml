@@ -213,6 +213,19 @@ Singleton {
     Timer { id: save; interval: 60; onTriggered: { own.restart(); file.writeAdapter(); } }
     // Our own writing is not news: reading it back would undo a choice made in that very moment.
     Timer { id: own; interval: 700 }
+    // The system's keyboard, chosen in the installer.
+    readonly property string kbSystem: {
+        const word = what => (keyboardFile.text().match(new RegExp('"Xkb' + what + '"\\s+"([^",]*)')) ?? ["", ""])[1];
+        const layout = word("Layout") || "de", variant = word("Variant");
+        return variant ? layout + ":" + variant : layout;
+    }
+    FileView {
+        id: keyboardFile
+        path: "/etc/X11/xorg.conf.d/00-keyboard.conf"
+        printErrors: false
+        watchChanges: true
+        onFileChanged: reload()
+    }
     FileView {
         id: file
         printErrors: false
