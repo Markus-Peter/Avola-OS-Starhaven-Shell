@@ -8,7 +8,7 @@ Column {
     spacing: 8
     Component.onCompleted: Themes.refresh()
 
-    Text { text: "Theme"; color: Theme.text; font.pixelSize: 13; font.bold: true }
+    Text { text: L.t("Theme"); color: Theme.text; font.pixelSize: 13; font.bold: true }
     Flow {
         width: parent.width
         spacing: 10
@@ -28,7 +28,7 @@ Column {
                 MouseArea {
                     anchors.fill: parent
                     hoverEnabled: true
-                    onEntered: part.say(card.modelData.description)
+                    onEntered: part.say(L.t(card.modelData.description))
                     onClicked: {
                         if (!card.modelData.here)
                             return;
@@ -60,13 +60,13 @@ Column {
                         PushButton {
                             visible: !card.modelData.here || card.modelData.newer !== ""
                             strong: true
-                            text: Themes.busy === card.modelData.id ? "Loading\u2026" : (card.modelData.here ? "Update" : "Load") + "  "
+                            text: Themes.busy === card.modelData.id ? L.t("Loading\u2026") : (card.modelData.here ? L.t("Update") : L.t("Load")) + "  "
                                 + Math.round((card.modelData.bytes ?? 0) / 1000000) + " MB"
                             onClicked: Themes.install(card.modelData.id)
                         }
                         PushButton {
                             visible: card.modelData.loaded
-                            text: card.modelData.shipped ? "Back to the system's" : "Remove"
+                            text: card.modelData.shipped ? L.t("Back to the system's") : L.t("Remove")
                             onClicked: Themes.remove(card.modelData.id)
                         }
                     }
@@ -78,7 +78,7 @@ Column {
         width: parent.width
         wrapMode: Text.WordWrap
         text: Themes.trouble !== "" ? Themes.trouble
-            : Themes.list.some(t => !t.here) ? "Loading needs the internet once. A loaded theme can be removed again. " : "New themes appear here with system updates."
+            : Themes.list.some(t => !t.here) ? L.t("Loading needs the internet once. A loaded theme can be removed again.") : L.t("New themes appear here with system updates.")
         visible: text !== ""
         color: Themes.trouble !== "" ? Theme.warning : Theme.text
         opacity: Themes.trouble !== "" ? 1 : 0.6

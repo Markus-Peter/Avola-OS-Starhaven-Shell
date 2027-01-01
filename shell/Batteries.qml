@@ -14,14 +14,14 @@ Singleton {
     function charging(d) { return d.state === UPowerDeviceState.Charging || d.state === UPowerDeviceState.FullyCharged || d.state === UPowerDeviceState.PendingCharge; }
     function percent(d) { return Math.round(d.percentage * 100); }
     function low(d) { return !charging(d) && percent(d) <= (d === laptop ? 20 : 15); }
-    function hours(seconds) { return Math.floor(seconds / 3600) + ":" + String(Math.floor(seconds / 60) % 60).padStart(2, "0") + " h"; }
+    function hours(seconds) { return Math.floor(seconds / 3600) + ":" + String(Math.floor(seconds / 60) % 60).padStart(2, "0") + " " + L.t("h"); }
 
     // Each step is told once, until the battery is charged again.
     property var told: ({})
     function look() {
-        const list = extras.map(d => [d.nativePath, d.model || "A device", d, [15, 5]]);
+        const list = extras.map(d => [d.nativePath, d.model || L.t("A device"), d, [15, 5]]);
         if (laptop?.ready)
-            list.push(["laptop", "The laptop", laptop, [20, 10, 5]]);
+            list.push(["laptop", L.t("The laptop"), laptop, [20, 10, 5]]);
         for (const [key, name, d, steps] of list) {
             const now = percent(d);
             if (charging(d) || now > steps[0] + 5) {
@@ -33,8 +33,8 @@ Singleton {
                 continue;
             told[key] = step;
             const last = key === "laptop" && step <= 10;
-            Quickshell.execDetached(["notify-send", "-a", "Avola", "-u", last ? "critical" : "normal", name + ": battery at " + now + " %",
-                key !== "laptop" ? "Time to charge it." : last ? "Plug it in now, or save your work." : "Plug it in soon."]);
+            Quickshell.execDetached(["notify-send", "-a", L.t("Avola"), "-u", last ? "critical" : "normal", L.t("%1: battery at %2 %", name, now),
+                key !== "laptop" ? L.t("Time to charge it.") : last ? L.t("Plug it in now, or save your work.") : L.t("Plug it in soon.")]);
         }
     }
     Timer { running: true; repeat: true; interval: 30000; onTriggered: root.look() }

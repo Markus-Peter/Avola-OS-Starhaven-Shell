@@ -20,21 +20,21 @@ Popup {
         return Icons.picture(icon, "application-x-executable");
     }
     function deviceNote(i) {
-        return ({ "no-adapter": "This computer has no Bluetooth adapter", "off": "Off", "connected": "Connected over Bluetooth",
-            "not-connected": "Not connected", "listening": i.on ? "Listening, an app is using it" : "Muted",
-            "quiet": i.on ? "On, no app is using it" : "Muted",
-            "on": i.n ? "On, " + i.n + (i.n === 1 ? " device connected" : " devices connected") : "On, nothing connected" })[i.note] ?? "";
+        return ({ "no-adapter": L.t("This computer has no Bluetooth adapter"), "off": L.t("Off"), "connected": L.t("Connected over Bluetooth"),
+            "not-connected": L.t("Not connected"), "listening": i.on ? L.t("Listening, an app is using it") : L.t("Muted"),
+            "quiet": i.on ? L.t("On, no app is using it") : L.t("Muted"),
+            "on": i.n ? i.n === 1 ? L.t("On, 1 device connected") : L.t("On, %1 devices connected", i.n) : L.t("On, nothing connected") })[i.note] ?? "";
     }
     function appNote(a) {
         if (Plug.armed === "app:" + a.id)
-            return "Click again to plug it back in";
+            return L.t("Click again to plug it back in");
         if (a.asks)
-            return "New, has to ask before it goes online";
+            return L.t("New, has to ask before it goes online");
         if (!a.on || Plug.paused)
-            return "Unplugged" + (a.blocked ? ", tried " + a.blocked + (a.blocked === 1 ? " time today" : " times today") : "");
+            return !a.blocked ? L.t("Unplugged") : a.blocked === 1 ? L.t("Unplugged, tried once today") : L.t("Unplugged, tried %1 times today", a.blocked);
         if (a.mode === "lan")
-            return "Local network only";
-        return a.up || a.down ? "\u2191 " + Plug.bytes(a.up) + "  \u2193 " + Plug.bytes(a.down) + " today" : "Nothing sent today";
+            return L.t("Local network only");
+        return a.up || a.down ? L.t("%1 today", "\u2191 " + Plug.bytes(a.up) + "  \u2193 " + Plug.bytes(a.down)) : L.t("Nothing sent today");
     }
 
     component Pill: Rectangle {
@@ -110,7 +110,7 @@ Popup {
             Column {
                 anchors.verticalCenter: parent.verticalCenter
                 Text { text: "PLUG"; color: Theme.accent; font.pixelSize: 22; font.bold: true; font.letterSpacing: 3 }
-                Text { text: "Pause Lovely Uplinks Globally"; color: Theme.text; font.pixelSize: 11 }
+                Text { text: L.t("Pause Lovely Uplinks Globally"); color: Theme.text; font.pixelSize: 11 }
             }
         }
 
@@ -120,9 +120,9 @@ Popup {
             wrapMode: Text.WordWrap
             color: Theme.text
             font.pixelSize: 12
-            text: "PLUG is off: every app is online and nothing is counted.\n\nSwitched on, the apps you have now stay online. An app installed later has to ask before it goes online. What each app sends is counted on this computer only."
+            text: L.t("PLUG is off: every app is online and nothing is counted.\n\nSwitched on, the apps you have now stay online. An app installed later has to ask before it goes online. What each app sends is counted on this computer only.")
         }
-        Pill { visible: Plug.off; width: parent.width; strong: true; label: "Switch PLUG on"; onClicked: Plug.switchOn() }
+        Pill { visible: Plug.off; width: parent.width; strong: true; label: L.t("Switch PLUG on"); onClicked: Plug.switchOn() }
 
         Row {
             visible: !Plug.off
@@ -159,12 +159,12 @@ Popup {
             width: parent.width
             red: Plug.armed === "all"
             strong: Plug.paused
-            label: red ? "Click again to plug everything back in" : Plug.paused ? "Plug everything back in" : "Unplug everything"
+            label: red ? L.t("Click again to plug everything back in") : Plug.paused ? L.t("Plug everything back in") : L.t("Unplug everything")
             onClicked: Plug.setAll(!Plug.paused)
         }
         Text {
             visible: !Plug.off
-            text: Plug.plugged + " of " + Plug.total + " apps plugged in" + (Plug.waiting.length > 0 ? ", " + Plug.waiting.length + " waiting for you" : "")
+            text: L.t("%1 of %2 apps plugged in", Plug.plugged, Plug.total) + (Plug.waiting.length > 0 ? ", " + L.t("%1 waiting for you", Plug.waiting.length) : "")
             color: Theme.text
             opacity: 0.6
             font.pixelSize: 11
@@ -192,15 +192,15 @@ Popup {
                         width: parent.width
                         wrapMode: Text.WordWrap
                         textFormat: Text.PlainText
-                        text: ask.modelData.name + " wants to go online for the first time: " + ask.modelData.host + ", port " + ask.modelData.port
+                        text: L.t("%1 wants to go online for the first time: %2, port %3", ask.modelData.name, ask.modelData.host, ask.modelData.port)
                         color: Theme.text
                         font.pixelSize: 12
                     }
                     Row {
                         spacing: 6
-                        Pill { strong: true; label: "Allow"; onClicked: Plug.answer(ask.modelData.id, "allow") }
-                        Pill { label: "Once"; onClicked: Plug.answer(ask.modelData.id, "once") }
-                        Pill { label: "Block"; onClicked: Plug.answer(ask.modelData.id, "block") }
+                        Pill { strong: true; label: L.t("Allow"); onClicked: Plug.answer(ask.modelData.id, "allow") }
+                        Pill { label: L.t("Once"); onClicked: Plug.answer(ask.modelData.id, "once") }
+                        Pill { label: L.t("Block"); onClicked: Plug.answer(ask.modelData.id, "block") }
                     }
                 }
             }
@@ -233,7 +233,7 @@ Popup {
                         height: 28
                         Text {
                             anchors.verticalCenter: parent.verticalCenter
-                            text: group.modelData.name + (group.modelData.devices || Plug.off ? "" : "  " + Plug.online(group.modelData) + " of " + group.apps.length)
+                            text: group.modelData.name + (group.modelData.devices || Plug.off ? "" : "  " + L.t("%1 of %2", Plug.online(group.modelData), group.apps.length))
                             color: Theme.text
                             font.pixelSize: 13
                             font.bold: true
@@ -246,7 +246,7 @@ Popup {
                             visible: !Plug.off && !Plug.paused && group.apps.some(a => a.allowed)
                             red: Plug.armed === "cat:" + group.modelData.id
                             strong: on && !partly
-                            label: red ? "Click again" : partly ? "Partly plugged" : on ? "Plugged" : "Unplugged"
+                            label: red ? L.t("Click again") : partly ? L.t("Partly plugged") : on ? L.t("Plugged") : L.t("Unplugged")
                             onClicked: Plug.setCategory(group.modelData.id, !on)
                         }
                     }
@@ -254,7 +254,7 @@ Popup {
                         visible: !Plug.off && !group.modelData.devices && group.apps.length === 0
                         width: parent.width
                         wrapMode: Text.WordWrap
-                        text: "No app here has been online yet. It appears as soon as you open it."
+                        text: L.t("No app here has been online yet. It appears as soon as you open it.")
                         color: Theme.text
                         opacity: 0.6
                         font.pixelSize: 11
@@ -305,7 +305,7 @@ Popup {
                             Pill {
                                 visible: device.modelData.switchable !== false
                                 strong: !!device.modelData.on
-                                label: device.modelData.on ? "On" : "Off"
+                                label: device.modelData.on ? L.t("On") : L.t("Off")
                                 onClicked: Plug.setDevice(device.modelData.id, !device.modelData.on)
                             }
                         }
@@ -331,8 +331,8 @@ Popup {
         }
         Row {
             spacing: 6
-            Pill { label: "Open PLUG"; onClicked: { Plug.openWindow(); panel.shell.open = ""; } }
-            Pill { visible: Plug.category !== ""; label: "All categories"; onClicked: Plug.category = "" }
+            Pill { label: L.t("Open PLUG"); onClicked: { Plug.openWindow(); panel.shell.open = ""; } }
+            Pill { visible: Plug.category !== ""; label: L.t("All categories"); onClicked: Plug.category = "" }
         }
     }
 }

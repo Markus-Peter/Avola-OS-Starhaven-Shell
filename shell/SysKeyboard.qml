@@ -8,7 +8,7 @@ Column {
     property var all: []
     property string choosing: ""        // "first" or "second": which one the list sets
     readonly property string first: Settings.kbLayout || Settings.kbSystem
-    readonly property var usual: [["de", "German"], ["at", "German (Austria)"], ["us", "English (US)"]]
+    readonly property var usual: [["de", L.t("German")], ["at", L.t("German (Austria)")], ["us", L.t("English (US)")]]
     readonly property var found: {
         const wanted = search.text.trim().toLowerCase();
         return choosing === "" ? [] : all.filter(k => k[1].toLowerCase().includes(wanted)).slice(0, 8);
@@ -18,10 +18,10 @@ Column {
 
     function name(code) { return all.find(k => k[0] === code)?.[1] ?? usual.find(k => k[0] === code)?.[1] ?? code; }
     function options(value, none) {
-        const list = (none ? [["", "None", true]] : []).concat(usual.map(k => [k[0], k[1], true]));
+        const list = (none ? [["", L.t("None"), true]] : []).concat(usual.map(k => [k[0], k[1], true]));
         if (value !== "" && !usual.some(k => k[0] === value))
             list.push([value, name(value), true]);
-        return list.concat([["more", "More\u2026", true]]);
+        return list.concat([["more", L.t("More\u2026"), true]]);
     }
     function choose(which, code) {
         if (code === "more") {
@@ -34,13 +34,13 @@ Column {
             Settings.kbSecond = code === first ? "" : code;
         choosing = "";
         search.text = "";
-        say("Keyboard: " + name(first) + (Settings.kbSecond ? " and " + name(Settings.kbSecond) : "") + ".");
+        say(L.t("Keyboard") + ": " + name(first) + (Settings.kbSecond ? " + " + name(Settings.kbSecond) : ""));
     }
 
-    Choice { title: "Layout"; options: part.options(part.first, false); value: part.first; onChosen: v => part.choose("first", v) }
+    Choice { title: L.t("Keyboard layout"); options: part.options(part.first, false); value: part.first; onChosen: v => part.choose("first", v) }
     Choice {
-        title: "Second layout"
-        note: "Alt+Shift switches between the two."
+        title: L.t("Second layout")
+        note: L.t("Alt+Shift switches between the two.")
         options: part.options(Settings.kbSecond, true)
         value: Settings.kbSecond
         onChosen: v => part.choose("second", v)
@@ -49,7 +49,7 @@ Column {
         visible: part.choosing !== ""
         width: parent.width
         spacing: 4
-        Field { id: search; width: parent.width; hint: part.choosing === "first" ? "Search a layout" : "Search the second layout" }
+        Field { id: search; width: parent.width; hint: part.choosing === "first" ? L.t("Search a layout") : L.t("Search the second layout") }
         Repeater {
             model: part.found
             Line {
@@ -61,28 +61,28 @@ Column {
     }
     Slider {
         visible: KeyLight.here
-        title: "Keyboard light"
+        title: L.t("Keyboard light")
         from: 0; to: Math.max(1, KeyLight.most); step: 1
         value: Math.max(0, KeyLight.level)
-        shown: value === 0 ? "off" : value + " of " + KeyLight.most
+        shown: value === 0 ? L.t("off") : L.t("%1 of %2", value, KeyLight.most)
         onMoved: v => KeyLight.set(v)
     }
     Slider {
-        title: "Repeat speed of a held key"
+        title: L.t("Repeat speed of a held key")
         from: 10; to: 60; step: 5
         value: Settings.kbRate
-        shown: value + " per second"
+        shown: L.t("%1 per second", value)
         onMoved: v => Settings.kbRate = v
     }
     Slider {
-        title: "Wait before it repeats"
+        title: L.t("Wait before it repeats")
         from: 200; to: 1000; step: 50
         value: Settings.kbDelay
         shown: value + " ms"
         onMoved: v => Settings.kbDelay = v
     }
     PushButton {
-        text: "Use this layout on the login screen too"
-        onClicked: System.admin(["keyboard", part.first], "", (ok, why) => part.say(ok ? "The login screen uses " + part.name(part.first) + " from the next start." : why))
+        text: L.t("Use this layout on the login screen too")
+        onClicked: System.admin(["keyboard", part.first], "", (ok, why) => part.say(ok ? L.t("The login screen uses this keyboard from the next start: %1", part.name(part.first)) : why))
     }
 }

@@ -71,7 +71,7 @@ Item {
             Arrow { by: -1 }
             Text {
                 anchors.verticalCenter: parent.verticalCenter
-                text: "Today"
+                text: L.t("Today")
                 color: Theme.text
                 font.pixelSize: 12
                 MouseArea {
@@ -92,7 +92,7 @@ Item {
         anchors.top: head.bottom
         width: parent.width
         Repeater {
-            model: ["Days", "Months", "Years"]
+            model: [L.t("Days"), L.t("Months"), L.t("Years")]
             Item {
                 id: tab
                 required property string modelData

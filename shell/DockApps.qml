@@ -155,11 +155,11 @@ Row {
 
                 Line {
                     visible: !!menu.app?.entry
-                    label: "New window"
+                    label: L.t("New window")
                     onClicked: { Apps.start(menu.app.entry); dock.menuFor = null; }
                 }
                 Line {
-                    label: menu.app?.modelData.pinned ? "Remove from here" : "Keep here"
+                    label: menu.app?.modelData.pinned ? L.t("Remove from here") : L.t("Keep here")
                     onClicked: {
                         const id = menu.app.modelData.id;
                         const pinned = menu.app.modelData.pinned;
@@ -169,12 +169,12 @@ Row {
                 }
                 Line {
                     visible: (menu.app?.modelData.windows.length ?? 0) > 0
-                    label: "Minimize"
+                    label: L.t("Minimize")
                     onClicked: { menu.app.modelData.windows.forEach(t => dock.minimize(t)); dock.menuFor = null; }
                 }
                 Line {
                     visible: (menu.app?.modelData.windows.length ?? 0) > 0
-                    label: "Close"
+                    label: L.t("Close")
                     onClicked: { menu.app.modelData.windows.forEach(t => t.close()); dock.menuFor = null; }
                 }
             }

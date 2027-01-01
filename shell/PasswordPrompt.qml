@@ -39,7 +39,7 @@ Scope {
                     spacing: 12
 
                     Text {
-                        text: "Password needed"
+                        text: L.t("Password needed")
                         color: Theme.text
                         font.pixelSize: 16
                         font.bold: true
@@ -82,14 +82,14 @@ Scope {
                         width: parent.width
                         wrapMode: Text.WordWrap
                         visible: text !== ""
-                        text: window.flow?.failed ? "Wrong password. Try again." : (window.flow?.supplementaryMessage ?? "")
+                        text: window.flow?.failed ? L.t("Wrong password. Try again.") : (window.flow?.supplementaryMessage ?? "")
                         color: Theme.warning
                         font.pixelSize: 12
                     }
                     Chips {
                         width: parent.width
                         layoutDirection: Qt.RightToLeft
-                        options: [["ok", "Allow", true], ["cancel", "Cancel", false]]
+                        options: [["ok", L.t("Allow"), true], ["cancel", L.t("Cancel"), false]]
                         onChosen: v => {
                             if (v === "cancel")
                                 window.flow.cancelAuthenticationRequest();

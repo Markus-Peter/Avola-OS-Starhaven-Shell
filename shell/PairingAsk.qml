@@ -48,7 +48,7 @@ PanelWindow {
                 width: parent.width
                 wrapMode: Text.WordWrap
                 textFormat: Text.PlainText
-                text: window.q ? "Connect " + window.q.name + "?" : "Type this code on " + Pairing.shownName
+                text: window.q ? L.t("Connect %1?", window.q.name) : L.t("Type this code on %1", Pairing.shownName)
                 color: Theme.text
                 font.pixelSize: 16
                 font.bold: true
@@ -56,10 +56,10 @@ PanelWindow {
             Text {
                 width: parent.width
                 wrapMode: Text.WordWrap
-                text: !window.q ? "Then press Enter on the new keyboard."
-                    : window.q.kind === "compare" ? "Does the device show the same number?"
-                    : window.typing ? "Type the code of the device. It is in its manual, often 0000 or 1234."
-                    : "This device wants to pair with your computer."
+                text: !window.q ? L.t("Then press Enter on the new keyboard.")
+                    : window.q.kind === "compare" ? L.t("Does the device show the same number?")
+                    : window.typing ? L.t("Type the code of the device. It is in its manual, often 0000 or 1234.")
+                    : L.t("This device wants to pair with your computer.")
                 color: Theme.text
                 opacity: 0.7
                 font.pixelSize: 12
@@ -72,12 +72,12 @@ PanelWindow {
                 font.bold: true
                 font.letterSpacing: 4
             }
-            Field { id: code; visible: window.typing; width: parent.width; height: 34; hint: "Code"; onAccepted: window.yes() }
+            Field { id: code; visible: window.typing; width: parent.width; height: 34; hint: L.t("Code"); onAccepted: window.yes() }
             Row {
                 spacing: 8
-                PushButton { visible: window.q !== null; strong: true; text: "Connect"; onClicked: window.yes() }
+                PushButton { visible: window.q !== null; strong: true; text: L.t("Connect"); onClicked: window.yes() }
                 PushButton {
-                    text: window.q ? "Not now" : "Close"
+                    text: window.q ? L.t("Not now") : L.t("Close")
                     onClicked: window.q ? Pairing.answer(false) : Pairing.shown = ""
                 }
             }

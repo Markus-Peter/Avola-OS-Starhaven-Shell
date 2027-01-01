@@ -18,21 +18,21 @@ Popup {
         width: parent.width
         spacing: 6
 
-        Text { text: "Bluetooth"; color: Theme.text; font.pixelSize: 13; font.bold: true }
+        Text { text: L.t("Bluetooth"); color: Theme.text; font.pixelSize: 13; font.bold: true }
         Line {
-            label: panel.adapter?.enabled ? "Bluetooth is on – turn off" : "Bluetooth is off – turn on"
+            label: panel.adapter?.enabled ? L.t("Bluetooth is on – turn off") : L.t("Bluetooth is off – turn on")
             onClicked: panel.adapter.enabled = !panel.adapter.enabled
         }
         Line {
             visible: panel.adapter?.enabled ?? false
-            label: panel.adapter?.discovering ? "Searching... – stop" : "Search for new devices"
+            label: panel.adapter?.discovering ? L.t("Searching... – stop") : L.t("Search for new devices")
             onClicked: panel.adapter.discovering = !panel.adapter.discovering
         }
         Text {
             visible: Pairing.failed !== ""
             width: parent.width
             wrapMode: Text.WordWrap
-            text: "That did not work. Switch the device to pairing (often: hold its Bluetooth button until it blinks) and click it again."
+            text: L.t("That did not work. Switch the device to pairing (often: hold its Bluetooth button until it blinks) and click it again.")
             color: Theme.warning
             font.pixelSize: 11
         }
@@ -41,9 +41,9 @@ Popup {
             Line {
                 required property var modelData
                 label: modelData.name || modelData.address
-                detail: modelData.address === Pairing.wanted ? "connecting\u2026"
-                    : modelData.address === Pairing.failed && !modelData.paired ? "did not connect"
-                    : !modelData.paired ? "new" : modelData.connected ? "connected" : ""
+                detail: modelData.address === Pairing.wanted ? L.t("connecting\u2026")
+                    : modelData.address === Pairing.failed && !modelData.paired ? L.t("did not connect")
+                    : !modelData.paired ? L.t("new") : modelData.connected ? L.t("connected") : ""
                 on: modelData.paired && modelData.connected
                 onClicked: {
                     if (!modelData.paired)

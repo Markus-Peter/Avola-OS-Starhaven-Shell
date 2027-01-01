@@ -102,10 +102,10 @@ Singleton {
 
     // Where the applets and bars are. "main" is the first screen, "other" the rest.
     readonly property var applets: [
-        ["menu", "Avola menu"], ["clock", "Clock"], ["weather", "Weather"],
-        ["terminals", "Terminals"], ["meters", "Meters"], ["plug", "PLUG"]
+        ["menu", L.t("Avola menu")], ["clock", L.t("Clock")], ["weather", L.t("Weather")],
+        ["terminals", L.t("Terminals")], ["meters", L.t("Meters")], ["plug", "PLUG"]
     ]
-    readonly property var zoneNames: ({ top: "Top bar", dock: bottom ? "Bottom panel" : "Dock", p1: "Panel 1", p2: "Panel 2", p3: "Panel 3", p4: "Panel 4" })
+    readonly property var zoneNames: ({ top: L.t("Top bar"), dock: bottom ? L.t("Bottom panel") : L.t("Dock"), p1: L.t("Panel 1"), p2: L.t("Panel 2"), p3: L.t("Panel 3"), p4: L.t("Panel 4") })
 
     function defaults() {
         const panel = name => ({ on: false, hide: "covered", size: 40, apps: [], name: name });

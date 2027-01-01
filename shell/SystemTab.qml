@@ -8,10 +8,10 @@ Row {
     spacing: 20
     width: parent.width
 
-    readonly property var parts: [["time", "Date and time"], ["users", "Users"], ["keyboard", "Keyboard"],
-        ["pointer", "Mouse and touchpad"], ["gestures", "Gestures"],
-        ["programs", "Default programs"], ["night", "Night light"],
-        ["start", "Start at login"], ["about", "About"]]
+    readonly property var parts: [["time", L.t("Date and time")], ["users", L.t("Users")], ["keyboard", L.t("Keyboard")],
+        ["pointer", L.t("Mouse and touchpad")], ["gestures", L.t("Gestures")],
+        ["programs", L.t("Default programs")], ["night", L.t("Night light")],
+        ["start", L.t("Start at login")], ["about", L.t("About")]]
 
     Column {
         width: 170

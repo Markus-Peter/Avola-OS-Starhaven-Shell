@@ -26,9 +26,9 @@ Column {
     spacing: 10
 
     Choice {
-        title: "Layout"
-        note: "Each one keeps its own places and sizes"
-        options: [["top", "Top bar + dock", true], ["bottom", "Bottom panel", true]]
+        title: L.t("Layout")
+        note: L.t("Each one keeps its own places and sizes")
+        options: [["top", L.t("Top bar + dock"), true], ["bottom", L.t("Bottom panel"), true]]
         value: Settings.arrangement
         onChosen: v => {
             Settings.arrangement = v;
@@ -38,10 +38,10 @@ Column {
 
     Row {
         spacing: 8
-        Text { anchors.verticalCenter: parent.verticalCenter; text: "Screen"; color: Theme.text; font.pixelSize: 12; opacity: 0.6 }
+        Text { anchors.verticalCenter: parent.verticalCenter; text: L.t("Screen"); color: Theme.text; font.pixelSize: 12; opacity: 0.6 }
         Chips {
             width: 320
-            options: [["main", "First screen", tab.key === "main"], ["other", "Other screens", tab.key === "other"]]
+            options: [["main", L.t("First screen"), tab.key === "main"], ["other", L.t("Other screens"), tab.key === "other"]]
             onChosen: v => {
                 tab.key = v;
             }
@@ -50,11 +50,11 @@ Column {
     // Here as well as under "Bars": whoever arranges the other screens wants to see something there.
     Choice {
         visible: tab.key === "other"
-        title: "Bars and dock on the other screens"
-        note: Settings.screens !== "all" ? "Nothing is shown there now"
-            : Settings.otherBars === "own" ? "They have their own layout"
-            : "They copy the first screen until you change something below"
-        options: [["none", "None", true], ["same", "Same as the first", true], ["own", "Their own", true]]
+        title: L.t("Bars and dock on the other screens")
+        note: Settings.screens !== "all" ? L.t("Nothing is shown there now")
+            : Settings.otherBars === "own" ? L.t("They have their own layout")
+            : L.t("They copy the first screen until you change something below")
+        options: [["none", L.t("None"), true], ["same", L.t("Same as the first"), true], ["own", L.t("Their own"), true]]
         value: Settings.screens !== "all" ? "none" : Settings.otherBars
         onChosen: v => {
             Settings.screens = v === "none" ? "main" : "all";
@@ -89,8 +89,8 @@ Column {
                 readonly property var spot: picture.places[modelData]
                 readonly property var zone: tab.layout.zones[modelData]
                 readonly property bool on: zone.on && (!modelData.startsWith("p") || Settings.sidePanels)
-                readonly property var inside: Settings.applets.filter(a => tab.layout.at[a[0]] === modelData).map(a => a[1].replace(" menu", ""))
-                    .concat(zone.apps.length > 0 ? [zone.apps.length + " apps"] : [])
+                readonly property var inside: Settings.applets.filter(a => tab.layout.at[a[0]] === modelData).map(a => a[0] === "menu" ? L.t("Avola") : a[1])
+                    .concat(zone.apps.length > 0 ? [L.t("%1 apps", zone.apps.length)] : [])
                 readonly property bool attached: Settings.position === "attach"
                 x: attached && (modelData === "p1" || modelData === "p2") ? 0
                     : attached && (modelData === "p3" || modelData === "p4") ? spot[0] + 8 : spot[0]
@@ -108,9 +108,9 @@ Column {
                     verticalAlignment: Text.AlignVCenter
                     wrapMode: Text.WordWrap
                     elide: Text.ElideRight
-                    text: !box.on ? (box.modelData.startsWith("p") ? box.zone.name : Settings.zoneNames[box.modelData]) + " (off)"
+                    text: !box.on ? L.t("%1 (off)", box.modelData.startsWith("p") ? L.t(box.zone.name) : Settings.zoneNames[box.modelData])
                         : box.inside.length > 0 ? box.inside.join(" \u00b7 ")
-                        : box.modelData.startsWith("p") ? box.zone.name : Settings.zoneNames[box.modelData]
+                        : box.modelData.startsWith("p") ? L.t(box.zone.name) : Settings.zoneNames[box.modelData]
                     color: Theme.text
                     opacity: box.on ? 1 : 0.45
                     font.pixelSize: 11
@@ -124,7 +124,7 @@ Column {
     }
 
     Text {
-        text: tab.panel ? tab.zone.name : Settings.zoneNames[tab.selected]
+        text: tab.panel ? L.t(tab.zone.name) : Settings.zoneNames[tab.selected]
         color: Theme.text
         font.pixelSize: 13
         font.bold: true
@@ -132,10 +132,10 @@ Column {
     Chips {
         width: parent.width
         visible: tab.selected !== (Settings.bottom ? "dock" : "top")
-        options: [[true, "Shown", tab.zone.on], [false, "Off", !tab.zone.on]]
+        options: [[true, L.t("Shown"), tab.zone.on], [false, L.t("Off"), !tab.zone.on]]
         onChosen: v => {
             if (!v && tab.layout.at.menu === tab.selected) {
-                tab.say("The Avola menu is in here. Choose another place for it first.");
+                tab.say(L.t("The Avola menu is in here. Choose another place for it first."));
                 return;
             }
             tab.change(z => z.on = v);
@@ -143,7 +143,7 @@ Column {
                 Settings.sidePanels = true;
         }
     }
-    Text { text: "Contains"; color: Theme.text; font.pixelSize: 12; opacity: 0.6 }
+    Text { text: L.t("Contains"); color: Theme.text; font.pixelSize: 12; opacity: 0.6 }
     Chips {
         width: parent.width
         options: Settings.applets.map(a => [a[0], a[1], tab.layout.at[a[0]] === tab.selected])
@@ -151,20 +151,20 @@ Column {
             const before = Settings.place(tab.key, v, tab.selected);
             const name = Settings.applets.find(a => a[0] === v)[1];
             if (before === tab.selected && v === "menu")
-                tab.say("The Avola menu is always somewhere. Choose another place for it.");
+                tab.say(L.t("The Avola menu is always somewhere. Choose another place for it."));
             else if (before !== "" && before !== tab.selected)
-                tab.say(name + " moved from " + Settings.zoneNames[before] + " to " + Settings.zoneNames[tab.selected] + ".");
+                tab.say(L.t("%1 moved from %2 to %3.", name, Settings.zoneNames[before], Settings.zoneNames[tab.selected]));
         }
     }
-    Text { text: "Hiding"; color: Theme.text; font.pixelSize: 12; opacity: 0.6 }
+    Text { text: L.t("Hiding"); color: Theme.text; font.pixelSize: 12; opacity: 0.6 }
     Chips {
         width: parent.width
-        options: [["always", "Always", tab.zone.hide === "always"], ["covered", "Hide if covered", tab.zone.hide === "covered"],
-            ["hidden", "Hidden", tab.zone.hide === "hidden"]]
+        options: [["always", L.t("Always"), tab.zone.hide === "always"], ["covered", L.t("Hide if covered"), tab.zone.hide === "covered"],
+            ["hidden", L.t("Hidden"), tab.zone.hide === "hidden"]]
         onChosen: v => tab.change(z => z.hide = v)
     }
     Slider {
-        title: tab.selected === "top" ? "Bar height" : tab.selected === "dock" && !Settings.bottom ? "Dock size" : "Panel size"
+        title: tab.selected === "top" ? L.t("Bar height") : tab.selected === "dock" && !Settings.bottom ? L.t("Dock size") : L.t("Panel size")
         from: 24
         to: tab.selected === "top" ? 64 : 72
         step: 2
@@ -180,22 +180,22 @@ Column {
         spacing: 8
         Row {
             spacing: 8
-            Text { anchors.verticalCenter: parent.verticalCenter; text: "Name"; color: Theme.text; font.pixelSize: 12; opacity: 0.6 }
+            Text { anchors.verticalCenter: parent.verticalCenter; text: L.t("Name"); color: Theme.text; font.pixelSize: 12; opacity: 0.6 }
             Field {
                 id: nameField
                 width: 200
                 text: tab.zone.name ?? ""
-                hint: "Name, then Enter"
+                hint: L.t("Name, then Enter")
                 onAccepted: name => {
                     tab.change(z => z.name = name.trim() || "Panel");
-                    tab.say("Saved.");
+                    tab.say(L.t("Saved."));
                 }
             }
         }
-        Text { text: "Apps (click one to take it out)"; color: Theme.text; font.pixelSize: 12; opacity: 0.6 }
+        Text { text: L.t("Apps (click one to take it out)"); color: Theme.text; font.pixelSize: 12; opacity: 0.6 }
         Chips {
             width: parent.width
-            options: tab.zone.apps.map(id => [id, tab.appName(id) + "  \u00d7", false]).concat([["+", "+ Add", tab.adding]])
+            options: tab.zone.apps.map(id => [id, tab.appName(id) + "  \u00d7", false]).concat([["+", L.t("+ Add"), tab.adding]])
             onChosen: v => {
                 if (v === "+")
                     tab.adding = !tab.adding;
@@ -207,7 +207,7 @@ Column {
             id: find
             visible: tab.adding
             width: 280
-            hint: "Search apps"
+            hint: L.t("Search apps")
         }
         Chips {
             visible: tab.adding
@@ -223,9 +223,9 @@ Column {
     }
 
     Choice {
-        title: "All four side panels"
-        note: "The switch over them; each keeps its own content"
-        options: [[true, "On", true], [false, "Off", true]]
+        title: L.t("All four side panels")
+        note: L.t("The switch over them; each keeps its own content")
+        options: [[true, L.t("On"), true], [false, L.t("Off"), true]]
         value: Settings.sidePanels
         onChosen: v => Settings.sidePanels = v
     }

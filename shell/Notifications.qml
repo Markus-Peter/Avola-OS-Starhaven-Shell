@@ -42,6 +42,8 @@ Scope {
                     Rectangle {
                         id: card
                         required property var modelData
+                        // Our own helper programs speak English; the word book knows their sentences.
+                        readonly property bool ours: [L.t("Avola"), "Avola apps", "avola-app", L.t("Dictation")].includes(modelData.appName)
                         width: list.width
                         height: texts.height + 20
                         radius: Theme.corner(32)
@@ -58,7 +60,7 @@ Scope {
                             spacing: 3
                             Text {
                                 width: parent.width
-                                text: card.modelData.summary
+                                text: card.ours ? L.said(card.modelData.summary) : card.modelData.summary
                                 textFormat: Text.PlainText
                                 color: Theme.text
                                 font.pixelSize: 13
@@ -68,7 +70,7 @@ Scope {
                             Text {
                                 width: parent.width
                                 visible: text !== ""
-                                text: card.modelData.body
+                                text: card.ours ? L.said(card.modelData.body) : card.modelData.body
                                 textFormat: Text.PlainText
                                 color: Theme.text
                                 opacity: 0.8

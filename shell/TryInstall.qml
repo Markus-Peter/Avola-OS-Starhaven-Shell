@@ -67,24 +67,24 @@ PanelWindow {
             width: parent.width - 52
             spacing: 16
 
-            Text { text: "Welcome to Avola"; color: Theme.text; font.pixelSize: 22; font.bold: true }
+            Text { text: L.t("Welcome to Avola"); color: Theme.text; font.pixelSize: 22; font.bold: true }
             Text {
                 width: parent.width
                 wrapMode: Text.WordWrap
-                text: "This is the full system, running from your USB stick. Have a look around first, or install it right away."
+                text: L.t("This is the full system, running from your USB stick. Have a look around first, or install it right away.")
                 color: Theme.text
                 font.pixelSize: 14
                 lineHeight: 1.1
             }
             Row {
                 spacing: 12
-                Choice { number: 0; title: "Try Avola"; words: "Look around. Nothing on this computer changes." }
-                Choice { number: 1; title: "Install Avola"; words: "Step by step. You confirm before anything is written." }
+                Choice { number: 0; title: L.t("Try Avola"); words: L.t("Look around. Nothing on this computer changes.") }
+                Choice { number: 1; title: L.t("Install Avola"); words: L.t("Step by step. You confirm before anything is written.") }
             }
             Text {
                 width: parent.width
                 wrapMode: Text.WordWrap
-                text: "You can install at any time: click \"Install Avola\" in the dock."
+                text: L.t("You can install at any time: click \"Install Avola\" in the dock.")
                 color: Theme.text
                 opacity: 0.7
                 font.pixelSize: 12

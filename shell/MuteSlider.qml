@@ -40,7 +40,7 @@ Row {
         title: row.title
         off: row.muted
         value: Math.round((row.audio?.volume ?? 0) * 100)
-        shown: row.muted ? "off" : value + " %"
+        shown: row.muted ? L.t("off") : value + " %"
         onMoved: v => { row.audio.volume = v / 100; row.moved(); }
     }
 }

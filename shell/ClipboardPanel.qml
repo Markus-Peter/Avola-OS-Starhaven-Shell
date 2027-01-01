@@ -25,12 +25,12 @@ Popup {
         }
     }
 
-    Text { id: heading; text: "Clipboard"; color: Theme.text; font.pixelSize: 13; font.bold: true }
+    Text { id: heading; text: L.t("Clipboard"); color: Theme.text; font.pixelSize: 13; font.bold: true }
     Line {
         id: wipe
         anchors.bottom: parent.bottom
         width: parent.width
-        label: "Forget everything"
+        label: L.t("Forget everything")
         onClicked: {
             Quickshell.execDetached(["cliphist", "wipe"]);
             panel.entries = [];

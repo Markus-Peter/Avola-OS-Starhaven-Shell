@@ -19,8 +19,8 @@ Singleton {
     readonly property bool off: !st || !!st.off
     readonly property bool paused: !!st?.paused
     readonly property var waiting: st?.waiting ?? []
-    readonly property var names: ({ ai: "AI", web: "Web browsers", office: "Office", mail: "Mail and chat", system: "System",
-        games: "Games", other: "Other apps", devices: "Devices" })
+    readonly property var names: ({ ai: L.t("AI"), web: L.t("Web browsers"), office: L.t("Office"), mail: L.t("Mail and chat"), system: L.t("System"),
+        games: L.t("Games"), other: L.t("Other apps"), devices: L.t("Devices") })
     readonly property var categories: (st?.categories ?? []).map(c => Object.assign({}, c, { name: names[c.id] ?? c.id }))
     readonly property int plugged: categories.reduce((n, c) => n + online(c), 0)
     readonly property int total: categories.reduce((n, c) => n + (c.apps ?? []).length, 0)
@@ -70,7 +70,7 @@ Singleton {
             stderr: StdioCollector { id: problems }
             onExited: code => {
                 const said = problems.text.trim().split("\n").pop();
-                root.message = code === 0 ? "" : said || "That did not work.";
+                root.message = code === 0 ? "" : said || L.t("That did not work.");
                 root.refresh();
                 process.destroy();
             }
@@ -97,7 +97,7 @@ Singleton {
                             c.items = before.items;
                     root.st = now;
                 } catch (e) {
-                    root.message = "PLUG does not answer.";
+                    root.message = L.t("PLUG does not answer.");
                 }
             }
         }

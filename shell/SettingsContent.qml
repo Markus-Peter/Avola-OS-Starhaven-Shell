@@ -5,7 +5,7 @@ Item {
     id: content
     required property var shell
     property bool isWindow: false
-    property string message: "Changes apply at once and are kept."
+    property string message: L.t("Changes apply at once and are kept.")
     readonly property int wanted: page.implicitHeight + 38 + scroll.y
 
     function say(text) { message = text; }
@@ -25,14 +25,14 @@ Item {
             Icon { anchors.verticalCenter: parent.verticalCenter; name: "screens"; width: 20; height: 20 }
             Text {
                 anchors.verticalCenter: parent.verticalCenter
-                text: "Screen settings"
+                text: L.t("Screen settings")
                 color: Theme.text
                 font.pixelSize: 14
                 font.bold: true
             }
             Text {
                 anchors.verticalCenter: parent.verticalCenter
-                text: "place, size, scaling"
+                text: L.t("place, size, scaling")
                 color: Theme.text
                 opacity: 0.6
                 font.pixelSize: 12
@@ -52,9 +52,9 @@ Item {
     Chips {
         id: tabs
         y: screens.height + 10
-        width: parent.width - 150
-        options: [["layout", "Layout"], ["bars", "Bars"], ["glow", "Halo"], ["look", "Look"],
-                ["power", "Caffeine"], ["system", "System"], ["sound", "Sound…"]]
+        width: parent.width - 200
+        options: [["layout", L.t("Layout")], ["bars", L.t("Bars")], ["glow", L.t("Halo")], ["look", L.t("Look")],
+                ["power", L.t("Caffeine")], ["system", L.t("System")], ["sound", L.t("Sound…")]]
             .map(t => [t[0], t[1], content.shell.settingsTab === t[0]])
         // Sound is a menu of its own.
         onChosen: v => {
@@ -69,10 +69,10 @@ Item {
     Chips {
         anchors.right: parent.right
         y: tabs.y
-        width: 140
+        width: 190
         layoutDirection: Qt.RightToLeft
-        options: content.isWindow ? [["panel", "Close window", false]]
-            : [["window", "Window", false], ["pin", "Pin", content.shell.settingsPinned]]
+        options: content.isWindow ? [["panel", L.t("Close window"), false]]
+            : [["window", L.t("Window"), false], ["pin", L.t("Pin"), content.shell.settingsPinned]]
         onChosen: v => {
             if (v === "pin") {
                 content.shell.settingsPinned = !content.shell.settingsPinned;

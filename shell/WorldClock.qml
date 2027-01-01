@@ -54,8 +54,8 @@ Item {
             const min = ((utc + off) % 1440 + 1440) % 1440;
             const days = dayOf(off) - dayOf(hereOffset);
             const here = own ? p.zone === localZone : off === hereOffset;
-            const note = here ? "here" : difference(off) === "" ? "same time"
-                : difference(off) + (days > 0 ? " \u00b7 tmrw" : days < 0 ? " \u00b7 yday" : "");
+            const note = here ? L.t("here") : difference(off) === "" ? L.t("same time")
+                : difference(off) + (days > 0 ? " \u00b7 " + L.t("tmrw") : days < 0 ? " \u00b7 " + L.t("yday") : "");
             out.push({ index: i, name: p.name, lat: p.lat, lon: p.lon, off: off, min: min, time: hhmm(min), here: here,
                 note: note, daylight: Sun.daylight(p.lat, p.lon, minute, off) });
         });
@@ -142,7 +142,7 @@ Item {
         spacing: 6
         Segments { model: ["V1", "V2", "V3"]; current: Settings.worldView - 1; onPicked: i => Settings.worldView = i + 1 }
         Segments {
-            model: ["Soft", "Glow"]
+            model: [L.t("Soft"), L.t("Glow")]
             current: Settings.worldStyle === "glow" ? 1 : 0
             onPicked: i => Settings.worldStyle = i === 1 ? "glow" : "soft"
         }
@@ -159,7 +159,7 @@ Item {
         Field {
             id: search
             width: parent.width
-            hint: "City, for example Chiang Mai"
+            hint: L.t("City, for example Chiang Mai")
             onAccepted: if (wc.found.length > 0) wc.add(wc.found[0])
             Keys.onEscapePressed: wc.adding = false
         }
@@ -171,7 +171,7 @@ Item {
                 readonly property var off: wc.offsets[p[4]]
                 height: 24
                 label: p[0]
-                detail: p[1] + (off === undefined ? "" : "  \u00b7  " + (wc.difference(off) || "same time"))
+                detail: p[1] + (off === undefined ? "" : "  \u00b7  " + (wc.difference(off) || L.t("same time")))
                 onClicked: wc.add(modelData)
             }
         }
@@ -179,7 +179,7 @@ Item {
     Text {
         anchors.centerIn: parent
         visible: wc.places.length === 0 && !wc.adding
-        text: "No places yet \u2013 add one with +."
+        text: L.t("No places yet \u2013 add one with +.")
         color: Theme.text
         opacity: 0.6
         font.pixelSize: 12

@@ -25,11 +25,11 @@ PanelWindow {
             return;
         // The blue screen knows only an American keyboard; these keys are the same on a German one.
         if (!/^[a-xA-X0-9]{6,16}$/.test(first.text)) {
-            trouble = "6 to 16 characters: only the letters a to x and numbers.";
+            trouble = L.t("6 to 16 characters: only the letters a to x and numbers.");
             return;
         }
         if (first.text !== second.text) {
-            trouble = "The two passwords are not the same.";
+            trouble = L.t("The two passwords are not the same.");
             return;
         }
         busy = true;
@@ -68,28 +68,28 @@ PanelWindow {
             width: parent.width - 40
             spacing: 12
 
-            Text { text: window.done ? "All set" : window.installing ? "One small thing first" : "A password for the driver key"; color: Theme.text; font.pixelSize: 17; font.bold: true }
+            Text { text: window.done ? L.t("All set") : window.installing ? L.t("One small thing first") : L.t("A password for the driver key"); color: Theme.text; font.pixelSize: 17; font.bold: true }
             Text {
                 visible: !window.done
                 width: parent.width
                 wrapMode: Text.WordWrap
                 textFormat: Text.PlainText
                 text: window.installing
-                    ? "Avola brings drivers for TUXEDO laptops, for the keyboard light and the fans. Your computer is well protected (Secure Boot is on), so it asks you once whether you want them.\n\nThink of a short password for that question. You type it once at the next start and never again."
-                    : "Secure Boot is on: this computer only loads drivers it trusts. The TUXEDO drivers (keyboard light, fans) are signed with Avola's own key, which it does not know yet.\n\nChoose a password for this. You need it only once, at the next start."
+                    ? L.t("Avola brings drivers for TUXEDO laptops, for the keyboard light and the fans. Your computer is well protected (Secure Boot is on), so it asks you once whether you want them.\n\nThink of a short password for that question. You type it once at the next start and never again.")
+                    : L.t("Secure Boot is on: this computer only loads drivers it trusts. The TUXEDO drivers (keyboard light, fans) are signed with Avola's own key, which it does not know yet.\n\nChoose a password for this. You need it only once, at the next start.")
                 color: Theme.text
                 font.pixelSize: 13
                 lineHeight: 1.1
             }
-            Field { id: first; visible: !window.done; width: parent.width; secret: true; hint: "6 to 16 characters: letters a to x and numbers"; onAccepted: second.grab() }
-            Field { id: second; visible: !window.done; width: parent.width; secret: true; hint: "The same password again"; onAccepted: window.save() }
+            Field { id: first; visible: !window.done; width: parent.width; secret: true; hint: L.t("6 to 16 characters: letters a to x and numbers"); onAccepted: second.grab() }
+            Field { id: second; visible: !window.done; width: parent.width; secret: true; hint: L.t("The same password again"); onAccepted: window.save() }
             Text {
                 width: parent.width
                 wrapMode: Text.WordWrap
                 textFormat: Text.StyledText
-                text: "<b>At the next start" + (window.installing ? " after installing" : "") + " a blue screen appears.</b> Press a key within 10 seconds, then choose:<br>"
-                    + "<b>Enroll MOK \u2192 Continue \u2192 Yes \u2192 your password \u2192 Reboot</b><br>If you miss it, the computer starts normally"
-                    + ", only without these drivers. You can repeat this in the Avola menu: About this computer."
+                text: "<b>" + (window.installing ? L.t("At the next start after installing a blue screen appears.") : L.t("At the next start a blue screen appears.")) + "</b> "
+                    + L.t("Press a key within 10 seconds, then choose:") + "<br><b>Enroll MOK \u2192 Continue \u2192 Yes \u2192 " + L.t("your password") + " \u2192 Reboot</b><br>"
+                    + L.t("If you miss it, the computer starts normally, only without these drivers. You can repeat this in the Avola menu: About this computer.")
                 color: Theme.text
                 font.pixelSize: 13
                 lineHeight: 1.1
@@ -98,10 +98,10 @@ PanelWindow {
             Row {
                 anchors.right: parent.right
                 spacing: 8
-                PushButton { visible: !window.done; text: window.installing ? "Back" : "Cancel"; onClicked: window.close("back") }
-                PushButton { visible: !window.done && window.installing; text: "Without these drivers"; onClicked: window.close("skip") }
-                PushButton { visible: !window.done; strong: true; text: window.busy ? "Please wait" : window.installing ? "Continue" : "Set the password"; onClicked: window.save() }
-                PushButton { visible: window.done; strong: true; text: window.installing ? "On to the installer" : "Done"; onClicked: window.close("set") }
+                PushButton { visible: !window.done; text: window.installing ? L.t("Back") : L.t("Cancel"); onClicked: window.close("back") }
+                PushButton { visible: !window.done && window.installing; text: L.t("Without these drivers"); onClicked: window.close("skip") }
+                PushButton { visible: !window.done; strong: true; text: window.busy ? L.t("Please wait") : window.installing ? L.t("Continue") : L.t("Set the password"); onClicked: window.save() }
+                PushButton { visible: window.done; strong: true; text: window.installing ? L.t("On to the installer") : L.t("Done"); onClicked: window.close("set") }
             }
         }
     }

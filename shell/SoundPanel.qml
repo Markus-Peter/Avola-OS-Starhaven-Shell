@@ -26,7 +26,7 @@ Popup {
 
         MuteSlider {
             visible: !!panel.sink?.audio
-            title: "Volume"
+            title: L.t("Volume")
             icon: "volume"
             audio: panel.sink?.audio
             onMoved: tick.restart()
@@ -34,11 +34,11 @@ Popup {
         }
         MuteSlider {
             visible: !!panel.source?.audio
-            title: "Microphone"
+            title: L.t("Microphone")
             icon: "mic"
             audio: panel.source?.audio
         }
-        Text { text: "Play on"; color: Theme.text; font.pixelSize: 13; font.bold: true }
+        Text { text: L.t("Play on"); color: Theme.text; font.pixelSize: 13; font.bold: true }
         Repeater {
             model: panel.outputs
             Line {
@@ -50,12 +50,12 @@ Popup {
         }
         Text {
             visible: panel.outputs.length === 0
-            text: "No sound device found"
+            text: L.t("No sound device found")
             color: Theme.text
             opacity: 0.6
             font.pixelSize: 12
         }
-        Text { visible: panel.inputs.length > 0; text: "Record with"; color: Theme.text; font.pixelSize: 13; font.bold: true }
+        Text { visible: panel.inputs.length > 0; text: L.t("Record with"); color: Theme.text; font.pixelSize: 13; font.bold: true }
         Repeater {
             model: panel.inputs
             Line {
@@ -65,7 +65,7 @@ Popup {
                 onClicked: Pipewire.preferredDefaultAudioSource = modelData
             }
         }
-        Text { visible: panel.playing.length > 0; text: "Programs"; color: Theme.text; font.pixelSize: 13; font.bold: true }
+        Text { visible: panel.playing.length > 0; text: L.t("Programs"); color: Theme.text; font.pixelSize: 13; font.bold: true }
         Repeater {
             model: panel.playing
             Slider {

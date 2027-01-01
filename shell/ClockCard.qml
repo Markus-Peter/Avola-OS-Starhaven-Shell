@@ -48,7 +48,7 @@ Popup {
         anchors.leftMargin: 10
         width: panel.unit * 32
         height: parent.height
-        title: "World clock"
+        title: L.t("World clock")
         // Its head sits beside the title.
         WorldClock { anchors.fill: parent; anchors.topMargin: -28; now: clock.date }
     }
@@ -58,8 +58,8 @@ Popup {
         anchors.right: parent.right
         height: parent.height
         spacing: 10
-        Tile { width: parent.width; height: 190; title: "Playing"; PlayerTile { anchors.fill: parent } }
-        Tile { width: parent.width; height: parent.height - 200; title: "Reminder"; ReminderTile { anchors.fill: parent } }
+        Tile { width: parent.width; height: 190; title: L.t("Playing"); PlayerTile { anchors.fill: parent } }
+        Tile { width: parent.width; height: parent.height - 200; title: L.t("Reminder"); ReminderTile { anchors.fill: parent } }
     }
     PinButton { anchors.right: parent.right; anchors.rightMargin: 6; y: 6; shell: panel.shell; card: panel.name }
 }

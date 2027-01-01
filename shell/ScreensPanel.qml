@@ -57,7 +57,7 @@ Popup {
         width: parent.width
         spacing: 12
 
-        Text { text: "Screen settings"; color: Theme.text; font.pixelSize: 16; font.bold: true }
+        Text { text: L.t("Screen settings"); color: Theme.text; font.pixelSize: 16; font.bold: true }
         ScreensPicture {
             visible: Screens.monitors.length > 1
             width: parent.width
@@ -65,17 +65,16 @@ Popup {
             onChosen: name => { panel.screenName = name; panel.shape = ""; }
         }
         Text {
-            text: panel.monitor ? (Screens.monitors.length > 1 ? Screens.numberOf(panel.monitor.name) + "  " + Screens.labelOf(panel.monitor) + ": " : "Now: ") + Screens.nameOf(panel.monitor.width, panel.monitor.height) + " at "
-                + Math.round(panel.monitor.scale * 100) + " %" : "No screen found"
+            text: panel.monitor ? (Screens.monitors.length > 1 ? Screens.numberOf(panel.monitor.name) + "  " + Screens.labelOf(panel.monitor) + ": " : L.t("Now") + ": ") + L.t("%1 at %2 %", Screens.nameOf(panel.monitor.width, panel.monitor.height), Math.round(panel.monitor.scale * 100)) : L.t("No screen found")
             color: Theme.text
             opacity: 0.6
             font.pixelSize: 12
         }
-        Text { text: "1. Shape"; color: Theme.text; font.pixelSize: 13; font.bold: true }
+        Text { text: L.t("1. Shape"); color: Theme.text; font.pixelSize: 13; font.bold: true }
         Chips {
             width: parent.width
             options: panel.shapes.concat(panel.typed !== "" ? [panel.typed] : panel.shapes.includes(panel.now) ? [] : [panel.now])
-                .map(s => [s, s, panel.shownShape === s]).concat([["", "Other\u2026", false]])
+                .map(s => [s, s, panel.shownShape === s]).concat([["", L.t("Other\u2026"), false]])
             onChosen: v => {
                 if (v !== "") {
                     panel.shape = v;
@@ -86,7 +85,7 @@ Popup {
                 wide.grab();
             }
         }
-        Text { text: "2. Size"; color: Theme.text; font.pixelSize: 13; font.bold: true }
+        Text { text: L.t("2. Size"); color: Theme.text; font.pixelSize: 13; font.bold: true }
         Chips {
             width: parent.width
             options: panel.sizes.map(m => [m, Screens.nameOf(m.w, m.h) + (m.own ? " *" : ""), panel.monitor?.width === m.w && panel.monitor?.height === m.h])
@@ -96,13 +95,13 @@ Popup {
             visible: panel.sizes.some(m => m.own) || Screens.refused !== ""
             width: parent.width
             wrapMode: Text.WordWrap
-            text: Screens.refused !== "" ? "The screen did not take " + Screens.refused + ", so the old size is back."
-                : "* Your screen does not list this size. You can try it: without your OK the old size comes back after 15 seconds."
+            text: Screens.refused !== "" ? L.t("The screen did not take %1, so the old size is back.", Screens.refused)
+                : L.t("* Your screen does not list this size. You can try it: without your OK the old size comes back after 15 seconds.")
             color: Screens.refused !== "" ? Theme.warning : Theme.text
             opacity: Screens.refused !== "" ? 1 : 0.6
             font.pixelSize: 11
         }
-        Text { text: "3. Scaling (how big everything looks)"; color: Theme.text; font.pixelSize: 13; font.bold: true }
+        Text { text: L.t("3. Scaling (how big everything looks)"); color: Theme.text; font.pixelSize: 13; font.bold: true }
         Chips {
             width: parent.width
             options: panel.monitor ? Screens.scalesFor(panel.monitor.width, panel.monitor.height)
@@ -111,7 +110,7 @@ Popup {
         }
         Text {
             visible: rateChips.options.length > 1
-            text: "Refresh rate"
+            text: L.t("Refresh rate")
             color: Theme.text
             font.pixelSize: 13
             font.bold: true
@@ -149,7 +148,7 @@ Popup {
                 y: 16
                 width: parent.width - 32
                 spacing: 12
-                Text { text: "Shape of your screen"; color: Theme.text; font.pixelSize: 14; font.bold: true }
+                Text { text: L.t("Shape of your screen"); color: Theme.text; font.pixelSize: 14; font.bold: true }
                 Row {
                     spacing: 8
                     Field { id: wide; width: 64; hint: "4"; onAccepted: high.grab() }
@@ -159,14 +158,14 @@ Popup {
                 Text {
                     id: wrong
                     visible: false
-                    text: "Two numbers, please, such as 4 and 3"
+                    text: L.t("Two numbers, please, such as 4 and 3")
                     color: Theme.warning
                     font.pixelSize: 11
                 }
                 Row {
                     spacing: 8
-                    PushButton { strong: true; text: "Show sizes"; onClicked: panel.take() }
-                    PushButton { text: "Cancel"; onClicked: panel.asking = false }
+                    PushButton { strong: true; text: L.t("Show sizes"); onClicked: panel.take() }
+                    PushButton { text: L.t("Cancel"); onClicked: panel.asking = false }
                 }
             }
         }

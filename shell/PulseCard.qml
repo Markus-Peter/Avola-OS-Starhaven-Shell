@@ -78,7 +78,7 @@ Rectangle {
             Text {
                 id: link
                 anchors { right: parent.right; verticalCenter: parent.verticalCenter }
-                text: card.open ? "Less \u2039" : "Details \u203a"
+                text: card.open ? L.t("Less \u2039") : L.t("Details \u203a")
                 color: Theme.accent
                 opacity: area.containsMouse ? 1 : 0.8
                 font.pixelSize: 11

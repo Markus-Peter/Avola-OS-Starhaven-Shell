@@ -25,9 +25,10 @@ Column {
         if (others.length === 0)
             return;
         const o = next[others[0]];
-        const side = me.x + me.w <= o.x + 2 ? "left of" : me.x >= o.x + o.w - 2 ? "right of" : me.y < o.y ? "above" : "below";
-        message = Screens.labelOf(Screens.monitors[i]) + " stands " + side + " " + Screens.labelOf(Screens.monitors[others[0]])
-            + (moved ? ". Press \"Use this arrangement\" to try it." : ", as now.");
+        const where = me.x + me.w <= o.x + 2 ? L.t("%1 stands left of %2.", "%1", "%2") : me.x >= o.x + o.w - 2 ? L.t("%1 stands right of %2.", "%1", "%2")
+            : me.y < o.y ? L.t("%1 stands above %2.", "%1", "%2") : L.t("%1 stands below %2.", "%1", "%2");
+        message = L.fill(where, [Screens.labelOf(Screens.monitors[i]), Screens.labelOf(Screens.monitors[others[0]])])
+            + " " + (moved ? L.t("Press \"Use this arrangement\" to try it.") : L.t("That is how it is now."));
     }
     // With the arrow keys: to that side of the nearest screen.
     function step(dx, dy) {
@@ -148,15 +149,15 @@ Column {
         height: use.height
         Row {
             spacing: 8
-            PushButton { text: "Show numbers"; onClicked: Screens.showNumbers() }
+            PushButton { text: L.t("Show numbers"); onClicked: Screens.showNumbers() }
             PushButton {
-                text: "Make main screen"
+                text: L.t("Make main screen")
                 onClicked: {
                     const m = Screens.monitors.find(m => m.name === desk.selected);
                     if (!m)
                         return;
                     Screens.makeMain(m);
-                    desk.message = Screens.labelOf(m) + " is the main screen now.";
+                    desk.message = L.t("%1 is the main screen now.", Screens.labelOf(m));
                 }
             }
         }
@@ -164,19 +165,19 @@ Column {
             id: use
             anchors.right: parent.right
             strong: desk.moved
-            text: "Use this arrangement"
+            text: L.t("Use this arrangement")
             onClicked: {
                 if (desk.moved)
                     Screens.arrange(desk.places);
                 else
-                    desk.message = "The screens already stand like this. Drag one to another side first.";
+                    desk.message = L.t("The screens already stand like this. Drag one to another side first.");
             }
         }
     }
     Text {
         width: parent.width
         wrapMode: Text.WordWrap
-        text: desk.message !== "" ? desk.message : "Drag the screens the way they stand on your desk."
+        text: desk.message !== "" ? desk.message : L.t("Drag the screens the way they stand on your desk.")
         color: desk.message !== "" ? Theme.warning : Theme.text
         opacity: desk.message !== "" ? 1 : 0.6
         font.pixelSize: 11

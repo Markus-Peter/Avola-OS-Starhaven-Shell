@@ -14,9 +14,9 @@ Singleton {
             if (code === 0) {
                 const answer = JSON.parse(text);
                 list = answer.themes;
-                trouble = answer.trouble;
+                trouble = L.said(answer.trouble);
             } else {
-                trouble = error.split("\n").pop();
+                trouble = L.said(error.split("\n").pop());
             }
             if (done)
                 done(code === 0);

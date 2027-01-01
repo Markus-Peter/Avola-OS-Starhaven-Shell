@@ -8,7 +8,7 @@ Column {
 
     property int fingers: 3
     property string move: "side"
-    readonly property var fixed: ({ scroll: ["Up, down, sideways", "Scrolls"], pinch: ["Pinch or spread", "Zooms a page or picture"], tap: ["Tap", "Right click"] })
+    readonly property var fixed: ({ scroll: [L.t("Up, down, sideways"), L.t("Scrolls")], pinch: [L.t("Pinch or spread"), L.t("Zooms a page or picture")], tap: [L.t("Tap"), L.t("Right click")] })
     onFingersChanged: move = fingers === 2 ? "scroll" : "side"
 
     Item {
@@ -16,17 +16,17 @@ Column {
         height: 26
         Chips {
             width: 300
-            options: [2, 3, 4].map(n => [n, n + " fingers", page.fingers === n])
+            options: [2, 3, 4].map(n => [n, L.t("%1 fingers", n), page.fingers === n])
             onChosen: v => page.fingers = v
         }
         Chips {
             anchors.right: parent.right
             width: 110
             layoutDirection: Qt.RightToLeft
-            options: [["on", Settings.gesturesOn ? "Gestures on" : "Gestures off", Settings.gesturesOn]]
+            options: [["on", Settings.gesturesOn ? L.t("Gestures on") : L.t("Gestures off"), Settings.gesturesOn]]
             onChosen: {
                 Settings.gesturesOn = !Settings.gesturesOn;
-                page.say(Settings.gesturesOn ? "Gestures are on." : "Only scrolling, zooming in apps and the right click work now.");
+                page.say(Settings.gesturesOn ? L.t("Gestures are on.") : L.t("Only scrolling, zooming in apps and the right click work now."));
             }
         }
     }
@@ -113,7 +113,7 @@ Column {
     }
 
     Text {
-        text: page.fingers === 2 ? "Two fingers belong to your apps" : page.fingers + " fingers, " + (Gestures.moves[page.move] ?? "").toLowerCase() + ", starts:"
+        text: page.fingers === 2 ? L.t("Two fingers belong to your apps") : L.t("%1 fingers", page.fingers) + " \u00b7 " + (Gestures.moves[page.move] ?? "") + ":"
         color: Theme.text
         font.pixelSize: 13
         font.bold: true
@@ -122,7 +122,7 @@ Column {
         visible: page.fingers === 2
         width: parent.width
         wrapMode: Text.WordWrap
-        text: "They scroll and zoom inside a window, so Avola leaves them alone."
+        text: L.t("They scroll and zoom inside a window, so Avola leaves them alone.")
         color: Theme.text
         opacity: 0.6
         font.pixelSize: 11
@@ -133,12 +133,12 @@ Column {
         options: page.fingers === 2 ? [] : (Gestures.fits[page.move] ?? []).map(a => [a, Gestures.names[a], Gestures.of(page.fingers, page.move) === a])
         onChosen: v => {
             Gestures.choose(page.fingers, page.move, v);
-            page.say("Saved. Try it on your touchpad right away.");
+            page.say(L.t("Saved. Try it on your touchpad right away."));
         }
     }
     PushButton {
         visible: page.fingers !== 2
-        text: "Avola's choice"
-        onClicked: { Gestures.reset(); page.say("Avola's own choice is back, for all gestures."); }
+        text: L.t("Avola's choice")
+        onClicked: { Gestures.reset(); page.say(L.t("Avola's own choice is back, for all gestures.")); }
     }
 }

@@ -24,16 +24,16 @@ Popup {
         width: parent.width
         spacing: 6
 
-        Line { label: "Lock"; onClicked: panel.shell.lock() }
-        Line { label: "Sleep"; onClicked: panel.run("sleep", ["systemctl", "suspend"], false) }
+        Line { label: L.t("Lock"); onClicked: panel.shell.lock() }
+        Line { label: L.t("Sleep"); onClicked: panel.run("sleep", ["systemctl", "suspend"], false) }
         Repeater {
-            model: [["Log out", ["hyprctl", "dispatch", "hl.dsp.exit()"]],
-                    ["Restart", ["systemctl", "reboot"]],
-                    ["Shut down", ["systemctl", "poweroff"]]]
+            model: [[L.t("Log out"), ["hyprctl", "dispatch", "hl.dsp.exit()"]],
+                    [L.t("Restart"), ["systemctl", "reboot"]],
+                    [L.t("Shut down"), ["systemctl", "poweroff"]]]
             Line {
                 required property var modelData
                 label: modelData[0]
-                detail: panel.armed === modelData[0] ? "click again" : ""
+                detail: panel.armed === modelData[0] ? L.t("click again") : ""
                 colour: panel.armed === modelData[0] ? Theme.warning : Theme.text
                 onClicked: panel.run(modelData[0], modelData[1], true)
             }

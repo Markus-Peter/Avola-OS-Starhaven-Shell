@@ -28,7 +28,7 @@ Scope {
             if (result === PamResult.Success)
                 session.locked = false;
             else
-                root.message = "Wrong password";
+                root.message = L.t("Wrong password");
         }
     }
 
@@ -91,7 +91,7 @@ Scope {
                         Text {
                             anchors.verticalCenter: parent.verticalCenter
                             visible: parent.text === ""
-                            text: pam.active ? "Checking..." : "Password"
+                            text: pam.active ? L.t("Checking...") : L.t("Password")
                             color: Theme.text
                             opacity: 0.45
                             font.pixelSize: 14

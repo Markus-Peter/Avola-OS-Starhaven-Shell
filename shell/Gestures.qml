@@ -7,10 +7,10 @@ import Quickshell.Io
 Singleton {
     id: root
 
-    readonly property var moves: ({ side: "Left or right", up: "Up", down: "Down", pinch: "Pinch or spread" })
-    readonly property var names: ({ ws: "Next workspace", carry: "Take the window to the next workspace", apps: "App finder",
-        menu: "Avola menu", max: "Maximize or back", min: "Minimize", close: "Close the window", zoom: "Zoom the screen",
-        term: "Terminal", shot: "Screenshot", calendar: "Clock and calendar", play: "Play or pause", lock: "Lock the screen", none: "Nothing" })
+    readonly property var moves: ({ side: L.t("Left or right"), up: L.t("Up"), down: L.t("Down"), pinch: L.t("Pinch or spread") })
+    readonly property var names: ({ ws: L.t("Next workspace"), carry: L.t("Take the window to the next workspace"), apps: L.t("App finder"),
+        menu: L.t("Avola menu"), max: L.t("Maximize or back"), min: L.t("Minimize"), close: L.t("Close the window"), zoom: L.t("Zoom the screen"),
+        term: L.t("Terminal"), shot: L.t("Screenshot"), calendar: L.t("Clock and calendar"), play: L.t("Play or pause"), lock: L.t("Lock the screen"), none: L.t("Nothing") })
     // What makes sense for which movement.
     readonly property var fits: ({
         side: ["ws", "carry", "none"],

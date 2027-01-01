@@ -206,7 +206,7 @@ Singleton {
         const text = monitor.description || monitor.name;
         return monitors.filter(m => (m.description || m.name) === text).length > 1 ? text + " " + monitor.name : text;
     }
-    function labelOf(monitor) { return /^(eDP|LVDS|DSI)/.test(monitor.name) ? "Laptop" : monitor.model || monitor.name; }
+    function labelOf(monitor) { return /^(eDP|LVDS|DSI)/.test(monitor.name) ? L.t("Laptop") : monitor.model || monitor.name; }
 
     // ---- The main screen has the first bars. Without a choice it is the first one there is.
     readonly property string mainName: monitors.find(m => key(m) === Settings.mainScreen)?.name ?? ""
