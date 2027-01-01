@@ -350,12 +350,26 @@ ShellRoot {
     // The installer stick begins with a question: try or install?
     property bool stickAsking: false
     property string stickAnswer: ""     // "try" or "install"
+    property string stickLanguage: ""   // "de_DE", what was chosen there
+    property string stickKeyboard: ""   // "de" or "de:nodeadkeys"
+    // Counts at once: for this window, and for the keys.
+    function stickChoose(language, keyboard) {
+        L.chosen = language;
+        stickLanguage = language;
+        stickKeyboard = keyboard;
+        const [layout, variant] = keyboard.split(":");
+        // Scripts without a b c get English beside them, for passwords. Alt+Shift switches.
+        const two = ["ru", "ua", "by", "bg", "gr", "rs", "mk", "il", "ara", "ir", "th", "ge", "am", "kz", "mn", "in", "bd", "np"].includes(layout) && variant !== "eng";
+        System.run(["localectl", "set-x11-keymap", (two ? "us," : "") + layout, "", (two ? "," : "") + (variant ?? ""), two ? "grp:alt_shift_toggle" : ""], "", () => {});
+    }
     LazyLoader { active: root.stickAsking; TryInstall { shell: root } }
     IpcHandler {
         target: "stick"
         function ask(): void { root.stickAnswer = ""; root.stickAsking = true; }
         function asking(): bool { return root.stickAsking; }
         function answer(): string { return root.stickAnswer; }
+        function chosen(): string { return root.stickLanguage + " " + root.stickKeyboard; }
+        function choose(language: string, keyboard: string): void { root.stickChoose(language, keyboard); }
     }
 
     Notifications {}
@@ -432,7 +446,7 @@ ShellRoot {
             Quickshell.execDetached(["hyprctl", "eval", lua + pads.join("")]);
         });
     }
-    Timer { id: newKeyboard; interval: 1500; onTriggered: input.restart() }
+    Timer { id: newKeyboard; interval: root.stickAsking ? 50 : 1500; onTriggered: input.restart() }
     onDriverKeyChanged: input.restart()
     Timer { id: input; interval: 200; onTriggered: { root.applyInput(); Gestures.apply(); Workspaces.apply(); } }
 

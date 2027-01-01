@@ -9,8 +9,9 @@ Singleton {
     id: root
 
     readonly property var known: ["de", "it", "fr", "es", "pt_BR", "hi", "zh_CN", "ru"]
+    property string chosen: ""          // the first window on the stick changes it while it is open
     readonly property string lang: {
-        const wanted = ["AVOLA_LANG", "LC_ALL", "LANGUAGE", "LC_MESSAGES", "LANG"].map(n => Quickshell.env(n) ?? "").find(v => v !== "") ?? "";
+        const wanted = chosen || (["AVOLA_LANG", "LC_ALL", "LANGUAGE", "LC_MESSAGES", "LANG"].map(n => Quickshell.env(n) ?? "").find(v => v !== "") ?? "");
         const code = wanted.split(":")[0].split(".")[0];
         return known.find(k => k === code) ?? known.find(k => k.split("_")[0] === code.split("_")[0]) ?? "en";
     }

@@ -162,7 +162,8 @@ Column {
     Choice {
         visible: !!Theme.spec.style.wallpapers.motion
         title: L.t("Moving pictures")
-        note: L.t("Northern lights, rain, snow and water. Off saves battery.")
+        note: Settings.motion && !Settings.animations ? L.t("Everything stands still now: the little man in the top bar is switched off.")
+            : L.t("Northern lights, rain, snow and water. Off saves battery.")
         options: [[false, L.t("Off"), true], [true, L.t("On"), true]]
         value: Settings.motion
         onChosen: v => Settings.motion = v
