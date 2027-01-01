@@ -872,5 +872,7 @@
 "language translation country dates numbers format": "भाषा अनुवाद देश तारीख संख्या language",
 "Changes here count after logging out and in.": "यहाँ के बदलाव लॉग आउट करके फिर लॉग इन करने पर लागू होंगे।",
 "6 to 16 characters, without spaces": "6 से 16 अक्षर, बिना खाली जगह",
-"6 to 16 characters, without spaces.": "6 से 16 अक्षर, बिना खाली जगह।"
+"6 to 16 characters, without spaces.": "6 से 16 अक्षर, बिना खाली जगह।",
+"Important: here and on the blue screen you type on an American keyboard, whatever is printed on your keys. Best use only simple letters and numbers.": "ज़रूरी: यहाँ और नीली स्क्रीन पर आप अमेरिकी कीबोर्ड पर टाइप करते हैं, चाहे आपकी कुंजियों पर कुछ भी छपा हो। सिर्फ़ सादे अंग्रेज़ी अक्षर और अंक इस्तेमाल करें।",
+"Avoid on your keyboard: %1": "अपने कीबोर्ड पर इनसे बचें: %1"
 }

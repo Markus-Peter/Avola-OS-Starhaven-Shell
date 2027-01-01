@@ -872,5 +872,7 @@
 "language translation country dates numbers format": "язык перевод страна даты числа формат language",
 "Changes here count after logging out and in.": "Изменения здесь действуют после нового входа.",
 "6 to 16 characters, without spaces": "От 6 до 16 символов, без пробелов",
-"6 to 16 characters, without spaces.": "От 6 до 16 символов, без пробелов."
+"6 to 16 characters, without spaces.": "От 6 до 16 символов, без пробелов.",
+"Important: here and on the blue screen you type on an American keyboard, whatever is printed on your keys. Best use only simple letters and numbers.": "Важно: здесь и на синем экране действует американская раскладка, что бы ни было напечатано на клавишах. Лучше используйте только простые латинские буквы и цифры.",
+"Avoid on your keyboard: %1": "Не используйте на вашей клавиатуре: %1"
 }

@@ -20,6 +20,13 @@ PanelWindow {
     anchors { top: true; bottom: true; left: true; right: true }
     color: Qt.rgba(0, 0, 0, 0.55)
 
+    // Keys that give something else on an American keyboard, for the keyboard of this computer.
+    readonly property string strange: ({
+        de: "\u00e4 \u00f6 \u00fc \u00df y z -", at: "\u00e4 \u00f6 \u00fc \u00df y z -", ch: "\u00e4 \u00f6 \u00fc y z -",
+        fr: "a q w z m \u00e9 \u00e8 \u00e0 \u00e7 -", it: "\u00e0 \u00e8 \u00e9 \u00ec \u00f2 \u00f9 -", es: "\u00f1 \u00e7 \u00e1 \u00e9 -",
+        br: "\u00e7 \u00e1 \u00e3 ; /", ru: "\u0439 \u0446 \u0443 \u043a \u0435 \u043d \u2026", gb: "\" @ # ~"
+    })[(Settings.kbLayout || Settings.kbSystems[Settings.kbSystems.length - 1]).split(":")[0]] ?? ""
+
     function save() {
         if (busy)
             return;
@@ -80,6 +87,28 @@ PanelWindow {
                 color: Theme.text
                 font.pixelSize: 13
                 lineHeight: 1.1
+            }
+            Rectangle {
+                visible: !window.done
+                width: parent.width
+                height: note.implicitHeight + 20
+                radius: Math.min(14, Theme.corner(28))
+                color: Qt.alpha(Theme.warning, 0.1)
+                border.width: 1
+                border.color: Qt.alpha(Theme.warning, 0.6)
+                Text {
+                    id: note
+                    x: 12
+                    y: 10
+                    width: parent.width - 24
+                    wrapMode: Text.WordWrap
+                    textFormat: Text.PlainText
+                    text: L.t("Important: here and on the blue screen you type on an American keyboard, whatever is printed on your keys. Best use only simple letters and numbers.")
+                        + (window.strange ? "\n" + L.t("Avoid on your keyboard: %1", window.strange) : "")
+                    color: Theme.text
+                    font.pixelSize: 13
+                    lineHeight: 1.1
+                }
             }
             Field { id: first; visible: !window.done; width: parent.width; secret: true; hint: L.t("6 to 16 characters, without spaces"); onAccepted: second.grab() }
             Field { id: second; visible: !window.done; width: parent.width; secret: true; hint: L.t("The same password again"); onAccepted: window.save() }

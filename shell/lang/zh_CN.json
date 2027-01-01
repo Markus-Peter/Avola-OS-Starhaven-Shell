@@ -872,5 +872,7 @@
 "language translation country dates numbers format": "语言 翻译 国家 日期 数字 格式 language",
 "Changes here count after logging out and in.": "此处的更改在注销并重新登录后生效。",
 "6 to 16 characters, without spaces": "6 到 16 个字符，不含空格",
-"6 to 16 characters, without spaces.": "6 到 16 个字符，不含空格。"
+"6 to 16 characters, without spaces.": "6 到 16 个字符，不含空格。",
+"Important: here and on the blue screen you type on an American keyboard, whatever is printed on your keys. Best use only simple letters and numbers.": "重要：无论您的按键上印着什么，在这里和蓝色屏幕上都按美式键盘输入。最好只使用简单的英文字母和数字。",
+"Avoid on your keyboard: %1": "请避免使用键盘上的：%1"
 }
