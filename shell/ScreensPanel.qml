@@ -1,4 +1,4 @@
-// The Screens menu: screen shape, then size, then scaling.
+// The Screens menu: where the screens stand, then shape, size and scaling of the chosen one.
 import QtQuick
 
 Popup {
@@ -6,6 +6,8 @@ Popup {
     centred: true
     cardWidth: 620
     cardHeight: rows.implicitHeight + 28
+    // The upper edge stays put when another screen has more choices.
+    fullHeight: Math.max(cardHeight, Screens.monitors.length > 1 ? Math.min(700, height - 60) : 0)
 
     property string screenName: ""
     property string shape: ""
@@ -55,15 +57,15 @@ Popup {
         width: parent.width
         spacing: 12
 
-        Text { text: "Screens"; color: Theme.text; font.pixelSize: 16; font.bold: true }
-        Chips {
+        Text { text: "Screen settings"; color: Theme.text; font.pixelSize: 16; font.bold: true }
+        ScreensPicture {
             visible: Screens.monitors.length > 1
             width: parent.width
-            options: Screens.monitors.map(m => [m.name, m.name, panel.monitor?.name === m.name])
-            onChosen: v => { panel.screenName = v; panel.shape = ""; }
+            selected: panel.monitor?.name ?? ""
+            onChosen: name => { panel.screenName = name; panel.shape = ""; }
         }
         Text {
-            text: panel.monitor ? "Now: " + Screens.nameOf(panel.monitor.width, panel.monitor.height) + " at "
+            text: panel.monitor ? (Screens.monitors.length > 1 ? Screens.numberOf(panel.monitor.name) + "  " + Screens.labelOf(panel.monitor) + ": " : "Now: ") + Screens.nameOf(panel.monitor.width, panel.monitor.height) + " at "
                 + Math.round(panel.monitor.scale * 100) + " %" : "No screen found"
             color: Theme.text
             opacity: 0.6

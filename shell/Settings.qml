@@ -71,7 +71,8 @@ Singleton {
     property alias pointerSize: data.pointerSize
     property alias sounds: data.sounds
     property alias welcome: data.welcome        // the tour opens at every login
-    property alias screenModes: data.screenModes        // screen -> chosen mode and scale
+    property alias screenModes: data.screenModes        // screen -> chosen mode, scale and place
+    property alias mainScreen: data.mainScreen          // the one with the star, "" is the first
 
     // The page "System".
     property alias hour12: data.hour12
@@ -153,7 +154,10 @@ Singleton {
     readonly property var other: otherBars === "own" && (bottom ? data.bottomOther : data.layoutOther)
         ? current(data.layoutOther, data.bottomOther) : main
 
-    function isMain(screen) { return screen === Quickshell.screens[0]; }
+    property string mainName: ""        // the socket of the chosen main screen, from Screens
+    function isMain(screen) {
+        return Quickshell.screens.some(s => s.name === mainName) ? screen?.name === mainName : screen === Quickshell.screens[0];
+    }
     function layoutFor(screen) { return isMain(screen) ? main : other; }
     function barsOn(screen) { return screens === "all" || isMain(screen); }
 
@@ -252,6 +256,7 @@ Singleton {
             property bool sounds: true
             property bool welcome: true
             property var screenModes: ({})
+            property string mainScreen: ""
             property string arrangement: "top"
             property string position: "float"
             property bool windowHalo: false

@@ -200,6 +200,25 @@ ShellRoot {
 
     // For scripts and the image's own test.
     IpcHandler {
+        target: "screens"
+        function where(): string { return Screens.monitors.map(m => m.name + " " + m.x + "," + m.y + " " + m.scale).join("; "); }
+        function look(): void { Screens.refresh(); }
+        // As if dragged there and let go.
+        function drag(name: string, x: int, y: int): void {
+            const i = Screens.monitors.findIndex(m => m.name === name), places = Screens.monitors.map(m => Screens.area(m));
+            if (i < 0)
+                return;
+            Screens.arrange(Screens.dropped(places, i, x, y));
+        }
+        function scale(name: string, factor: real): void {
+            const m = Screens.monitors.find(m => m.name === name);
+            if (m)
+                Screens.change(m, Object.assign(Screens.now(m), { scale: factor }));
+        }
+        function main(name: string): void { Screens.makeMain(Screens.monitors.find(m => m.name === name)); }
+        function numbers(): void { Screens.showNumbers(); }
+    }
+    IpcHandler {
         target: "settings"
         function set(key: string, value: string): void { Settings[key] = JSON.parse(value); }
         function place(applet: string, zone: string): void { Settings.place("main", applet, zone); }
@@ -539,7 +558,7 @@ ShellRoot {
                 titleButtons.restart();
                 Screens.restore();
             }
-            if (event.name === "monitoraddedv2")
+            if (event.name === "monitoraddedv2" || event.name === "monitorremovedv2")
                 Screens.restore();
             if (event.name === "openwindow" && !Settings.tiling) {
                 // address, workspace, class, title
@@ -648,6 +667,14 @@ ShellRoot {
     LazyLoader {
         active: root.open === "screens"
         ScreensPanel { shell: root }
+    }
+
+    Variants {
+        model: Screens.numbers ? Quickshell.screens : []
+        ScreenNumber {
+            required property var modelData
+            screen: modelData
+        }
     }
 
     Variants {
