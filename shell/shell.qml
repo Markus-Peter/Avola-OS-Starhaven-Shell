@@ -93,6 +93,42 @@ ShellRoot {
         }
     }
 
+    // New windows without tiling: none may reach under a bar or past the screen. Programs
+    // remember a size from a bigger screen, or ask for the whole one.
+    property var fresh: []
+    function fit() {
+        const windows = Hyprland.toplevels.values.filter(t => fresh.includes(t.address) && ours(t.lastIpcObject?.class, t.title));
+        fresh = [];
+        for (const t of windows) {
+            const o = t.lastIpcObject, m = t.monitor, kept = m?.lastIpcObject?.reserved;
+            if (!kept || !o?.size || !o.floating || o.fullscreen)
+                continue;
+            const left = m.x + kept[0] + 6, top = m.y + kept[1] + 6;
+            const width = m.width / m.scale - kept[0] - kept[2] - 12, height = m.height / m.scale - kept[1] - kept[3] - 12;
+            if (o.size[0] > width && o.size[1] > height) {
+                calm([t]);
+                continue;
+            }
+            const w = Math.round(Math.min(o.size[0], width)), h = Math.round(Math.min(o.size[1], height));
+            const x = Math.round(Math.max(left, Math.min(o.at[0], left + width - w))), y = Math.round(Math.max(top, Math.min(o.at[1], top + height - h)));
+            const window = "window = 'address:0x" + t.address + "' })";
+            if (w !== o.size[0] || h !== o.size[1])
+                Hyprland.dispatch("hl.dsp.window.resize({ x = " + w + ", y = " + h + ", " + window);
+            if (w !== o.size[0] || h !== o.size[1] || x !== o.at[0] || y !== o.at[1])
+                Hyprland.dispatch("hl.dsp.window.move({ x = " + x + ", y = " + y + ", " + window);
+        }
+    }
+    Timer {
+        id: measure
+        interval: 150
+        onTriggered: {
+            Hyprland.refreshMonitors();
+            Hyprland.refreshToplevels();
+            fitting.restart();
+        }
+    }
+    Timer { id: fitting; interval: 100; onTriggered: root.fit() }
+
     // A window that filled the screen gets a normal size; each next one sits a
     // step further down and to the right.
     function calm(windows) {
@@ -356,7 +392,10 @@ ShellRoot {
             + ", active_opacity = " + (1 - Settings.seeActive / 100) + ", inactive_opacity = " + (1 - Settings.seeInactive / 100)
             + ", blur = { enabled = " + Settings.blur + ", size = 6, passes = 2 } },"
             + " misc = { mouse_move_enables_dpms = true, key_press_enables_dpms = true },"
-            + " animations = { enabled = " + Settings.animations + " } })";
+            + " animations = { enabled = " + Settings.animations + " } })"
+            // Without tiling a window floats from its first moment. Set free later, one that is
+            // alone on its workspace would keep the size of the whole screen.
+            + "\nhl.window_rule({ name = 'avola-free', match = { class = '.*' }, float = true, enabled = " + !Settings.tiling + " })";
         Quickshell.execDetached(["hyprctl", "eval", lua]);
     }
     // Programs take the same colours.
@@ -473,6 +512,7 @@ ShellRoot {
             // First ask Hyprland how the windows are now.
             Hyprland.refreshToplevels();
             tile.restart();
+            apply.restart();
         }
     }
 
@@ -491,8 +531,11 @@ ShellRoot {
             if (event.name === "openwindow" && !Settings.tiling) {
                 // address, workspace, class, title
                 const parts = event.data.split(",");
-                if (root.ours(parts[2], parts.slice(3).join(",")))
+                if (root.ours(parts[2], parts.slice(3).join(","))) {
                     root.setFloat(parts[0], true);
+                    root.fresh = root.fresh.concat([parts[0]]);
+                    measure.restart();
+                }
             }
         }
     }
