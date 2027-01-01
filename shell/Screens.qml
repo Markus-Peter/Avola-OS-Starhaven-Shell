@@ -80,31 +80,77 @@ Singleton {
         });
     }
 
-    function set(name, c) {
-        Quickshell.execDetached(["hyprctl", "eval", "hl.monitor({ output = '" + name + "', mode = '" + c.w + "x" + c.h + "@" + c.rate
-            + "', position = 'auto', scale = " + c.scale + " })"]);
+    // The room a screen takes on the desk of windows.
+    function area(m, c) {
+        const side = (m.transform ?? 0) % 2 === 1;
+        const w = Math.round((c?.w ?? m.width) / (c?.scale ?? m.scale)), h = Math.round((c?.h ?? m.height) / (c?.scale ?? m.scale));
+        return { x: m.x, y: m.y, w: side ? h : w, h: side ? w : h };
+    }
+    // Where a screen goes when its size or scaling changes: it stays on the same side of its
+    // neighbour, and edges that were level stay level. ("auto" would always mean: to the right.)
+    function placeFor(m, c) {
+        const old = area(m), now = area(m, c);
+        const others = monitors.filter(o => o.name !== m.name && !o.disabled).map(o => area(o));
+        const gap = o => Math.max(o.x - old.x - old.w, old.x - o.x - o.w, o.y - old.y - old.h, old.y - o.y - o.h);
+        const o = others.sort((a, b) => Math.abs(gap(a)) - Math.abs(gap(b)))[0];
+        if (!o)
+            return [old.x, old.y];
+        const level = (from, size, next, start, room) => {
+            const place = Math.abs(from + size - start - room) <= 2 ? start + room - next
+                : Math.abs(from - start) <= 2 ? start : Math.round(from + (size - next) / 2);
+            // They must still touch, or the pointer cannot cross.
+            return Math.max(start - next + 50, Math.min(start + room - 50, place));
+        };
+        if (old.x + old.w <= o.x + 2)
+            return [o.x - now.w, level(old.y, old.h, now.h, o.y, o.h)];
+        if (old.x >= o.x + o.w - 2)
+            return [o.x + o.w, level(old.y, old.h, now.h, o.y, o.h)];
+        if (old.y + old.h <= o.y + 2)
+            return [level(old.x, old.w, now.w, o.x, o.w), o.y - now.h];
+        if (old.y >= o.y + o.h - 2)
+            return [level(old.x, old.w, now.w, o.x, o.w), o.y + o.h];
+        return [old.x, old.y];
+    }
+
+    function rule(name, c, place) {
+        return "hl.monitor({ output = '" + name + "', mode = '" + c.w + "x" + c.h + "@" + c.rate
+            + "', position = '" + (place ? place.join("x") : "auto") + "', scale = " + c.scale + " })";
+    }
+    // pinned: screens that must stay where they are. One without a fixed place would be moved
+    // out of the way by Hyprland, and left and right could change places.
+    function set(name, c, pinned) {
+        const m = monitors.find(m => m.name === name);
+        const rules = (pinned ?? []).filter(o => o.name !== name && !o.disabled).map(o => rule(o.name, now(o), [o.x, o.y]));
+        rules.push(rule(name, c, c.x !== undefined ? [c.x, c.y] : m ? placeFor(m, c) : null));
+        Quickshell.execDetached(["hyprctl", "eval", rules.join(" ")]);
         later.restart();
     }
+    function now(m) { return { w: m.width, h: m.height, rate: m.refreshRate.toFixed(2), scale: m.scale, x: m.x, y: m.y }; }
     function key(monitor) { return monitor.description || monitor.name; }
 
     // Try a choice; it is undone unless keep() follows.
     function change(monitor, choice) {
         if (pending)
             return;
-        const before = { w: monitor.width, h: monitor.height, rate: monitor.refreshRate.toFixed(2), scale: monitor.scale };
-        pending = { name: monitor.name, key: key(monitor), before: before, after: choice };
+        const place = placeFor(monitor, choice);
+        const after = Object.assign({}, choice, { x: place[0], y: place[1] });
+        pending = { name: monitor.name, key: key(monitor), before: now(monitor), after: after };
         left = 15;
         refused = "";
-        set(monitor.name, choice);
+        set(monitor.name, after, monitors);
     }
     function keep() {
         const all = Object.assign({}, Settings.screenModes);
+        // The neighbours too: a place only means something next to theirs.
+        for (const m of monitors)
+            if (m.name !== pending.name && !m.disabled)
+                all[key(m)] = Object.assign(now(m), { own: !modesOf(m).some(x => x.w === m.width && x.h === m.height) });
         all[pending.key] = pending.after;
         Settings.screenModes = all;
         pending = null;
     }
     function undo() {
-        set(pending.name, pending.before);
+        set(pending.name, pending.before, monitors);
         pending = null;
     }
     // What was kept, again after a start or a reload.
@@ -151,7 +197,7 @@ Singleton {
                 for (const m of root.monitors) {
                     const c = Settings.screenModes[root.key(m)];
                     if (c && (c.own || root.modesOf(m).some(x => x.w === c.w && x.h === c.h)))
-                        root.set(m.name, c);
+                        root.set(m.name, c, c.x === undefined ? root.monitors.filter(o => !Settings.screenModes[root.key(o)]) : []);
                 }
             }
         }

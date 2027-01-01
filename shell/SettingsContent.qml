@@ -10,15 +10,55 @@ Item {
 
     function say(text) { message = text; }
 
+    // The screens come first, and nobody can miss them.
+    Rectangle {
+        id: screens
+        width: parent.width
+        height: 40
+        radius: Theme.corner(height)
+        color: over.containsMouse ? Theme.line : Theme.field
+        border.width: 1
+        border.color: Theme.accent
+        Row {
+            anchors.centerIn: parent
+            spacing: 10
+            Icon { anchors.verticalCenter: parent.verticalCenter; name: "screens"; width: 20; height: 20 }
+            Text {
+                anchors.verticalCenter: parent.verticalCenter
+                text: "Screen settings"
+                color: Theme.text
+                font.pixelSize: 14
+                font.bold: true
+            }
+            Text {
+                anchors.verticalCenter: parent.verticalCenter
+                text: "size, scaling, shape"
+                color: Theme.text
+                opacity: 0.6
+                font.pixelSize: 12
+            }
+        }
+        MouseArea {
+            id: over
+            anchors.fill: parent
+            hoverEnabled: true
+            onClicked: {
+                content.shell.open = "";
+                content.shell.toggle("screens", null);
+            }
+        }
+    }
+
     Chips {
         id: tabs
+        y: screens.height + 10
         width: parent.width - 150
         options: [["layout", "Layout"], ["bars", "Bars"], ["glow", "Halo"], ["look", "Look"],
-                ["power", "Caffeine"], ["system", "System"], ["screens", "Screens…"], ["sound", "Sound…"]]
+                ["power", "Caffeine"], ["system", "System"], ["sound", "Sound…"]]
             .map(t => [t[0], t[1], content.shell.settingsTab === t[0]])
-        // Screens and sound are menus of their own.
+        // Sound is a menu of its own.
         onChosen: v => {
-            if (v === "screens" || v === "sound") {
+            if (v === "sound") {
                 content.shell.open = "";
                 content.shell.toggle(v, null);
             } else {
@@ -28,6 +68,7 @@ Item {
     }
     Chips {
         anchors.right: parent.right
+        y: tabs.y
         width: 140
         layoutDirection: Qt.RightToLeft
         options: content.isWindow ? [["panel", "Close window", false]]
@@ -46,7 +87,7 @@ Item {
 
     Flickable {
         id: scroll
-        y: Math.max(36, tabs.height + 10)
+        y: tabs.y + Math.max(36, tabs.height + 10)
         width: parent.width
         height: parent.height - y - 26
         contentHeight: page.implicitHeight
