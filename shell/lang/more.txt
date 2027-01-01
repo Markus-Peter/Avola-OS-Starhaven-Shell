@@ -34,6 +34,7 @@ This is the last administrator.
 %1 is still logged in. Log out there first.
 This layout is not known.
 This time zone is not known.
+This language is not known.
 Write the time like 2027-01-31 18:30.
 This computer trusts Avola's drivers already.
 The computer did not take the request.

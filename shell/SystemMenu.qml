@@ -21,6 +21,7 @@ Popup {
             [L.t("Bazaar"), () => program("io.github.kolunmi.Bazaar", L.t("Bazaar")), "install shop store flatpak"]]],
         [L.t("Settings"), "sliders", [
             [L.t("Date and time"), () => system("time"), "time zone clock hour"],
+            [L.t("Language"), () => system("language"), "language translation country dates numbers format"],
             [L.t("Users"), () => system("users"), "new user account password"],
             [L.t("Keyboard"), () => system("keyboard"), "layout language german light backlight"],
             [L.t("Mouse and touchpad"), () => system("pointer"), "scroll pointer tap"],

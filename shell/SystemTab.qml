@@ -8,7 +8,7 @@ Row {
     spacing: 20
     width: parent.width
 
-    readonly property var parts: [["time", L.t("Date and time")], ["users", L.t("Users")], ["keyboard", L.t("Keyboard")],
+    readonly property var parts: [["time", L.t("Date and time")], ["language", L.t("Language")], ["users", L.t("Users")], ["keyboard", L.t("Keyboard")],
         ["pointer", L.t("Mouse and touchpad")], ["gestures", L.t("Gestures")],
         ["programs", L.t("Default programs")], ["night", L.t("Night light")],
         ["start", L.t("Start at login")], ["about", L.t("About")]]
@@ -28,7 +28,7 @@ Row {
     }
     Loader {
         width: tab.width - 190
-        source: ({ time: "SysTime.qml", users: "SysUsers.qml", keyboard: "SysKeyboard.qml", pointer: "SysPointer.qml", gestures: "SysGestures.qml",
+        source: ({ time: "SysTime.qml", language: "SysLanguage.qml", users: "SysUsers.qml", keyboard: "SysKeyboard.qml", pointer: "SysPointer.qml", gestures: "SysGestures.qml",
             programs: "SysPrograms.qml", night: "SysNight.qml", start: "SysStart.qml", about: "SysAbout.qml" })[tab.shell.systemPart]
         onLoaded: {
             item.say.connect(text => tab.say(text));

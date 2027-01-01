@@ -27,6 +27,26 @@ Singleton {
             return {};
         }
     }
+    // Dates and numbers may belong to another country than the texts.
+    readonly property var formats: Qt.locale((["LC_ALL", "LC_TIME", "LANG"].map(n => Quickshell.env(n) ?? "").find(v => v !== "") ?? "en_US").split(".")[0])
+    // "long": Friday, 1 January 2027   "day": without the year   "bar": Fri 1 Jan   "month": January 2027   "narrow": 1/1
+    function date(when, what, country) {
+        const place = country ?? formats;
+        if (what === "month")
+            return place.name.startsWith("zh") || place.name.startsWith("ja") ? when.toLocaleDateString(place, "yyyy\u5e74M\u6708")
+                : place.standaloneMonthName(when.getMonth(), Locale.LongFormat) + " " + when.getFullYear();
+        if (what === "narrow")
+            return when.toLocaleDateString(place, place.dateFormat(Locale.ShortFormat).replace(/y+/, "").replace(/^[^dM]+|[^dM.]+$/g, ""));
+        let shape = place.dateFormat(Locale.LongFormat);
+        if (!shape.includes("dddd"))
+            shape = "dddd, " + shape;
+        if (what !== "long")
+            shape = shape.replace(/y+('?\u5e74'?|\ub144 ?)/, "").replace(/,?\s*('de'|'del')?\s*y+(\s*'[^']*'\.?)?/, "").replace(/^[\s,.]+|[\s,]+$/g, "");
+        if (what === "bar")
+            shape = shape.replace("dddd,", "ddd").replace("dddd", "ddd").replace("MMMM", "MMM").replace(/ 'de' /g, " ");
+        return when.toLocaleDateString(place, shape);
+    }
+
     function fill(text, values) { return text.replace(/%([1-9])/g, (all, n) => values[n - 1] ?? all); }
 
     // t("Password for %1", name)

@@ -31,7 +31,7 @@ Item {
             font.features: ({ "tnum": 1 })
         }
         Text {
-            text: clock.date.toLocaleDateString(Qt.locale("de_AT"), face.vertical ? "d.M." : "ddd d. MMM")
+            text: L.date(clock.date, face.vertical ? "narrow" : "bar")
             color: Theme.barText
             opacity: 0.85
             font.pixelSize: face.oneLine ? 12 : 10

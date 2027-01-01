@@ -58,7 +58,7 @@ Scope {
                 }
                 Text {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    text: clock.date.toLocaleDateString(Qt.locale("de_AT"), "dddd, d. MMMM")
+                    text: L.date(clock.date, "day")
                     color: Theme.text
                     font.pixelSize: 16
                 }

@@ -31,7 +31,7 @@ Popup {
             id: day
             anchors.top: time.bottom
             width: parent.width
-            text: clock.date.toLocaleDateString(Qt.locale("de_AT"), "dddd, d. MMMM yyyy")
+            text: L.date(clock.date, "long")
             elide: Text.ElideRight
             color: Theme.text
             opacity: 0.7
