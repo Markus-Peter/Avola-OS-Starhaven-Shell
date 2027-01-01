@@ -87,14 +87,12 @@
 "Keep here": "Mantieni qui",
 "Minimize": "Minimizza",
 "Close": "Chiudi",
-"6 to 16 characters: only the letters a to x and numbers.": "Da 6 a 16 caratteri: solo le lettere dalla a alla x e numeri.",
 "The two passwords are not the same.": "Le due password non sono uguali.",
 "All set": "Tutto pronto",
 "One small thing first": "Prima una piccola cosa",
 "A password for the driver key": "Una password per la chiave dei driver",
 "Avola brings drivers for TUXEDO laptops, for the keyboard light and the fans. Your computer is well protected (Secure Boot is on), so it asks you once whether you want them.\n\nThink of a short password for that question. You type it once at the next start and never again.": "Avola include driver per i portatili TUXEDO, per la luce della tastiera e le ventole. Il tuo computer è ben protetto (Secure Boot è attivo), quindi ti chiede una volta se li vuoi.\n\nPensa a una password breve per questa domanda. La scrivi una volta al prossimo avvio e poi mai più.",
 "Secure Boot is on: this computer only loads drivers it trusts. The TUXEDO drivers (keyboard light, fans) are signed with Avola's own key, which it does not know yet.\n\nChoose a password for this. You need it only once, at the next start.": "Secure Boot è attivo: questo computer carica solo i driver di cui si fida. I driver TUXEDO (luce della tastiera, ventole) sono firmati con la chiave di Avola, che non conosce ancora.\n\nScegli una password. Ti serve una volta sola, al prossimo avvio.",
-"6 to 16 characters: letters a to x and numbers": "Da 6 a 16 caratteri: lettere dalla a alla x e numeri",
 "The same password again": "Di nuovo la stessa password",
 "At the next start after installing a blue screen appears.": "Al primo avvio dopo l'installazione appare una schermata blu.",
 "At the next start a blue screen appears.": "Al prossimo avvio appare una schermata blu.",
@@ -872,5 +870,7 @@
 "The login screen uses this language from the next start.": "La schermata di accesso userà questa lingua dal prossimo avvio.",
 "This language is not known.": "Questa lingua non è conosciuta.",
 "language translation country dates numbers format": "lingua traduzione paese date numeri formato language",
-"Changes here count after logging out and in.": "Qui le modifiche valgono dopo essere usciti e rientrati."
+"Changes here count after logging out and in.": "Qui le modifiche valgono dopo essere usciti e rientrati.",
+"6 to 16 characters, without spaces": "Da 6 a 16 caratteri, senza spazi",
+"6 to 16 characters, without spaces.": "Da 6 a 16 caratteri, senza spazi."
 }

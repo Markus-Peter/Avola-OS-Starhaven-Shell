@@ -87,14 +87,12 @@
 "Keep here": "固定在此处",
 "Minimize": "最小化",
 "Close": "关闭",
-"6 to 16 characters: only the letters a to x and numbers.": "6 到 16 个字符：只能用字母 a 到 x 和数字。",
 "The two passwords are not the same.": "两次输入的密码不一致。",
 "All set": "一切就绪",
 "One small thing first": "先做一件小事",
 "A password for the driver key": "驱动密钥的密码",
 "Avola brings drivers for TUXEDO laptops, for the keyboard light and the fans. Your computer is well protected (Secure Boot is on), so it asks you once whether you want them.\n\nThink of a short password for that question. You type it once at the next start and never again.": "Avola 自带 TUXEDO 笔记本电脑的驱动，用于键盘灯和风扇。您的电脑保护得很好（Secure Boot 已开启），所以它会问您一次是否需要这些驱动。\n\n请为此想一个简短的密码。下次启动时输入一次，以后就不再需要了。",
 "Secure Boot is on: this computer only loads drivers it trusts. The TUXEDO drivers (keyboard light, fans) are signed with Avola's own key, which it does not know yet.\n\nChoose a password for this. You need it only once, at the next start.": "Secure Boot 已开启：此电脑只加载它信任的驱动。TUXEDO 驱动（键盘灯、风扇）使用 Avola 自己的密钥签名，而电脑还不认识这个密钥。\n\n请为此设置一个密码。只在下次启动时需要用一次。",
-"6 to 16 characters: letters a to x and numbers": "6 到 16 个字符：字母 a 到 x 和数字",
 "The same password again": "再次输入相同的密码",
 "At the next start after installing a blue screen appears.": "安装后下次启动时，会出现一个蓝色屏幕。",
 "At the next start a blue screen appears.": "下次启动时，会出现一个蓝色屏幕。",
@@ -872,5 +870,7 @@
 "The login screen uses this language from the next start.": "登录界面将从下次启动起使用此语言。",
 "This language is not known.": "未知的语言。",
 "language translation country dates numbers format": "语言 翻译 国家 日期 数字 格式 language",
-"Changes here count after logging out and in.": "此处的更改在注销并重新登录后生效。"
+"Changes here count after logging out and in.": "此处的更改在注销并重新登录后生效。",
+"6 to 16 characters, without spaces": "6 到 16 个字符，不含空格",
+"6 to 16 characters, without spaces.": "6 到 16 个字符，不含空格。"
 }

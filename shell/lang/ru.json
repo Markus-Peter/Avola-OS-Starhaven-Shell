@@ -87,14 +87,12 @@
 "Keep here": "Оставить здесь",
 "Minimize": "Свернуть",
 "Close": "Закрыть",
-"6 to 16 characters: only the letters a to x and numbers.": "От 6 до 16 знаков: только буквы от a до x и цифры.",
 "The two passwords are not the same.": "Пароли не совпадают.",
 "All set": "Всё готово",
 "One small thing first": "Сначала одна мелочь",
 "A password for the driver key": "Пароль для ключа драйверов",
 "Avola brings drivers for TUXEDO laptops, for the keyboard light and the fans. Your computer is well protected (Secure Boot is on), so it asks you once whether you want them.\n\nThink of a short password for that question. You type it once at the next start and never again.": "В Avola есть драйверы для ноутбуков TUXEDO: для подсветки клавиатуры и вентиляторов. Ваш компьютер хорошо защищён (Secure Boot включён), поэтому он один раз спросит, нужны ли они вам.\n\nПридумайте для этого вопроса короткий пароль. Вы введёте его один раз при следующем запуске, и больше он не понадобится.",
 "Secure Boot is on: this computer only loads drivers it trusts. The TUXEDO drivers (keyboard light, fans) are signed with Avola's own key, which it does not know yet.\n\nChoose a password for this. You need it only once, at the next start.": "Secure Boot включён: этот компьютер загружает только те драйверы, которым доверяет. Драйверы TUXEDO (подсветка клавиатуры, вентиляторы) подписаны собственным ключом Avola, которого он ещё не знает.\n\nПридумайте для этого пароль. Он понадобится только один раз, при следующем запуске.",
-"6 to 16 characters: letters a to x and numbers": "6–16 знаков: буквы от a до x и цифры",
 "The same password again": "Тот же пароль ещё раз",
 "At the next start after installing a blue screen appears.": "При первом запуске после установки появится синий экран.",
 "At the next start a blue screen appears.": "При следующем запуске появится синий экран.",
@@ -872,5 +870,7 @@
 "The login screen uses this language from the next start.": "Экран входа использует этот язык со следующего запуска.",
 "This language is not known.": "Этот язык неизвестен.",
 "language translation country dates numbers format": "язык перевод страна даты числа формат language",
-"Changes here count after logging out and in.": "Изменения здесь действуют после нового входа."
+"Changes here count after logging out and in.": "Изменения здесь действуют после нового входа.",
+"6 to 16 characters, without spaces": "От 6 до 16 символов, без пробелов",
+"6 to 16 characters, without spaces.": "От 6 до 16 символов, без пробелов."
 }

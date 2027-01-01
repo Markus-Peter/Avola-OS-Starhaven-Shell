@@ -23,9 +23,9 @@ PanelWindow {
     function save() {
         if (busy)
             return;
-        // The blue screen knows only an American keyboard; these keys are the same on a German one.
-        if (!/^[a-xA-X0-9]{6,16}$/.test(first.text)) {
-            trouble = L.t("6 to 16 characters: only the letters a to x and numbers.");
+        // Typed on an American keyboard, like later at the blue screen (shell.qml, applyInput).
+        if (!/^[!-~]{6,16}$/.test(first.text)) {
+            trouble = L.t("6 to 16 characters, without spaces.");
             return;
         }
         if (first.text !== second.text) {
@@ -81,7 +81,7 @@ PanelWindow {
                 font.pixelSize: 13
                 lineHeight: 1.1
             }
-            Field { id: first; visible: !window.done; width: parent.width; secret: true; hint: L.t("6 to 16 characters: letters a to x and numbers"); onAccepted: second.grab() }
+            Field { id: first; visible: !window.done; width: parent.width; secret: true; hint: L.t("6 to 16 characters, without spaces"); onAccepted: second.grab() }
             Field { id: second; visible: !window.done; width: parent.width; secret: true; hint: L.t("The same password again"); onAccepted: window.save() }
             Text {
                 width: parent.width

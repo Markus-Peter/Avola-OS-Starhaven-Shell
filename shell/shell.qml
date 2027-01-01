@@ -413,8 +413,11 @@ ShellRoot {
     function applyInput() {
         const text = s => "'" + s.replace(/[^A-Za-z0-9_.,:-]/g, "") + "'";
         const speed = v => ((v - 50) / 50).toFixed(2);
-        const layouts = [Settings.kbLayout || (Settings.kbSecond ? Settings.kbSystem : ""), Settings.kbSecond].filter(k => k !== "");
-        const keys = layouts.length === 0 ? "" : " kb_layout = " + text(layouts.map(k => k.split(":")[0]).join(","))
+        // The blue screen for the driver key only knows an American keyboard. So its password is typed on one
+        // here too: the same keys work there, whatever is printed on them.
+        const layouts = root.driverKey ? ["us"] : Settings.kbLayout === "" && Settings.kbSecond === "" ? Settings.kbSystems
+            : [Settings.kbLayout || Settings.kbSystem, Settings.kbSecond].filter(k => k !== "");
+        const keys = " kb_layout = " + text(layouts.map(k => k.split(":")[0]).join(","))
             + ", kb_variant = " + text(layouts.map(k => k.split(":")[1] ?? "").join(","))
             + ", kb_options = " + text(layouts.length > 1 ? "grp:alt_shift_toggle" : "") + ",";
         const lua = "hl.config({ input = {" + keys + " repeat_rate = " + Settings.kbRate + ", repeat_delay = " + Settings.kbDelay
@@ -429,6 +432,8 @@ ShellRoot {
             Quickshell.execDetached(["hyprctl", "eval", lua + pads.join("")]);
         });
     }
+    Timer { id: newKeyboard; interval: 1500; onTriggered: input.restart() }
+    onDriverKeyChanged: input.restart()
     Timer { id: input; interval: 200; onTriggered: { root.applyInput(); Gestures.apply(); Workspaces.apply(); } }
 
     // Window settings live in Hyprland; the shell hands them over.
@@ -548,6 +553,8 @@ ShellRoot {
             Screens.restore();
         }
         function onKbLayoutChanged() { input.restart(); }
+        // The installer tries several keyboards while it works one out; only the last one counts.
+        function onKbSystemsChanged() { newKeyboard.restart(); }
         function onKbSecondChanged() { input.restart(); }
         function onKbRateChanged() { input.restart(); }
         function onKbDelayChanged() { input.restart(); }

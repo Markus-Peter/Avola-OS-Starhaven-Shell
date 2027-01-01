@@ -214,10 +214,12 @@ Singleton {
     // Our own writing is not news: reading it back would undo a choice made in that very moment.
     Timer { id: own; interval: 700 }
     // The system's keyboard, chosen in the installer.
-    readonly property string kbSystem: {
-        const word = what => (keyboardFile.text().match(new RegExp('"Xkb' + what + '"\\s+"([^",]*)')) ?? ["", ""])[1];
-        const layout = word("Layout") || "de", variant = word("Variant");
-        return variant ? layout + ":" + variant : layout;
+    readonly property string kbSystem: kbSystems[0]
+    // It can be two at once: English and Russian.
+    readonly property var kbSystems: {
+        const words = what => (keyboardFile.text().match(new RegExp('"Xkb' + what + '"\\s+"([^"]*)')) ?? ["", ""])[1].split(",");
+        const variants = words("Variant");
+        return words("Layout").map((layout, i) => (layout || "de") + (variants[i] ? ":" + variants[i] : ""));
     }
     FileView {
         id: keyboardFile

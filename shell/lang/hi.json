@@ -87,14 +87,12 @@
 "Keep here": "यहाँ रखें",
 "Minimize": "छोटा करें",
 "Close": "बंद करें",
-"6 to 16 characters: only the letters a to x and numbers.": "6 से 16 अक्षर: केवल a से x तक के अक्षर और अंक।",
 "The two passwords are not the same.": "दोनों पासवर्ड एक जैसे नहीं हैं।",
 "All set": "सब तैयार है",
 "One small thing first": "पहले एक छोटा सा काम",
 "A password for the driver key": "ड्राइवर कुंजी के लिए पासवर्ड",
 "Avola brings drivers for TUXEDO laptops, for the keyboard light and the fans. Your computer is well protected (Secure Boot is on), so it asks you once whether you want them.\n\nThink of a short password for that question. You type it once at the next start and never again.": "Avola में TUXEDO लैपटॉप के ड्राइवर शामिल हैं, कीबोर्ड लाइट और पंखों के लिए। आपका कंप्यूटर अच्छी तरह सुरक्षित है (Secure Boot चालू है), इसलिए वह आपसे एक बार पूछता है कि क्या आप ये ड्राइवर चाहते हैं।\n\nइस सवाल के लिए एक छोटा पासवर्ड सोचें। उसे अगली बार चालू होने पर एक बार टाइप करना है, फिर कभी नहीं।",
 "Secure Boot is on: this computer only loads drivers it trusts. The TUXEDO drivers (keyboard light, fans) are signed with Avola's own key, which it does not know yet.\n\nChoose a password for this. You need it only once, at the next start.": "Secure Boot चालू है: यह कंप्यूटर केवल भरोसेमंद ड्राइवर लोड करता है। TUXEDO के ड्राइवर (कीबोर्ड लाइट, पंखे) Avola की अपनी कुंजी से साइन किए गए हैं, जिसे यह अभी नहीं पहचानता।\n\nइसके लिए एक पासवर्ड चुनें। इसकी ज़रूरत केवल एक बार होगी, अगली बार चालू होने पर।",
-"6 to 16 characters: letters a to x and numbers": "6 से 16 अक्षर: a से x तक के अक्षर और अंक",
 "The same password again": "वही पासवर्ड दोबारा",
 "At the next start after installing a blue screen appears.": "इंस्टॉल के बाद अगली बार चालू होने पर एक नीली स्क्रीन दिखेगी।",
 "At the next start a blue screen appears.": "अगली बार चालू होने पर एक नीली स्क्रीन दिखेगी।",
@@ -872,5 +870,7 @@
 "The login screen uses this language from the next start.": "लॉगिन स्क्रीन अगली बार चालू होने से यह भाषा इस्तेमाल करेगी।",
 "This language is not known.": "यह भाषा ज्ञात नहीं है।",
 "language translation country dates numbers format": "भाषा अनुवाद देश तारीख संख्या language",
-"Changes here count after logging out and in.": "यहाँ के बदलाव लॉग आउट करके फिर लॉग इन करने पर लागू होंगे।"
+"Changes here count after logging out and in.": "यहाँ के बदलाव लॉग आउट करके फिर लॉग इन करने पर लागू होंगे।",
+"6 to 16 characters, without spaces": "6 से 16 अक्षर, बिना खाली जगह",
+"6 to 16 characters, without spaces.": "6 से 16 अक्षर, बिना खाली जगह।"
 }

@@ -87,14 +87,12 @@
 "Keep here": "Hier behalten",
 "Minimize": "Minimieren",
 "Close": "Schließen",
-"6 to 16 characters: only the letters a to x and numbers.": "6 bis 16 Zeichen: nur die Buchstaben a bis x und Zahlen.",
 "The two passwords are not the same.": "Die beiden Passwörter sind nicht gleich.",
 "All set": "Alles bereit",
 "One small thing first": "Erst noch eine Kleinigkeit",
 "A password for the driver key": "Ein Passwort für den Treiberschlüssel",
 "Avola brings drivers for TUXEDO laptops, for the keyboard light and the fans. Your computer is well protected (Secure Boot is on), so it asks you once whether you want them.\n\nThink of a short password for that question. You type it once at the next start and never again.": "Avola bringt Treiber für TUXEDO-Laptops mit, für das Tastaturlicht und die Lüfter. Dein Computer ist gut geschützt (Secure Boot ist an), deshalb fragt er dich einmal, ob du sie haben möchtest.\n\nDenk dir für diese Frage ein kurzes Passwort aus. Du tippst es einmal beim nächsten Start ein und danach nie wieder.",
 "Secure Boot is on: this computer only loads drivers it trusts. The TUXEDO drivers (keyboard light, fans) are signed with Avola's own key, which it does not know yet.\n\nChoose a password for this. You need it only once, at the next start.": "Secure Boot ist an: Dieser Computer lädt nur Treiber, denen er vertraut. Die TUXEDO-Treiber (Tastaturlicht, Lüfter) sind mit Avolas eigenem Schlüssel signiert, den er noch nicht kennt.\n\nWähle dafür ein Passwort. Du brauchst es nur einmal, beim nächsten Start.",
-"6 to 16 characters: letters a to x and numbers": "6 bis 16 Zeichen: Buchstaben a bis x und Zahlen",
 "The same password again": "Noch einmal dasselbe Passwort",
 "At the next start after installing a blue screen appears.": "Beim nächsten Start nach der Installation erscheint ein blauer Bildschirm.",
 "At the next start a blue screen appears.": "Beim nächsten Start erscheint ein blauer Bildschirm.",
@@ -872,5 +870,7 @@
 "The login screen uses this language from the next start.": "Der Anmeldebildschirm benutzt diese Sprache ab dem nächsten Start.",
 "This language is not known.": "Diese Sprache ist nicht bekannt.",
 "language translation country dates numbers format": "sprache übersetzung land datum zahlen format language",
-"Changes here count after logging out and in.": "Änderungen hier gelten nach dem Ab- und Anmelden."
+"Changes here count after logging out and in.": "Änderungen hier gelten nach dem Ab- und Anmelden.",
+"6 to 16 characters, without spaces": "6 bis 16 Zeichen, ohne Leerzeichen",
+"6 to 16 characters, without spaces.": "6 bis 16 Zeichen, ohne Leerzeichen."
 }
