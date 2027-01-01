@@ -115,6 +115,10 @@ if template.is_dir():
     run("gsettings", "set", interface, "cursor-theme", name)
     run("gsettings", "set", interface, "cursor-size", size)
     run("hyprctl", "setcursor", name, size)
+    # Programs of the older kind (X11, such as Claude Desktop) look here, also while they run.
+    # Otherwise they take a black and white pointer in a size of their own.
+    (state / "xresources").write_text(f"Xcursor.theme: {name}\nXcursor.size: {size}\n")
+    run("xrdb", "-merge", "-nocpp", str(state / "xresources"))
 
 # PTLA-portal draws app icons in the theme's colours, if that is switched on there.
 run("ptla", "--retint", "--if-changed", "--accent", c["accent"], "--window", c["window"], "--text", c["text"])
