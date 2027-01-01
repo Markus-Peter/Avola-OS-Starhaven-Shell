@@ -44,10 +44,22 @@ Column {
             options: [["main", "First screen", tab.key === "main"], ["other", "Other screens", tab.key === "other"]]
             onChosen: v => {
                 tab.key = v;
-                if (v === "other")
-                    tab.say(Settings.otherBars === "own" ? "The other screens have their own layout."
-                        : "The other screens copy the first one until you change something here.");
             }
+        }
+    }
+    // Here as well as under "Bars": whoever arranges the other screens wants to see something there.
+    Choice {
+        visible: tab.key === "other"
+        title: "Bars and dock on the other screens"
+        note: Settings.screens !== "all" ? "Nothing is shown there now"
+            : Settings.otherBars === "own" ? "They have their own layout"
+            : "They copy the first screen until you change something below"
+        options: [["none", "None", true], ["same", "Same as the first", true], ["own", "Their own", true]]
+        value: Settings.screens !== "all" ? "none" : Settings.otherBars
+        onChosen: v => {
+            Settings.screens = v === "none" ? "main" : "all";
+            if (v !== "none")
+                Settings.otherBars = v;
         }
     }
 
