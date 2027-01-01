@@ -28,22 +28,30 @@ Popup {
             label: panel.adapter?.discovering ? "Searching... – stop" : "Search for new devices"
             onClicked: panel.adapter.discovering = !panel.adapter.discovering
         }
+        Text {
+            visible: Pairing.failed !== ""
+            width: parent.width
+            wrapMode: Text.WordWrap
+            text: "That did not work. Switch the device to pairing (often: hold its Bluetooth button until it blinks) and click it again."
+            color: Theme.warning
+            font.pixelSize: 11
+        }
         Repeater {
             model: (panel.adapter?.enabled ? Bluetooth.devices.values : []).slice(0, 10)
             Line {
                 required property var modelData
                 label: modelData.name || modelData.address
-                detail: modelData.connected ? "connected" : (modelData.paired ? "" : "new")
-                on: modelData.connected
+                detail: modelData.address === Pairing.wanted ? "connecting\u2026"
+                    : modelData.address === Pairing.failed && !modelData.paired ? "did not connect"
+                    : !modelData.paired ? "new" : modelData.connected ? "connected" : ""
+                on: modelData.paired && modelData.connected
                 onClicked: {
-                    if (modelData.connected)
+                    if (!modelData.paired)
+                        Pairing.pair(modelData);
+                    else if (modelData.connected)
                         modelData.disconnect();
-                    else if (modelData.paired)
+                    else
                         modelData.connect();
-                    else {
-                        modelData.trusted = true;
-                        modelData.pair();
-                    }
                 }
             }
         }

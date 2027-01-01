@@ -2,6 +2,7 @@
 //@ pragma UseQApplication
 import QtQuick
 import Quickshell
+import Quickshell.Bluetooth
 import Quickshell.Hyprland
 import Quickshell.Io
 
@@ -280,6 +281,18 @@ ShellRoot {
 
     LockScreen { id: lockScreen }
     PasswordPrompt {}
+
+    // New Bluetooth devices.
+    LazyLoader { active: Pairing.question !== null || Pairing.shown !== ""; PairingAsk {} }
+    IpcHandler {
+        target: "pairing"
+        function ready(): bool { return Pairing.ready; }
+        function asking(): string { return Pairing.question ? Pairing.question.kind + " " + Pairing.question.name + " " + Pairing.question.code : ""; }
+        function shown(): string { return Pairing.shown; }
+        function answer(yes: bool, text: string): void { Pairing.answer(yes, text); }
+        function pair(address: string): void { Pairing.pair(Bluetooth.devices.values.find(d => d.address === address)); }
+        function failed(): string { return Pairing.failed; }
+    }
     property bool driverKey: false      // the window for the driver key's password
     property bool installing: false
     LazyLoader { active: root.driverKey; DriverKey { shell: root; installing: root.installing } }
@@ -309,7 +322,7 @@ ShellRoot {
         function list(): string { return (Batteries.laptop ? "laptop " + Batteries.percent(Batteries.laptop) + "; " : "") + Batteries.extras.map(d => d.model + " " + Batteries.percent(d)).join("; "); }
         function look(): void { Batteries.look(); }
     }
-    Component.onCompleted: { Batteries.look(); KeyLight.level; }
+    Component.onCompleted: { Batteries.look(); KeyLight.level; Pairing.start(); }
     IpcHandler {
         target: "keylight"
         function step(by: int): void { KeyLight.step(by); }
