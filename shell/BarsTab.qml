@@ -69,10 +69,17 @@ Row {
         Text {
             width: parent.width
             wrapMode: Text.WordWrap
-            text: "All screens share them: each screen shows one. Super + a number goes there, 0 is the tenth."
+            text: "Super + a number goes there, 0 is the tenth."
             color: Theme.text
             opacity: 0.6
             font.pixelSize: 11
+        }
+        Choice {
+            title: "Workspaces with several screens"
+            note: Settings.workspacesOwn ? "Swiping changes only the screen with the mouse" : "All screens share one row, and each shows one of them"
+            options: [[false, "Shared", true], [true, "Each screen its own", true]]
+            value: Settings.workspacesOwn
+            onChosen: v => Workspaces.choose(v)
         }
         Choice {
             title: "Clock"

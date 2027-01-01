@@ -200,6 +200,12 @@ ShellRoot {
 
     // For scripts and the image's own test.
     IpcHandler {
+        target: "workspaces"
+        function own(on: bool): void { Workspaces.choose(on); }
+        function answer(): string { return Workspaces.answer; }
+        function shown(): string { return Quickshell.screens.map(s => s.name + ": " + Workspaces.idsFor(s).map(id => Workspaces.label(id, s)).join(" ")).join(" | "); }
+    }
+    IpcHandler {
         target: "gestures"
         function run(action: string): void {
             if (action === "apps")
@@ -423,7 +429,7 @@ ShellRoot {
             Quickshell.execDetached(["hyprctl", "eval", lua + pads.join("")]);
         });
     }
-    Timer { id: input; interval: 200; onTriggered: { root.applyInput(); Gestures.apply(); } }
+    Timer { id: input; interval: 200; onTriggered: { root.applyInput(); Gestures.apply(); Workspaces.apply(); } }
 
     // Window settings live in Hyprland; the shell hands them over.
     function applyHyprland() {

@@ -90,6 +90,8 @@ Singleton {
     property alias touchTyping: data.touchTyping
     property alias gesturesOn: data.gesturesOn
     property alias gestures: data.gestures              // what you changed: "3up" -> an action of Gestures
+    property alias workspacesOwn: data.workspacesOwn    // each screen has its own ones
+    property alias screenSlots: data.screenSlots        // screen -> its block of ten numbers
     property alias workspaces: data.workspaces          // how many the bar always shows, 1 to 10
     property alias night: data.night            // "off", "sun", "own" or "always"
     property alias nightFrom: data.nightFrom    // minutes of the day
@@ -309,6 +311,8 @@ Singleton {
             property bool gesturesOn: true
             property var gestures: ({})
             property int workspaces: 4
+            property bool workspacesOwn: false
+            property var screenSlots: ({})
             property string night: "off"
             property int nightFrom: 1260
             property int nightTo: 420
