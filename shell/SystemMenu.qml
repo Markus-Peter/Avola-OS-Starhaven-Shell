@@ -85,7 +85,7 @@ Popup {
         if (DesktopEntries.byId(id))
             Apps.open(id);
         else
-            Quickshell.execDetached(["notify-send", "-a", L.t("Avola"), name, L.t("Not installed yet. With internet it comes by itself after the first start.")]);
+            Quickshell.execDetached(["notify-send", "-a", "Avola", name, L.t("Not installed yet. With internet it comes by itself after the first start.")]);
     }
     // The menu goes away first, so it is not in the picture.
     function soon(command) { Quickshell.execDetached(["/usr/bin/bash", "-c", 'sleep 0.4; exec "$@"', "menu"].concat(command)); }

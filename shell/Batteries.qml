@@ -33,7 +33,7 @@ Singleton {
                 continue;
             told[key] = step;
             const last = key === "laptop" && step <= 10;
-            Quickshell.execDetached(["notify-send", "-a", L.t("Avola"), "-u", last ? "critical" : "normal", L.t("%1: battery at %2 %", name, now),
+            Quickshell.execDetached(["notify-send", "-a", "Avola", "-u", last ? "critical" : "normal", L.t("%1: battery at %2 %", name, now),
                 key !== "laptop" ? L.t("Time to charge it.") : last ? L.t("Plug it in now, or save your work.") : L.t("Plug it in soon.")]);
         }
     }

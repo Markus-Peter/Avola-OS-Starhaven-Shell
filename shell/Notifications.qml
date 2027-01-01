@@ -43,7 +43,7 @@ Scope {
                         id: card
                         required property var modelData
                         // Our own helper programs speak English; the word book knows their sentences.
-                        readonly property bool ours: [L.t("Avola"), "Avola apps", "avola-app", L.t("Dictation")].includes(modelData.appName)
+                        readonly property bool ours: ["Avola", "Avola OS", "Dictation"].includes(modelData.appName)
                         width: list.width
                         height: texts.height + 20
                         radius: Theme.corner(32)
