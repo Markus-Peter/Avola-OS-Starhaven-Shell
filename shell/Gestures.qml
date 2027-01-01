@@ -36,7 +36,7 @@ Singleton {
     })
     function rules(fingers, move) {
         const action = of(fingers, move);
-        const start = (direction, what) => "{ fingers = " + fingers + ", direction = '" + direction + "', " + what + " }";
+        const start = (direction, what) => "{ fingers = " + fingers + ", direction = '" + direction + "', " + what + ", disable_inhibit = true }";   // also in a virtual machine's window
         const call = command => "action = function() hl.dispatch(" + command + ") end";
         if (action === "none")
             return [];
@@ -56,7 +56,7 @@ Singleton {
             const lua = ["hl.config({ gestures = { workspace_swipe_use_r = true } })"];
             // Ours away first: Hyprland refuses a second gesture for the same movement. Hyprland itself
             // keeps the list: it outlives the shell, and a reload clears it together with the gestures.
-            lua.push("for _, g in ipairs(avola_gestures or {}) do hl.gesture({ fingers = g[1], direction = g[2], action = 'unset' }) end",
+            lua.push("for _, g in ipairs(avola_gestures or {}) do hl.gesture({ fingers = g[1], direction = g[2], action = 'unset', disable_inhibit = true }) end",
                 "avola_gestures = {}",
                 "local function add(g) hl.gesture(g); table.insert(avola_gestures, { g.fingers, g.direction }) end");
             if (Settings.gesturesOn)
