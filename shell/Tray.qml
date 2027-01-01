@@ -14,6 +14,7 @@ Row {
     required property var barScreen
     property bool low: false            // in a bar at the bottom: menus open upwards
     spacing: 6
+    readonly property int symbol: Math.min(26, Math.round(32 * Settings.buttonSize / 100))     // as in BarButton
 
     Repeater {
         model: SystemTray.items.values
@@ -23,7 +24,7 @@ Row {
             width: 20
             height: 26
 
-            // One colour for all app icons, as decided.
+            // One colour for all app icons, the theme's, like the symbols beside them.
             Image {
                 id: picture
                 anchors.centerIn: parent
@@ -33,12 +34,21 @@ Row {
                 source: entry.modelData.icon
                 visible: false
             }
+            // First bright, so that dark symbols show too, then painted. In one step white ones would glow.
             MultiEffect {
+                id: bright
                 anchors.fill: picture
                 source: picture
                 brightness: 0.6
+                visible: false
+                layer.enabled: true
+                layer.textureSize: Qt.size(36, 36)
+            }
+            MultiEffect {
+                anchors.fill: picture
+                source: bright
                 colorization: 1
-                colorizationColor: Theme.text
+                colorizationColor: Theme.accent
             }
 
             QsMenuAnchor {
@@ -116,14 +126,14 @@ Row {
         readonly property var mouse: Batteries.mouse
         visible: mouse !== null
         anchors.verticalCenter: parent.verticalCenter
-        spacing: 3
+        spacing: 1
         Icon {
-            width: 18
-            height: 18
+            width: tray.symbol
+            height: width
             name: "mouse"
             MouseArea {
                 anchors.fill: parent
-                anchors.margins: -6
+                anchors.margins: -2
                 onClicked: tray.shell.toggle("battery", tray.barScreen)
             }
         }
@@ -139,14 +149,16 @@ Row {
         readonly property var battery: Batteries.laptop
         visible: battery !== null
         anchors.verticalCenter: parent.verticalCenter
-        spacing: 3
+        spacing: 1
         BatteryIcon {
+            width: tray.symbol
+            height: width
             level: laptopLevel.battery?.percentage ?? 0
             low: laptopLevel.battery !== null && Batteries.low(laptopLevel.battery)
             charging: !UPower.onBattery
             MouseArea {
                 anchors.fill: parent
-                anchors.margins: -6
+                anchors.margins: -2
                 onClicked: tray.shell.toggle("battery", tray.barScreen)
             }
         }
