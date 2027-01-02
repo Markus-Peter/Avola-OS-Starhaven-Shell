@@ -120,6 +120,10 @@ Singleton {
     readonly property color accentText: contrast(Qt.color("#000000"), accent) > contrast(Qt.color("#ffffff"), accent)
         ? "#0a0a0a" : "#ffffff"
     readonly property color warning: fit(Qt.color(lists.status[mode].w), window, 3)
+    // The battery: saving, full speed, and nearly empty (red, unless the theme itself is red).
+    readonly property color saving: fit(Qt.color("#35b56a"), window, 3)
+    readonly property color fast: fit(Qt.color("#f08020"), window, 3)
+    readonly property color empty: accent.hslSaturation > 0.3 && (accent.hslHue < 0.06 || accent.hslHue > 0.92) ? warning : fit(Qt.color("#e5383b"), window, 3)
 
     // Colours that go with the accent, in KDE's order: turns of the colour wheel.
     readonly property var partners: [

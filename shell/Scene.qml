@@ -3,7 +3,9 @@
 // currents and pulses come from a map of the picture, rain, snow and shooting stars are drawn.
 import QtQuick
 import Quickshell
+import Quickshell.Hyprland
 import Quickshell.Io
+import Quickshell.Services.UPower
 
 Item {
     id: scene
@@ -36,10 +38,21 @@ Item {
     property real pulsePhase: 0
     property real fallT: 0
     property real swayT: 0
-    FrameAnimation {
-        running: frame.moving
+    // 30 pictures a second: the whole screen is drawn anew each time, also the blur behind windows.
+    // It stands still where nobody looks (a full-screen window, a locked or resting screen) and on battery.
+    property var barScreen: null
+    readonly property bool hidden: Hyprland.monitorFor(barScreen)?.activeWorkspace?.hasFullscreen ?? false
+    readonly property bool still: UPower.onBattery || Pictures.away || hidden
+    readonly property bool runs: frame.moving && !still
+    Timer {
+        property double before: 0
+        running: scene.runs
+        interval: 33
+        repeat: true
+        onRunningChanged: before = Date.now()
         onTriggered: {
-            const dt = Math.min(0.1, frameTime);
+            const now = Date.now(), dt = Math.min(0.1, (now - before) / 1000);
+            before = now;
             scene.flowCells = (scene.flowCells + dt * scene.flow.speed_px / Math.max(1, scene.flow.scale_px)) % 32000;
             scene.pulsePhase = (scene.pulsePhase + dt * scene.pulse.rate_hz) % 1;
             scene.fallT = (scene.fallT + dt) % 600;
@@ -156,7 +169,7 @@ Item {
                 spec: modelData
                 fs: scene.unit
                 accent: Theme.accent
-                running: frame.moving
+                running: scene.runs
             }
         }
         WatchFace {

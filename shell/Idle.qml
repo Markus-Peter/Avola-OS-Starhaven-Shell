@@ -8,13 +8,37 @@ Scope {
     id: idle
     required property var shell
 
+    // Programs that play a video hold all three back (awake.py). When the
+    // video ends, the minutes count from the beginning.
+    property int held: 0
+    Process {
+        id: awake
+        running: true
+        stdinEnabled: true
+        command: ["/usr/bin/python3", "-I", Quickshell.shellPath("awake.py")]
+        stdout: SplitParser { onRead: line => idle.held = Number(line) || 0 }
+        onExited: { idle.held = 0; again.restart(); }
+    }
+    Timer { id: again; interval: 10000; onTriggered: awake.running = true }
+
+    component Waiting: IdleMonitor {
+        property bool wanted: false
+        property int minutes: 1
+        // After a change of its time a running monitor never reports again
+        // (Quickshell 0.3.2), so it is switched off and on.
+        property bool fresh: true
+        enabled: wanted && fresh && idle.held === 0
+        timeout: Math.max(1, minutes) * 60
+        respectInhibitors: true
+        onTimeoutChanged: { fresh = false; Qt.callLater(() => fresh = true); }
+    }
+
     // At home, with Caffeine on: the screen rests, no password to come back.
     // Only real input on the black screen ends it (Saver.qml): Hyprland also
     // calls it activity when the focus changes, and our own screen does that.
-    IdleMonitor {
-        enabled: Caffeine.on && Settings.caffeineScreen !== "on"
-        timeout: Math.max(1, Settings.caffeineAfter) * 60
-        respectInhibitors: true
+    Waiting {
+        wanted: Caffeine.on && Settings.caffeineScreen !== "on"
+        minutes: Settings.caffeineAfter
         // Written to the log, to find out why the rest sometimes does not come.
         onEnabledChanged: console.info("rest: waiting", enabled, timeout, "s")
         onIsIdleChanged: {
@@ -23,17 +47,14 @@ Scope {
                 idle.shell.rest(Settings.caffeineScreen);
         }
     }
-
-    IdleMonitor {
-        enabled: Settings.lockAfter > 0 && !Caffeine.on
-        timeout: Math.max(1, Settings.lockAfter) * 60
-        respectInhibitors: true     // a running video keeps the screen open
+    Waiting {
+        wanted: Settings.lockAfter > 0 && !Caffeine.on
+        minutes: Settings.lockAfter
         onIsIdleChanged: if (isIdle) idle.shell.lock()
     }
-    IdleMonitor {
-        enabled: Settings.sleepAfter > 0 && !Caffeine.on
-        timeout: Math.max(1, Settings.sleepAfter) * 60
-        respectInhibitors: true
+    Waiting {
+        wanted: Settings.sleepAfter > 0 && !Caffeine.on
+        minutes: Settings.sleepAfter
         onIsIdleChanged: if (isIdle) Quickshell.execDetached(["systemctl", "suspend"])
     }
 

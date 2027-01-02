@@ -1,4 +1,4 @@
-// Pinned and open apps, for the dock and the bottom panel. Right click keeps an app, or lets it go.
+// Pinned and open apps, for the dock and the bottom panel. Right click: DockMenu.qml.
 import QtQuick
 import Quickshell
 import Quickshell.Hyprland
@@ -63,7 +63,14 @@ Row {
         t.activate();
     }
 
+    function openMenu(id) {
+        for (let i = 0; i < icons.count; i++)
+            if (icons.itemAt(i).modelData.id === id)
+                menuFor = icons.itemAt(i);
+    }
+
     Repeater {
+        id: icons
         model: dock.items
         Rectangle {
             id: app
@@ -127,57 +134,5 @@ Row {
         }
     }
 
-    PopupWindow {
-        id: menu
-        readonly property var app: dock.menuFor
-        visible: app !== null
-        anchor.item: app
-        anchor.edges: Edges.Top
-        anchor.gravity: Edges.Top
-        grabFocus: true
-        onVisibleChanged: if (!visible) dock.menuFor = null
-        implicitWidth: 200
-        implicitHeight: Math.max(1, entries.implicitHeight + 12)
-        color: "transparent"
-
-        Rectangle {
-            anchors.fill: parent
-            radius: Theme.corner(24)
-            color: Theme.card
-            border.width: 1
-            border.color: Qt.alpha(Theme.accent, 0.7)
-
-            Column {
-                id: entries
-                x: 6
-                y: 6
-                width: parent.width - 12
-
-                Line {
-                    visible: !!menu.app?.entry
-                    label: L.t("New window")
-                    onClicked: { Apps.start(menu.app.entry); dock.menuFor = null; }
-                }
-                Line {
-                    label: menu.app?.modelData.pinned ? L.t("Remove from here") : L.t("Keep here")
-                    onClicked: {
-                        const id = menu.app.modelData.id;
-                        const pinned = menu.app.modelData.pinned;
-                        dock.menuFor = null;
-                        Settings.pinned = pinned ? Settings.pinned.filter(p => p !== id) : Settings.pinned.concat([id]);
-                    }
-                }
-                Line {
-                    visible: (menu.app?.modelData.windows.length ?? 0) > 0
-                    label: L.t("Minimize")
-                    onClicked: { menu.app.modelData.windows.forEach(t => dock.minimize(t)); dock.menuFor = null; }
-                }
-                Line {
-                    visible: (menu.app?.modelData.windows.length ?? 0) > 0
-                    label: L.t("Close")
-                    onClicked: { menu.app.modelData.windows.forEach(t => t.close()); dock.menuFor = null; }
-                }
-            }
-        }
-    }
+    DockMenu { dock: dock }
 }

@@ -11,6 +11,8 @@ Singleton {
     readonly property var extras: UPower.devices.values.filter(d => d.ready && !d.powerSupply && d.isPresent && d.type !== UPowerDeviceType.LinePower && d.percentage > 0)
     readonly property var mouse: extras.find(d => d.type === UPowerDeviceType.Mouse || d.type === UPowerDeviceType.Touchpad) ?? null
 
+    readonly property string mode: PowerProfiles.profile === PowerProfile.PowerSaver ? "save" : PowerProfiles.profile === PowerProfile.Performance ? "fast" : ""
+
     function charging(d) { return d.state === UPowerDeviceState.Charging || d.state === UPowerDeviceState.FullyCharged || d.state === UPowerDeviceState.PendingCharge; }
     function percent(d) { return Math.round(d.percentage * 100); }
     function low(d) { return !charging(d) && percent(d) <= (d === laptop ? 20 : 15); }

@@ -8,6 +8,7 @@ Popup {
     side: "right"
     cardWidth: 280
     cardHeight: rows.implicitHeight + 28
+    Component.onCompleted: ChargeLimit.look()
 
     Column {
         id: rows
@@ -77,6 +78,13 @@ Popup {
             label: L.t("Performance")
             on: PowerProfiles.profile === PowerProfile.Performance
             onClicked: PowerProfiles.profile = PowerProfile.Performance
+        }
+        Line {
+            visible: ChargeLimit.here
+            label: L.t("Protect the battery")
+            detail: ChargeLimit.on ? L.t("charges to about 80 %") : L.t("off")
+            on: ChargeLimit.on
+            onClicked: ChargeLimit.set(!ChargeLimit.on)
         }
     }
 }
