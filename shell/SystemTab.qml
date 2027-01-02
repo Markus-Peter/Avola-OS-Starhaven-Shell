@@ -8,10 +8,14 @@ Row {
     spacing: 20
     width: parent.width
 
+    // Only where there is something to choose.
+    property bool aiMemory: false
+    Component.onCompleted: System.ask(["ai-memory"], r => aiMemory = r.total > 0)
+
     readonly property var parts: [["time", L.t("Date and time")], ["language", L.t("Language")], ["users", L.t("Users")], ["keyboard", L.t("Keyboard")],
         ["pointer", L.t("Mouse and touchpad")], ["gestures", L.t("Gestures")],
         ["programs", L.t("Default programs")], ["night", L.t("Night light")],
-        ["start", L.t("Start at login")], ["about", L.t("About")]]
+        ["start", L.t("Start at login")], ["memory", L.t("Memory for AI models")], ["about", L.t("About")]].filter(p => p[0] !== "memory" || aiMemory)
 
     Column {
         width: 170
@@ -29,7 +33,7 @@ Row {
     Loader {
         width: tab.width - 190
         source: ({ time: "SysTime.qml", language: "SysLanguage.qml", users: "SysUsers.qml", keyboard: "SysKeyboard.qml", pointer: "SysPointer.qml", gestures: "SysGestures.qml",
-            programs: "SysPrograms.qml", night: "SysNight.qml", start: "SysStart.qml", about: "SysAbout.qml" })[tab.shell.systemPart]
+            programs: "SysPrograms.qml", night: "SysNight.qml", start: "SysStart.qml", memory: "SysMemory.qml", about: "SysAbout.qml" })[tab.shell.systemPart]
         onLoaded: {
             item.say.connect(text => tab.say(text));
             if (item.shell !== undefined)

@@ -340,6 +340,7 @@ ShellRoot {
         function asking(): string { return Pairing.question ? Pairing.question.kind + " " + Pairing.question.name + " " + Pairing.question.code : ""; }
         function shown(): string { return Pairing.shown; }
         function answer(yes: bool, text: string): void { Pairing.answer(yes, text); }
+        function adapter(): bool { return Bluetooth.defaultAdapter !== null; }
         function pair(address: string): void { Pairing.pair(Bluetooth.devices.values.find(d => d.address === address)); }
         function failed(): string { return Pairing.failed; }
     }
@@ -478,6 +479,9 @@ ShellRoot {
             + " animations = { enabled = " + Settings.animations + " } })"
             // Without tiling a window floats from its first moment. Set free later, one that is
             // alone on its workspace would keep the size of the whole screen.
+            // A program's own "-" button: into the dock, like Super+Q. Once per start of Hyprland or reload.
+            + "\nif not avola_minimize then avola_minimize = hl.on('window.minimize', function(w, on)"
+            + " if w and on ~= false then hl.dispatch(hl.dsp.window.move({ window = w, workspace = 'special:minimized', follow = false })) end end) end"
             + "\nhl.window_rule({ name = 'avola-free', match = { class = '.*' }, float = true, enabled = " + !Settings.tiling + " })";
         Quickshell.execDetached(["hyprctl", "eval", lua]);
     }

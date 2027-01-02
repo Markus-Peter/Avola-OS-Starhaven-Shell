@@ -247,7 +247,28 @@ def about():
         ["Secure Boot", secure]]}
 
 
-ACTIONS = {"time": time, "offsets": offsets, "users": users, "keyboards": keyboards, "languages": languages, "language-set": language_set, "programs": programs, "program": program,
+def ai_memory():
+    """What the graphics chip may take of the memory, in GB; 0 as total: nothing to choose here."""
+    total = next(int(line.split()[1]) for line in open("/proc/meminfo") if line.startswith("MemTotal")) / 1048576
+    nothing = {"total": 0, "now": 0, "auto": 0, "set": 0, "restart": False}
+    if total < 20 or subprocess.run(["avola-gpu-memory", "detect"], capture_output=True, check=False).returncode:
+        return nothing
+    def pages(path, pattern):
+        try:
+            found = re.search(pattern, Path(path).read_text(), re.M)
+            return int(found[1]) if found else 0
+        except OSError:
+            return 0
+    half = total / 2
+    auto = out("avola-gpu-memory", "auto", "--dry-run").strip()
+    now = pages("/sys/module/ttm/parameters/pages_limit", r"^(\d+)$") / 262144
+    chosen = pages("/etc/avola/gpu-memory.conf", r"^pages_limit=(\d+)$") / 262144
+    after = chosen or half
+    return {"total": int(total), "now": round(now), "auto": round(int(auto) / 262144 if auto.isdigit() else half),
+            "set": round(chosen), "restart": now > 0 and abs(now - after) > 1}
+
+
+ACTIONS = {"ai-memory": ai_memory, "time": time, "offsets": offsets, "users": users, "keyboards": keyboards, "languages": languages, "language-set": language_set, "programs": programs, "program": program,
            "starts": starts, "start-set": start_set, "start-add": start_add, "start-remove": start_remove, "about": about}
 if __name__ == "__main__":
     print(json.dumps(ACTIONS[sys.argv[1]](*sys.argv[2:])))
