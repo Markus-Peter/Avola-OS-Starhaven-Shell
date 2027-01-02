@@ -1,4 +1,5 @@
-// An upright battery that shows how full it is; a lightning in it while it charges.
+// An upright battery that shows how full it is, with a lightning in it while it charges.
+// Its colour tells the power mode: green with a leaf saves, orange with a bolt is full speed.
 import QtQuick
 
 Item {
@@ -6,7 +7,8 @@ Item {
     property real level: 1
     property bool low: false
     property bool charging: false
-    readonly property color colour: low ? Theme.warning : Theme.accent
+    property string mode: ""            // "save", "fast" or "": balanced
+    readonly property color colour: low ? Theme.empty : mode === "save" ? Theme.saving : mode === "fast" ? Theme.fast : Theme.accent
     readonly property real unit: width / 24
     Icon { anchors.fill: parent; name: "battery"; colour: icon.colour }
     Rectangle {
@@ -19,4 +21,21 @@ Item {
         color: Qt.alpha(icon.colour, icon.charging ? 0.4 : 0.9)
     }
     Icon { anchors.fill: parent; visible: icon.charging; name: "bolt"; colour: Theme.barText }
+    // The sign of the mode, at the foot of the battery.
+    Rectangle {
+        visible: icon.mode !== ""
+        x: 13 * icon.unit
+        y: 11.5 * icon.unit
+        width: 12.5 * icon.unit
+        height: width
+        radius: width / 2
+        color: Theme.solidBar
+        Icon {
+            anchors.centerIn: parent
+            width: parent.width * (icon.mode === "fast" ? 1.25 : 0.8)
+            height: width
+            name: icon.mode === "fast" ? "bolt" : "leaf"
+            colour: icon.mode === "fast" ? Theme.fast : Theme.saving
+        }
+    }
 }

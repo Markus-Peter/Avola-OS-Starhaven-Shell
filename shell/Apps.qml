@@ -5,6 +5,10 @@ import QtQuick
 import Quickshell
 
 Singleton {
+    // For the image's test: asks the dock for the menu of a program (DockMenu.qml).
+    signal menuAsked(string id, string label)
+    property string menuAnswer: ""
+
     // systemd's spelling: anything but letters, digits, ":", "_" and "." becomes \x2d
     function escaped(id) {
         return Array.from(unescape(encodeURIComponent(id)), (c, i) => /[A-Za-z0-9:_]/.test(c) || (c === "." && i > 0) ? c

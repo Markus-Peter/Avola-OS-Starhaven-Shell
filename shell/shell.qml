@@ -273,6 +273,11 @@ ShellRoot {
     }
 
     IpcHandler {
+        target: "dock"
+        // The lines of a program's menu; with a label, also a click on that line.
+        function menu(id: string, label: string): string { Apps.menuAnswer = ""; Apps.menuAsked(id, label); return Apps.menuAnswer; }
+    }
+    IpcHandler {
         target: "launcher"
         function toggle(): void { root.toggle("launcher", null); }
         // For the image's test: does the search know this program?

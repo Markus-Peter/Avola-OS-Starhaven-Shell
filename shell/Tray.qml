@@ -156,6 +156,7 @@ Row {
             level: laptopLevel.battery?.percentage ?? 0
             low: laptopLevel.battery !== null && Batteries.low(laptopLevel.battery)
             charging: !UPower.onBattery
+            mode: Batteries.mode
             MouseArea {
                 anchors.fill: parent
                 anchors.margins: -2
@@ -165,7 +166,7 @@ Row {
         Text {
             anchors.verticalCenter: parent.verticalCenter
             text: laptopLevel.battery ? Batteries.percent(laptopLevel.battery) + "%" : ""
-            color: laptopLevel.battery && Batteries.low(laptopLevel.battery) ? Theme.warning : Theme.barText
+            color: laptopLevel.battery && Batteries.low(laptopLevel.battery) ? Theme.empty : Theme.barText
             font.pixelSize: 11
         }
     }
