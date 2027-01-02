@@ -26,10 +26,15 @@ Item {
 
     function rnd(r) { return r && r.length === 2 ? r[0] + Math.random() * (r[1] - r[0]) : Number(r || 0); }
 
-    FrameAnimation {
+    Timer {
+        property double before: 0
         running: m.running && m.visible
+        interval: 33
+        repeat: true
+        onRunningChanged: before = Date.now()
         onTriggered: {
-            const dt = Math.min(0.1, frameTime);
+            const now = Date.now(), dt = Math.min(0.1, (now - before) / 1000);
+            before = now;
             if (!m.on) {
                 m.wait -= dt;
                 if (m.wait > 0) return;

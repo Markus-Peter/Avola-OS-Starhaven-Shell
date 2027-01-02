@@ -10,5 +10,5 @@ PanelWindow {
     anchors { top: true; bottom: true; left: true; right: true }
     color: Theme.desktop
 
-    Scene { anchors.fill: parent }
+    Scene { anchors.fill: parent; barScreen: screen }
 }

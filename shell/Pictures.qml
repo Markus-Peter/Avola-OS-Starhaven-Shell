@@ -16,6 +16,7 @@ Singleton {
     property var files: []              // by name; Bing's begin with the date
     property var order: []
     property int position: 0
+    property bool away: false           // locked or resting: nobody looks, moving pictures stand still
 
     // "" lets the theme's picture show.
     readonly property string current: bing && !slides ? (files[files.length - 1] ?? "")

@@ -329,6 +329,7 @@ ShellRoot {
     }
 
     LockScreen { id: lockScreen }
+    Binding { target: Pictures; property: "away"; value: lockScreen.locked || root.resting !== "" }
     PasswordPrompt {}
 
     // New Bluetooth devices.
