@@ -54,7 +54,7 @@ Popup {
             Text {
                 anchors.verticalCenter: parent.verticalCenter
                 visible: search.text === ""
-                text: "Search apps"
+                text: L.t("Search apps")
                 color: Theme.text
                 opacity: 0.45
                 font.pixelSize: 14

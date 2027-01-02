@@ -2,6 +2,7 @@
 //@ pragma UseQApplication
 import QtQuick
 import Quickshell
+import Quickshell.Bluetooth
 import Quickshell.Hyprland
 import Quickshell.Io
 
@@ -93,6 +94,42 @@ ShellRoot {
         }
     }
 
+    // New windows without tiling: none may reach under a bar or past the screen. Programs
+    // remember a size from a bigger screen, or ask for the whole one.
+    property var fresh: []
+    function fit() {
+        const windows = Hyprland.toplevels.values.filter(t => fresh.includes(t.address) && ours(t.lastIpcObject?.class, t.title));
+        fresh = [];
+        for (const t of windows) {
+            const o = t.lastIpcObject, m = t.monitor, kept = m?.lastIpcObject?.reserved;
+            if (!kept || !o?.size || !o.floating || o.fullscreen)
+                continue;
+            const left = m.x + kept[0] + 6, top = m.y + kept[1] + 6;
+            const width = m.width / m.scale - kept[0] - kept[2] - 12, height = m.height / m.scale - kept[1] - kept[3] - 12;
+            if (o.size[0] > width && o.size[1] > height) {
+                calm([t]);
+                continue;
+            }
+            const w = Math.round(Math.min(o.size[0], width)), h = Math.round(Math.min(o.size[1], height));
+            const x = Math.round(Math.max(left, Math.min(o.at[0], left + width - w))), y = Math.round(Math.max(top, Math.min(o.at[1], top + height - h)));
+            const window = "window = 'address:0x" + t.address + "' })";
+            if (w !== o.size[0] || h !== o.size[1])
+                Hyprland.dispatch("hl.dsp.window.resize({ x = " + w + ", y = " + h + ", " + window);
+            if (w !== o.size[0] || h !== o.size[1] || x !== o.at[0] || y !== o.at[1])
+                Hyprland.dispatch("hl.dsp.window.move({ x = " + x + ", y = " + y + ", " + window);
+        }
+    }
+    Timer {
+        id: measure
+        interval: 150
+        onTriggered: {
+            Hyprland.refreshMonitors();
+            Hyprland.refreshToplevels();
+            fitting.restart();
+        }
+    }
+    Timer { id: fitting; interval: 100; onTriggered: root.fit() }
+
     // A window that filled the screen gets a normal size; each next one sits a
     // step further down and to the right.
     function calm(windows) {
@@ -162,6 +199,50 @@ ShellRoot {
     }
 
     // For scripts and the image's own test.
+    IpcHandler {
+        target: "workspaces"
+        function own(on: bool): void { Workspaces.choose(on); }
+        function answer(): string { return Workspaces.answer; }
+        function shown(): string { return Quickshell.screens.map(s => s.name + ": " + Workspaces.idsFor(s).map(id => Workspaces.label(id, s)).join(" ")).join(" | "); }
+    }
+    IpcHandler {
+        target: "gestures"
+        function run(action: string): void {
+            if (action === "apps")
+                root.toggle("launcher", null);
+            else if (action === "menu" || action === "calendar")
+                root.toggle(action, null);
+            else if (action === "play")
+                Gestures.play();
+            else if (action === "lock")
+                root.lock();
+            else if (action === "term")
+                Quickshell.execDetached(["bash", Quickshell.shellPath("default-terminal.sh")]);
+            else if (action === "shot")
+                Quickshell.execDetached(["avola-screenshot"]);
+        }
+        function choose(fingers: int, move: string, action: string): void { Gestures.choose(fingers, move, action); }
+        function answer(): string { return Gestures.answer; }
+    }
+    IpcHandler {
+        target: "screens"
+        function where(): string { return Screens.monitors.map(m => m.name + " " + m.x + "," + m.y + " " + m.scale).join("; "); }
+        function look(): void { Screens.refresh(); }
+        // As if dragged there and let go.
+        function drag(name: string, x: int, y: int): void {
+            const i = Screens.monitors.findIndex(m => m.name === name), places = Screens.monitors.map(m => Screens.area(m));
+            if (i < 0)
+                return;
+            Screens.arrange(Screens.dropped(places, i, x, y));
+        }
+        function scale(name: string, factor: real): void {
+            const m = Screens.monitors.find(m => m.name === name);
+            if (m)
+                Screens.change(m, Object.assign(Screens.now(m), { scale: factor }));
+        }
+        function main(name: string): void { Screens.makeMain(Screens.monitors.find(m => m.name === name)); }
+        function numbers(): void { Screens.showNumbers(); }
+    }
     IpcHandler {
         target: "settings"
         function set(key: string, value: string): void { Settings[key] = JSON.parse(value); }
@@ -244,6 +325,18 @@ ShellRoot {
 
     LockScreen { id: lockScreen }
     PasswordPrompt {}
+
+    // New Bluetooth devices.
+    LazyLoader { active: Pairing.question !== null || Pairing.shown !== ""; PairingAsk {} }
+    IpcHandler {
+        target: "pairing"
+        function ready(): bool { return Pairing.ready; }
+        function asking(): string { return Pairing.question ? Pairing.question.kind + " " + Pairing.question.name + " " + Pairing.question.code : ""; }
+        function shown(): string { return Pairing.shown; }
+        function answer(yes: bool, text: string): void { Pairing.answer(yes, text); }
+        function pair(address: string): void { Pairing.pair(Bluetooth.devices.values.find(d => d.address === address)); }
+        function failed(): string { return Pairing.failed; }
+    }
     property bool driverKey: false      // the window for the driver key's password
     property bool installing: false
     LazyLoader { active: root.driverKey; DriverKey { shell: root; installing: root.installing } }
@@ -257,12 +350,26 @@ ShellRoot {
     // The installer stick begins with a question: try or install?
     property bool stickAsking: false
     property string stickAnswer: ""     // "try" or "install"
+    property string stickLanguage: ""   // "de_DE", what was chosen there
+    property string stickKeyboard: ""   // "de" or "de:nodeadkeys"
+    // Counts at once: for this window, and for the keys.
+    function stickChoose(language, keyboard) {
+        L.chosen = language;
+        stickLanguage = language;
+        stickKeyboard = keyboard;
+        const [layout, variant] = keyboard.split(":");
+        // Scripts without a b c get English beside them, for passwords. Alt+Shift switches.
+        const two = ["ru", "ua", "by", "bg", "gr", "rs", "mk", "il", "ara", "ir", "th", "ge", "am", "kz", "mn", "in", "bd", "np"].includes(layout) && variant !== "eng";
+        System.run(["localectl", "set-x11-keymap", (two ? "us," : "") + layout, "", (two ? "," : "") + (variant ?? ""), two ? "grp:alt_shift_toggle" : ""], "", () => {});
+    }
     LazyLoader { active: root.stickAsking; TryInstall { shell: root } }
     IpcHandler {
         target: "stick"
         function ask(): void { root.stickAnswer = ""; root.stickAsking = true; }
         function asking(): bool { return root.stickAsking; }
         function answer(): string { return root.stickAnswer; }
+        function chosen(): string { return root.stickLanguage + " " + root.stickKeyboard; }
+        function choose(language: string, keyboard: string): void { root.stickChoose(language, keyboard); }
     }
 
     Notifications {}
@@ -273,7 +380,7 @@ ShellRoot {
         function list(): string { return (Batteries.laptop ? "laptop " + Batteries.percent(Batteries.laptop) + "; " : "") + Batteries.extras.map(d => d.model + " " + Batteries.percent(d)).join("; "); }
         function look(): void { Batteries.look(); }
     }
-    Component.onCompleted: { Batteries.look(); KeyLight.level; }
+    Component.onCompleted: { Batteries.look(); KeyLight.level; Pairing.start(); }
     IpcHandler {
         target: "keylight"
         function step(by: int): void { KeyLight.step(by); }
@@ -288,6 +395,7 @@ ShellRoot {
         // For the image's test.
         function pin(name: string, on: bool): void { root.keep(name, on); }
         function pinned(name: string): bool { return root.kept[name] !== undefined; }
+        function opened(): string { return root.open + (root.open === "settings" ? " " + root.settingsTab + " " + root.systemPart : ""); }
     }
 
     // For the image's test: the menu, and the page "System" without clicks.
@@ -320,8 +428,11 @@ ShellRoot {
     function applyInput() {
         const text = s => "'" + s.replace(/[^A-Za-z0-9_.,:-]/g, "") + "'";
         const speed = v => ((v - 50) / 50).toFixed(2);
-        const layouts = [Settings.kbLayout || (Settings.kbSecond ? "de" : ""), Settings.kbSecond].filter(k => k !== "");
-        const keys = layouts.length === 0 ? "" : " kb_layout = " + text(layouts.map(k => k.split(":")[0]).join(","))
+        // The blue screen for the driver key only knows an American keyboard. So its password is typed on one
+        // here too: the same keys work there, whatever is printed on them.
+        const layouts = root.driverKey ? ["us"] : Settings.kbLayout === "" && Settings.kbSecond === "" ? Settings.kbSystems
+            : [Settings.kbLayout || Settings.kbSystem, Settings.kbSecond].filter(k => k !== "");
+        const keys = " kb_layout = " + text(layouts.map(k => k.split(":")[0]).join(","))
             + ", kb_variant = " + text(layouts.map(k => k.split(":")[1] ?? "").join(","))
             + ", kb_options = " + text(layouts.length > 1 ? "grp:alt_shift_toggle" : "") + ",";
         const lua = "hl.config({ input = {" + keys + " repeat_rate = " + Settings.kbRate + ", repeat_delay = " + Settings.kbDelay
@@ -336,7 +447,9 @@ ShellRoot {
             Quickshell.execDetached(["hyprctl", "eval", lua + pads.join("")]);
         });
     }
-    Timer { id: input; interval: 200; onTriggered: root.applyInput() }
+    Timer { id: newKeyboard; interval: root.stickAsking ? 50 : 1500; onTriggered: input.restart() }
+    onDriverKeyChanged: input.restart()
+    Timer { id: input; interval: 200; onTriggered: { root.applyInput(); Gestures.apply(); Workspaces.apply(); } }
 
     // Window settings live in Hyprland; the shell hands them over.
     function applyHyprland() {
@@ -356,7 +469,10 @@ ShellRoot {
             + ", active_opacity = " + (1 - Settings.seeActive / 100) + ", inactive_opacity = " + (1 - Settings.seeInactive / 100)
             + ", blur = { enabled = " + Settings.blur + ", size = 6, passes = 2 } },"
             + " misc = { mouse_move_enables_dpms = true, key_press_enables_dpms = true },"
-            + " animations = { enabled = " + Settings.animations + " } })";
+            + " animations = { enabled = " + Settings.animations + " } })"
+            // Without tiling a window floats from its first moment. Set free later, one that is
+            // alone on its workspace would keep the size of the whole screen.
+            + "\nhl.window_rule({ name = 'avola-free', match = { class = '.*' }, float = true, enabled = " + !Settings.tiling + " })";
         Quickshell.execDetached(["hyprctl", "eval", lua]);
     }
     // Programs take the same colours.
@@ -452,6 +568,8 @@ ShellRoot {
             Screens.restore();
         }
         function onKbLayoutChanged() { input.restart(); }
+        // The installer tries several keyboards while it works one out; only the last one counts.
+        function onKbSystemsChanged() { newKeyboard.restart(); }
         function onKbSecondChanged() { input.restart(); }
         function onKbRateChanged() { input.restart(); }
         function onKbDelayChanged() { input.restart(); }
@@ -461,6 +579,8 @@ ShellRoot {
         function onTouchNaturalChanged() { input.restart(); }
         function onTouchTapChanged() { input.restart(); }
         function onTouchTypingChanged() { input.restart(); }
+        function onGesturesChanged() { Gestures.apply(); }
+        function onGesturesOnChanged() { Gestures.apply(); }
         function onPointerShapeChanged() { look.restart(); }
         function onPointerBusyChanged() { look.restart(); }
         function onPointerSizeChanged() { look.restart(); }
@@ -473,6 +593,7 @@ ShellRoot {
             // First ask Hyprland how the windows are now.
             Hyprland.refreshToplevels();
             tile.restart();
+            apply.restart();
         }
     }
 
@@ -486,13 +607,16 @@ ShellRoot {
                 titleButtons.restart();
                 Screens.restore();
             }
-            if (event.name === "monitoraddedv2")
+            if (event.name === "monitoraddedv2" || event.name === "monitorremovedv2")
                 Screens.restore();
             if (event.name === "openwindow" && !Settings.tiling) {
                 // address, workspace, class, title
                 const parts = event.data.split(",");
-                if (root.ours(parts[2], parts.slice(3).join(",")))
+                if (root.ours(parts[2], parts.slice(3).join(","))) {
                     root.setFloat(parts[0], true);
+                    root.fresh = root.fresh.concat([parts[0]]);
+                    measure.restart();
+                }
             }
         }
     }
@@ -592,6 +716,14 @@ ShellRoot {
     LazyLoader {
         active: root.open === "screens"
         ScreensPanel { shell: root }
+    }
+
+    Variants {
+        model: Screens.numbers ? Quickshell.screens : []
+        ScreenNumber {
+            required property var modelData
+            screen: modelData
+        }
     }
 
     Variants {

@@ -1,4 +1,4 @@
-// A battery that shows how full it is.
+// An upright battery that shows how full it is; a lightning in it while it charges.
 import QtQuick
 
 Item {
@@ -6,25 +6,17 @@ Item {
     property real level: 1
     property bool low: false
     property bool charging: false
-    width: 18
-    height: 18
-    Icon { anchors.fill: parent; name: "battery" }
+    readonly property color colour: low ? Theme.warning : Theme.accent
+    readonly property real unit: width / 24
+    Icon { anchors.fill: parent; name: "battery"; colour: icon.colour }
     Rectangle {
-        x: icon.width * 5 / 24
-        y: icon.height * 10 / 24
-        width: icon.width * 11 / 24 * Math.max(0.08, Math.min(1, icon.level))
-        height: icon.height * 4 / 24
-        radius: 1
-        color: icon.low ? Theme.warning : Theme.barText
+        readonly property real full: 13.4 * icon.unit
+        x: 8.4 * icon.unit
+        y: 6.3 * icon.unit + full - height
+        width: 7.2 * icon.unit
+        height: full * Math.max(0.1, Math.min(1, icon.level))
+        radius: icon.unit
+        color: Qt.alpha(icon.colour, icon.charging ? 0.4 : 0.9)
     }
-    Text {
-        anchors.centerIn: parent
-        anchors.horizontalCenterOffset: -1.5
-        visible: icon.charging
-        text: "\u26a1"
-        color: Theme.text
-        style: Text.Outline
-        styleColor: Theme.card
-        font.pixelSize: 11
-    }
+    Icon { anchors.fill: parent; visible: icon.charging; name: "bolt"; colour: Theme.barText }
 }

@@ -5,20 +5,60 @@ Item {
     id: content
     required property var shell
     property bool isWindow: false
-    property string message: "Changes apply at once and are kept."
+    property string message: L.t("Changes apply at once and are kept.")
     readonly property int wanted: page.implicitHeight + 38 + scroll.y
 
     function say(text) { message = text; }
 
+    // The screens come first, and nobody can miss them.
+    Rectangle {
+        id: screens
+        width: parent.width
+        height: 40
+        radius: Theme.corner(height)
+        color: over.containsMouse ? Theme.line : Theme.field
+        border.width: 1
+        border.color: Theme.accent
+        Row {
+            anchors.centerIn: parent
+            spacing: 10
+            Icon { anchors.verticalCenter: parent.verticalCenter; name: "screens"; width: 20; height: 20 }
+            Text {
+                anchors.verticalCenter: parent.verticalCenter
+                text: L.t("Screen settings")
+                color: Theme.text
+                font.pixelSize: 14
+                font.bold: true
+            }
+            Text {
+                anchors.verticalCenter: parent.verticalCenter
+                text: L.t("place, size, scaling")
+                color: Theme.text
+                opacity: 0.6
+                font.pixelSize: 12
+            }
+        }
+        MouseArea {
+            id: over
+            anchors.fill: parent
+            hoverEnabled: true
+            onClicked: {
+                content.shell.open = "";
+                content.shell.toggle("screens", null);
+            }
+        }
+    }
+
     Chips {
         id: tabs
-        width: parent.width - 150
-        options: [["layout", "Layout"], ["bars", "Bars"], ["glow", "Halo"], ["look", "Look"],
-                ["power", "Caffeine"], ["system", "System"], ["screens", "Screens…"], ["sound", "Sound…"]]
+        y: screens.height + 10
+        width: parent.width - 200
+        options: [["layout", L.t("Layout")], ["bars", L.t("Bars")], ["glow", L.t("Halo")], ["look", L.t("Look")],
+                ["power", L.t("Caffeine")], ["system", L.t("System")], ["sound", L.t("Sound…")]]
             .map(t => [t[0], t[1], content.shell.settingsTab === t[0]])
-        // Screens and sound are menus of their own.
+        // Sound is a menu of its own.
         onChosen: v => {
-            if (v === "screens" || v === "sound") {
+            if (v === "sound") {
                 content.shell.open = "";
                 content.shell.toggle(v, null);
             } else {
@@ -28,10 +68,11 @@ Item {
     }
     Chips {
         anchors.right: parent.right
-        width: 140
+        y: tabs.y
+        width: 190
         layoutDirection: Qt.RightToLeft
-        options: content.isWindow ? [["panel", "Close window", false]]
-            : [["window", "Window", false], ["pin", "Pin", content.shell.settingsPinned]]
+        options: content.isWindow ? [["panel", L.t("Close window"), false]]
+            : [["window", L.t("Window"), false], ["pin", L.t("Pin"), content.shell.settingsPinned]]
         onChosen: v => {
             if (v === "pin") {
                 content.shell.settingsPinned = !content.shell.settingsPinned;
@@ -46,7 +87,7 @@ Item {
 
     Flickable {
         id: scroll
-        y: Math.max(36, tabs.height + 10)
+        y: tabs.y + Math.max(36, tabs.height + 10)
         width: parent.width
         height: parent.height - y - 26
         contentHeight: page.implicitHeight

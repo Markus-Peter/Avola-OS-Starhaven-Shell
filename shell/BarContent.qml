@@ -36,37 +36,27 @@ Item {
             }
         }
 
-        // Four workspaces, and more while they are in use.
+        // As many workspaces as you like, and more while they are in use.
         Row {
             visible: content.full
             spacing: 2
             anchors.verticalCenter: parent.verticalCenter
             Repeater {
                 // With several screens, each bar shows its own screen's workspaces.
-                model: {
-                    const mine = ws => Quickshell.screens.length < 2 || ws.monitor?.name === content.barScreen.name;
-                    const ids = [1, 2, 3, 4].filter(id => {
-                        const ws = Hyprland.workspaces.values.find(w => w.id === id);
-                        return ws ? mine(ws) : Settings.isMain(content.barScreen);
-                    });
-                    for (const ws of Hyprland.workspaces.values)
-                        if (ws.id > 4 && mine(ws))
-                            ids.push(ws.id);
-                    return ids.sort((a, b) => a - b);
-                }
+                model: Workspaces.idsFor(content.barScreen)
                 Rectangle {
                     id: box
                     required property int modelData
                     readonly property var workspace: Hyprland.workspaces.values.find(w => w.id === modelData)
                     readonly property bool active: Hyprland.focusedWorkspace?.id === modelData
                     readonly property bool used: (workspace?.toplevels.values.length ?? 0) > 0
-                    width: 34
+                    width: Settings.workspaces > 6 ? 23 : 34       // ten must fit beside the clock
                     height: 24
                     radius: Theme.corner(height)
                     color: active ? Qt.alpha(Theme.accent, 0.6) : Theme.box
                     Text {
                         anchors.centerIn: parent
-                        text: box.modelData
+                        text: Workspaces.label(box.modelData, content.barScreen)
                         color: Theme.barText
                         opacity: box.active || box.used ? 1 : 0.45
                         font.pixelSize: 12
@@ -77,7 +67,7 @@ Item {
                         onClicked: Hyprland.dispatch("hl.dsp.focus({ workspace = " + box.modelData + " })")
                         onWheel: wheel => {
                             const now = Hyprland.focusedWorkspace?.id ?? 1;
-                            const next = Math.max(1, Math.min(4, now + (wheel.angleDelta.y < 0 ? 1 : -1)));
+                            const next = Workspaces.beside(now, wheel.angleDelta.y < 0 ? 1 : -1, content.barScreen);
                             Hyprland.dispatch("hl.dsp.focus({ workspace = " + next + " })");
                         }
                     }

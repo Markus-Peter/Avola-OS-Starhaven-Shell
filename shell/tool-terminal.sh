@@ -6,9 +6,10 @@ here=$(dirname "$0")
 PATH="$HOME/.local/bin:/home/linuxbrew/.linuxbrew/bin:$PATH"
 name=${2##*/}
 if [[ $3 == run ]]; then
-    set -- "$1" bash -c '"$0"; code=$?; (( code == 0 )) || read -rp "It stopped with an error. Press Enter to close this window. "' "$2"
+    set -- "$1" bash -c '"$0"; code=$?; (( code == 0 )) || read -rp "$1 "' "$2" \
+        "$(python3 -B "$here/words.py" "It stopped with an error. Press Enter to close this window.")"
 else
-    set -- "$1" bash -c '"$0" --help 2>&1 | head -n 40; echo; echo "Type  $1  and what it should do."; exec bash' "$2" "$name"
+    set -- "$1" bash -c '"$0" --help 2>&1 | head -n 40; echo; echo "$2"; exec bash' "$2" "$name" "$(python3 -B "$here/words.py" "Type  %1  and what it should do." "$name")"
 fi
 entry=$1
 shift

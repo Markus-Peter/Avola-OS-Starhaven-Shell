@@ -86,6 +86,44 @@ def keyboards():
     return sorted(found, key=lambda f: f[1])
 
 
+LANGUAGE = CONFIG / "avola/language"     # /usr/libexec/avola-desktop reads it at the login
+FORMATS = ["LC_TIME", "LC_NUMERIC", "LC_MONETARY", "LC_MEASUREMENT", "LC_PAPER", "LC_ADDRESS", "LC_TELEPHONE", "LC_NAME"]
+
+
+def locales():
+    return sorted({line.split(".")[0] for line in out("locale", "-a").splitlines()
+                   if re.fullmatch(r"[a-z]{2,3}_[A-Z]{2}\.utf-?8", line, re.I)})
+
+
+def languages():
+    every = []
+    for code in locales():
+        done = subprocess.run(["locale", "territory", "language"], capture_output=True, text=True, check=False,
+                              env={"PATH": "/usr/bin", "LC_ALL": code + ".UTF-8"})
+        country, language = (done.stdout.split("\n") + ["", ""])[:2]
+        if country and language:
+            every.append([code, country, language])
+    try:
+        own = dict(line.split("=", 1) for line in LANGUAGE.read_text().splitlines() if "=" in line)
+    except OSError:
+        own = {}
+    lang = (own.get("LANG") or os.environ.get("LANG") or "en_US").split(".")[0]
+    return {"all": sorted(every, key=lambda e: e[1:]), "lang": lang, "formats": own.get("LC_TIME", "").split(".")[0]}
+
+
+def language_set(lang, formats):
+    known = locales()
+    if lang not in known or formats and formats not in known:
+        return {"ok": False}
+    LANGUAGE.parent.mkdir(parents=True, exist_ok=True)
+    lines = [f"LANG={lang}.UTF-8"] + [f"{name}={formats}.UTF-8" for name in FORMATS if formats]
+    LANGUAGE.write_text("\n".join(lines) + "\n")
+    # Flatpaks load their translations by this entry.
+    subprocess.run(["busctl", "call", "org.freedesktop.Accounts", f"/org/freedesktop/Accounts/User{os.getuid()}",
+                    "org.freedesktop.Accounts.User", "SetLanguage", "s", lang + ".UTF-8"], capture_output=True, check=False)
+    return {"ok": True}
+
+
 def terminals(Gio):
     return [a for a in Gio.AppInfo.get_all() if "TerminalEmulator" in (a.get_categories() or "").split(";")]
 
@@ -209,7 +247,7 @@ def about():
         ["Secure Boot", secure]]}
 
 
-ACTIONS = {"time": time, "offsets": offsets, "users": users, "keyboards": keyboards, "programs": programs, "program": program,
+ACTIONS = {"time": time, "offsets": offsets, "users": users, "keyboards": keyboards, "languages": languages, "language-set": language_set, "programs": programs, "program": program,
            "starts": starts, "start-set": start_set, "start-add": start_add, "start-remove": start_remove, "about": about}
 if __name__ == "__main__":
     print(json.dumps(ACTIONS[sys.argv[1]](*sys.argv[2:])))

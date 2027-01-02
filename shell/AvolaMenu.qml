@@ -25,8 +25,8 @@ Applet {
             visible: !menu.vertical
             x: 28
             anchors.verticalCenter: parent.verticalCenter
-            Text { text: "Avola"; color: Theme.barText; font.pixelSize: 10; font.bold: true }
-            Text { text: "settings"; color: Theme.barText; font.pixelSize: 9 }
+            Text { text: L.t("Avola"); color: Theme.barText; font.pixelSize: 10; font.bold: true }
+            Text { text: L.t("settings"); color: Theme.barText; font.pixelSize: 9 }
         }
         MouseArea {
             id: area

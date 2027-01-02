@@ -123,8 +123,8 @@ Singleton {
 
     // Colours that go with the accent, in KDE's order: turns of the colour wheel.
     readonly property var partners: [
-        ["Opposite", 180], ["Near opposite", 210], ["Other near opposite", 150],
-        ["Neighbour", -25], ["Far neighbour", -45]
+        [L.t("Opposite"), 180], [L.t("Near opposite"), 210], [L.t("Other near opposite"), 150],
+        [L.t("Neighbour"), -25], [L.t("Far neighbour"), -45]
     ]
     readonly property var partner: partners[Math.max(0, Math.min(partners.length - 1, Settings.partner))]
     readonly property color partnerColor: fit(Qt.hsla((accent.hslHue + partner[1] / 360 + 1) % 1,

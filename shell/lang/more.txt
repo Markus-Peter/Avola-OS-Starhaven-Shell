@@ -1,0 +1,162 @@
+# What helper programs, themes and entries say. One text per line, %1 is a name or a number.
+# System page (system.py)
+Browser
+Mail
+Files
+Text
+Pictures
+Music
+Video
+System
+Kernel
+Processor
+Graphics
+unknown
+%1 GB free of %2 GB
+on, Avola's drivers are trusted
+on, the driver key waits for the blue screen at the next start
+on, but Avola's drivers are not trusted yet
+This is not a terminal.
+This program is not installed any more.
+Not an entry of this list.
+This program was not found.
+# Panels without a name of their own
+Panel
+# Administrator's helper (avola-admin)
+%1 did not work.
+There is no such user.
+This is not a person's account.
+The name must not contain a colon or a comma.
+This login name is already taken.
+There are still files of an earlier user in %1. Choose another login name.
+You cannot remove yourself.
+This is the last administrator.
+%1 is still logged in. Log out there first.
+This layout is not known.
+This time zone is not known.
+This language is not known.
+Write the time like 2027-01-31 18:30.
+This computer trusts Avola's drivers already.
+The computer did not take the request.
+# Themes and pictures
+The list of themes is not readable.
+The file does not match its checksum. Nothing was changed.
+This theme was not loaded.
+The theme could not be loaded. Is there an internet connection?
+That did not work: %1
+Choose a folder with pictures
+Choose a picture
+# Dictation
+The speech model is still downloading – please wait a moment.
+No speech model is set. Choose one with: voxtype setup model
+Downloading the speech model %1 once. Dictation is ready when it's done.
+Dictation is ready
+Press Super+A, speak, and press Super+A again – the text appears where the cursor is.
+The speech model could not be downloaded. Check the internet connection and press Super+A again.
+# Apps
+Avola apps
+Updating the apps
+You get a message when it is done.
+The apps are up to date
+Not all apps could be updated
+Is there internet? The next try is tomorrow.
+Colour %1
+It is in the clipboard.
+GitHub could not be reached
+Microsoft's update server could not be reached
+Sublime HQ's update server could not be reached
+%1: proton.me could not be reached
+Downloading %1 …
+Version %1 is installed.
+%1: download failed
+%1: checksum does not match
+%1 – nothing installed
+It stopped with an error. Press Enter to close this window.
+Type  %1  and what it should do.
+Open in Terminal
+# Entries in the app search
+Install Avola Starhaven on this computer
+A short tour of what Avola adds
+Speech to text
+Speak instead of typing: Super+A starts, Super+A again types the text where the cursor is
+# Login screen
+Wrong user name or password
+User name
+Hide
+Show
+# Themes, colours and pictures
+The original: calm arches, folded paper, ripples and a thread, with one line in your accent colour.
+Earth colours – moss, sand, clay, bark, fjord, heather, lichen, stone. Soft controls, rounded folders, hills under a low moon.
+Minimal lines, soft glow, 8 backgrounds × 14 accents – an exploding star in a faint nebula.
+Gold
+Silver
+Copper
+Ember
+Blood Moon
+Aurora
+Glacier
+Moss
+Avola gold
+Royal blue
+Emerald
+Crimson
+Arches
+Folded
+Ripples
+Thread
+Contrast accents
+Sand
+Clay
+Bark
+Fjord
+Heather
+Lichen
+Stone
+Light moss
+Light sand
+Light clay
+Light bark
+Light fjord
+Light heather
+Light lichen
+Light stone
+Amber
+Slate blue
+Fjord teal
+Sage
+Lichen gold
+Heather plum
+Rust
+Aurora over the fjord
+Dawn fog
+Misty hills
+Firefly lake
+Midsummer meadow
+Ash tree under the stars
+Rain on the fjord
+Moonlit river
+Snow in the birches
+Rune circle
+Sea cliffs
+Waterfall
+Black
+Graphite
+Red
+Orange
+Neon yellow
+Neon green
+Green
+Teal
+Ice blue
+Neon blue
+Neon purple
+Neon magenta
+Eclipse
+Shockwave
+# Pointer shapes of the themes
+Classic
+Wing
+Flint
+Moon
+Ripple
+Pulsar

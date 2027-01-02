@@ -21,7 +21,7 @@ Singleton {
     }
     function lasting(minutes) {
         const hours = Math.floor(minutes / 60), rest = minutes % 60;
-        return hours === 0 ? rest + " min" : hours + " h" + (rest ? " " + rest + " min" : "");
+        return hours === 0 ? rest + " " + L.t("min") : hours + " " + L.t("h") + (rest ? " " + rest + " " + L.t("min") : "");
     }
     function setSpeakers(value) { speaker.exec(["avola-speakers-awake", value ? "on" : "off"]); }
     function setLevel(value) { speaker.exec(["avola-speakers-awake", "level", String(value)]); }
@@ -58,8 +58,8 @@ Singleton {
         id: player
         command: ["avola-speakers-awake", "play"]
         stdout: StdioCollector {
-            onStreamFinished: root.note = text.trim() === "played" ? "Played. Did you hear it?"
-                : text.trim() === "none" ? "No Bluetooth speaker is connected." : "The speaker did not play it."
+            onStreamFinished: root.note = text.trim() === "played" ? L.t("Played. Did you hear it?")
+                : text.trim() === "none" ? L.t("No Bluetooth speaker is connected.") : L.t("The speaker did not play it.")
         }
     }
     Timer { running: true; repeat: true; triggeredOnStart: true; interval: 30000; onTriggered: root.refresh() }

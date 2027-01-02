@@ -18,41 +18,41 @@ Row {
         spacing: 14
 
         Choice {
-            title: "Lock the screen"
-            note: "After this long without input"
-            options: [[0, "Never", true], [5, "5 min", true], [10, "10 min", true], [30, "30 min", true]]
+            title: L.t("Lock the screen")
+            note: L.t("After this long without input")
+            options: [[0, L.t("Never"), true], [5, L.t("5 min"), true], [10, L.t("10 min"), true], [30, L.t("30 min"), true]]
             value: Settings.lockAfter
             onChosen: v => Settings.lockAfter = v
         }
         Choice {
-            title: "Sleep"
-            note: "After this long without input"
-            options: [[0, "Never", true], [15, "15 min", true], [30, "30 min", true], [60, "1 h", true]]
+            title: L.t("Sleep")
+            note: L.t("After this long without input")
+            options: [[0, L.t("Never"), true], [15, L.t("15 min"), true], [30, L.t("30 min"), true], [60, L.t("1 h"), true]]
             value: Settings.sleepAfter
             onChosen: v => Settings.sleepAfter = v
         }
         Choice {
-            title: "With Caffeine on, rest the screen"
-            note: Caffeine.on ? "No password to come back: move the mouse"
-                : "Caffeine is OFF now, so this does nothing yet.\nSwitch Caffeine on (the cup)."
-            options: [["on", "Never", true], ["off", "Screen off", true], ["saver", "Screensaver", true]]
+            title: L.t("With Caffeine on, rest the screen")
+            note: Caffeine.on ? L.t("No password to come back: move the mouse")
+                : L.t("Caffeine is OFF now, so this does nothing yet.\nSwitch Caffeine on (the cup).")
+            options: [["on", L.t("Never"), true], ["off", L.t("Screen off"), true], ["saver", L.t("Screensaver"), true]]
             value: Settings.caffeineScreen
             onChosen: v => Settings.caffeineScreen = v
         }
         Slider {
             visible: Settings.caffeineScreen !== "on"
-            title: "After"
+            title: L.t("After")
             from: 1
             to: 60
             step: 1
             value: Settings.caffeineAfter
-            shown: value + " min"
+            shown: value + " " + L.t("min")
             onMoved: v => Settings.caffeineAfter = v
         }
         Line {
             visible: Settings.caffeineScreen !== "on"
-            label: "Try it now"
-            detail: "Move the mouse to come back"
+            label: L.t("Try it now")
+            detail: L.t("Move the mouse to come back")
             // A moment, so the click itself does not end it.
             onClicked: tryNow.restart()
         }
@@ -64,19 +64,19 @@ Row {
         spacing: 14
 
         Choice {
-            title: "Caffeine"
+            title: L.t("Caffeine")
             note: Caffeine.on && Caffeine.until > 0
-                ? "On until " + Qt.formatDateTime(new Date(Caffeine.until * 1000), Settings.timeFormat) : "Keeps the computer awake: no lock, no sleep"
-            options: [[false, "Off", true], [true, "On", true]]
+                ? L.t("On until %1", Qt.formatDateTime(new Date(Caffeine.until * 1000), Settings.timeFormat)) : L.t("Keeps the computer awake: no lock, no sleep")
+            options: [[false, L.t("Off"), true], [true, L.t("On"), true]]
             value: Caffeine.on
             onChosen: v => { if (v !== Caffeine.on) Caffeine.toggle(); }
         }
-        Text { text: "Its three times (right click on the cup)"; color: Theme.text; font.pixelSize: 13; font.bold: true }
+        Text { text: L.t("Its three times (right click on the cup)"); color: Theme.text; font.pixelSize: 13; font.bold: true }
         Repeater {
             model: 3
             Slider {
                 required property int index
-                title: "Time " + (index + 1)
+                title: L.t("Time %1", index + 1)
                 from: 15
                 to: 720
                 step: 15
@@ -86,23 +86,23 @@ Row {
             }
         }
         Choice {
-            title: "Speakers awake"
-            note: "While Caffeine is on, a tone nobody hears every 3 minutes,\nso Bluetooth speakers stay on. Speakers with a battery\nrun down faster."
-            options: [[false, "Off", true], [true, "On", true]]
+            title: L.t("Speakers awake")
+            note: L.t("While Caffeine is on, a tone nobody hears every 3 minutes, so Bluetooth speakers stay on. Speakers with a battery run down faster.")
+            options: [[false, L.t("Off"), true], [true, L.t("On"), true]]
             value: Caffeine.speakers
             onChosen: v => Caffeine.setSpeakers(v)
         }
         Choice {
             visible: Caffeine.speakers
-            title: "Strength of the tone"
-            note: "If you hear it, softer. If the speaker sleeps, stronger."
+            title: L.t("Strength of the tone")
+            note: L.t("If you hear it, softer. If the speaker sleeps, stronger.")
             options: [[1, "1", true], [2, "2", true], [3, "3", true], [4, "4", true], [5, "5", true]]
             value: Caffeine.level
             onChosen: v => Caffeine.setLevel(v)
         }
         Line {
             visible: Caffeine.speakers
-            label: "Play the tone once"
+            label: L.t("Play the tone once")
             detail: Caffeine.note
             onClicked: Caffeine.play()
         }

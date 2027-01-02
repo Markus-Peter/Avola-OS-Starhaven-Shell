@@ -26,14 +26,14 @@ PanelWindow {
             spacing: 12
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: "Keep these settings?"
+                text: L.t("Keep these settings?")
                 color: Theme.text
                 font.pixelSize: 16
                 font.bold: true
             }
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: "Going back in " + Screens.left + " seconds"
+                text: L.t("Going back in %1 seconds", Screens.left)
                 color: Theme.text
                 opacity: 0.7
                 font.pixelSize: 12
@@ -41,7 +41,7 @@ PanelWindow {
             Chips {
                 anchors.horizontalCenter: parent.horizontalCenter
                 width: 200
-                options: [["keep", "Keep", true], ["undo", "Go back", false]]
+                options: [["keep", L.t("Keep"), true], ["undo", L.t("Go back"), false]]
                 onChosen: v => v === "keep" ? Screens.keep() : Screens.undo()
             }
         }

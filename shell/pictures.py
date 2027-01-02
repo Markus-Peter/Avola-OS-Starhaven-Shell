@@ -10,6 +10,8 @@ import sys
 import urllib.request
 from pathlib import Path
 
+import words
+
 PAGE = "https://www.bing.com"
 KINDS = ["*.jpg", "*.jpeg", "*.png", "*.webp"]
 
@@ -70,8 +72,8 @@ def pick(what):
     if what == "folder":
         options["directory"] = GLib.Variant("b", True)
     else:
-        options["filters"] = GLib.Variant("a(sa(us))", [("Pictures", [(0, k) for k in KINDS + [k.upper() for k in KINDS]])])
-    title = "Choose a folder with pictures" if what == "folder" else "Choose a picture"
+        options["filters"] = GLib.Variant("a(sa(us))", [(words.t("Pictures"), [(0, k) for k in KINDS + [k.upper() for k in KINDS]])])
+    title = words.t("Choose a folder with pictures" if what == "folder" else "Choose a picture")
     bus.call_sync("org.freedesktop.portal.Desktop", "/org/freedesktop/portal/desktop", "org.freedesktop.portal.FileChooser",
                   "OpenFile", GLib.Variant("(ssa{sv})", ("", title, options)), None, Gio.DBusCallFlags.NONE, -1, None)
     loop.run()

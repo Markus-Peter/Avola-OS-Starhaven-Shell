@@ -71,7 +71,8 @@ Singleton {
     property alias pointerSize: data.pointerSize
     property alias sounds: data.sounds
     property alias welcome: data.welcome        // the tour opens at every login
-    property alias screenModes: data.screenModes        // screen -> chosen mode and scale
+    property alias screenModes: data.screenModes        // screen -> chosen mode, scale and place
+    property alias mainScreen: data.mainScreen          // the one with the star, "" is the first
 
     // The page "System".
     property alias hour12: data.hour12
@@ -87,6 +88,11 @@ Singleton {
     property alias touchNatural: data.touchNatural
     property alias touchTap: data.touchTap
     property alias touchTyping: data.touchTyping
+    property alias gesturesOn: data.gesturesOn
+    property alias gestures: data.gestures              // what you changed: "3up" -> an action of Gestures
+    property alias workspacesOwn: data.workspacesOwn    // each screen has its own ones
+    property alias screenSlots: data.screenSlots        // screen -> its block of ten numbers
+    property alias workspaces: data.workspaces          // how many the bar always shows, 1 to 10
     property alias night: data.night            // "off", "sun", "own" or "always"
     property alias nightFrom: data.nightFrom    // minutes of the day
     property alias nightTo: data.nightTo
@@ -96,10 +102,10 @@ Singleton {
 
     // Where the applets and bars are. "main" is the first screen, "other" the rest.
     readonly property var applets: [
-        ["menu", "Avola menu"], ["clock", "Clock"], ["weather", "Weather"],
-        ["terminals", "Terminals"], ["meters", "Meters"], ["plug", "PLUG"]
+        ["menu", L.t("Avola menu")], ["clock", L.t("Clock")], ["weather", L.t("Weather")],
+        ["terminals", L.t("Terminals")], ["meters", L.t("Meters")], ["plug", "PLUG"]
     ]
-    readonly property var zoneNames: ({ top: "Top bar", dock: bottom ? "Bottom panel" : "Dock", p1: "Panel 1", p2: "Panel 2", p3: "Panel 3", p4: "Panel 4" })
+    readonly property var zoneNames: ({ top: L.t("Top bar"), dock: bottom ? L.t("Bottom panel") : L.t("Dock"), p1: L.t("Panel 1"), p2: L.t("Panel 2"), p3: L.t("Panel 3"), p4: L.t("Panel 4") })
 
     function defaults() {
         const panel = name => ({ on: false, hide: "covered", size: 40, apps: [], name: name });
@@ -153,7 +159,10 @@ Singleton {
     readonly property var other: otherBars === "own" && (bottom ? data.bottomOther : data.layoutOther)
         ? current(data.layoutOther, data.bottomOther) : main
 
-    function isMain(screen) { return screen === Quickshell.screens[0]; }
+    property string mainName: ""        // the socket of the chosen main screen, from Screens
+    function isMain(screen) {
+        return Quickshell.screens.some(s => s.name === mainName) ? screen?.name === mainName : screen === Quickshell.screens[0];
+    }
     function layoutFor(screen) { return isMain(screen) ? main : other; }
     function barsOn(screen) { return screens === "all" || isMain(screen); }
 
@@ -204,6 +213,21 @@ Singleton {
     Timer { id: save; interval: 60; onTriggered: { own.restart(); file.writeAdapter(); } }
     // Our own writing is not news: reading it back would undo a choice made in that very moment.
     Timer { id: own; interval: 700 }
+    // The system's keyboard, chosen in the installer.
+    readonly property string kbSystem: kbSystems[0]
+    // It can be two at once: English and Russian.
+    readonly property var kbSystems: {
+        const words = what => (keyboardFile.text().match(new RegExp('"Xkb' + what + '"\\s+"([^"]*)')) ?? ["", ""])[1].split(",");
+        const variants = words("Variant");
+        return words("Layout").map((layout, i) => (layout || "de") + (variants[i] ? ":" + variants[i] : ""));
+    }
+    FileView {
+        id: keyboardFile
+        path: "/etc/X11/xorg.conf.d/00-keyboard.conf"
+        printErrors: false
+        watchChanges: true
+        onFileChanged: reload()
+    }
     FileView {
         id: file
         printErrors: false
@@ -252,6 +276,7 @@ Singleton {
             property bool sounds: true
             property bool welcome: true
             property var screenModes: ({})
+            property string mainScreen: ""
             property string arrangement: "top"
             property string position: "float"
             property bool windowHalo: false
@@ -298,6 +323,11 @@ Singleton {
             property bool touchNatural: true
             property bool touchTap: true
             property bool touchTyping: true
+            property bool gesturesOn: true
+            property var gestures: ({})
+            property int workspaces: 4
+            property bool workspacesOwn: false
+            property var screenSlots: ({})
             property string night: "off"
             property int nightFrom: 1260
             property int nightTo: 420

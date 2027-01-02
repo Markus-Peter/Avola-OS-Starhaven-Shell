@@ -27,7 +27,7 @@ Item {
 
     // Time adds up times speed, so nothing jumps; the shaders repeat.
     readonly property var motion: sheet.motion?.format === "motion-1" ? sheet.motion : null
-    readonly property bool living: !!motion && Settings.motion && !own && visible
+    readonly property bool living: !!motion && Settings.motion && Settings.animations && !own && visible
     readonly property var flow: Object.assign({ amp_px: 7, scale_px: 352, speed_px: 10 }, motion?.flow ?? {})
     readonly property var pulse: Object.assign({ rate_hz: 0.36, depth: 0.45 }, motion?.pulse ?? {})
     readonly property var parts: motion?.particles?.[Theme.mode] ?? []

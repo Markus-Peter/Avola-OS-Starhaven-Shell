@@ -92,7 +92,7 @@ Singleton {
         System.run(["/usr/bin/python3", "-B", Quickshell.shellPath("pictures.py"), "bing"], "", (code, text, error) => {
             if (text !== "")
                 collection = text.split("\n")[0];
-            trouble = code === 0 ? "" : "Today's picture could not be loaded, the last one stays.";
+            trouble = code === 0 ? "" : L.t("Today's picture could not be loaded, the last one stays.");
             soon.running = code !== 0;
         });
     }

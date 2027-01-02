@@ -46,7 +46,19 @@ names = {
     "theme_selected_bg_color": "accent", "theme_selected_fg_color": "onAccent",
 }
 css = MARK + "\n" + "".join(f"@define-color {name} {c[role]};\n" for name, role in names.items())
-for version in ("gtk-3.0", "gtk-4.0"):
+# The older GTK draws its own greys and only follows if told for each part. Firefox reads its colours
+# from there: headerbar is its tab bar, menu its menus (with our /etc/firefox/defaults/pref/avola.js).
+css3 = css + """@define-color theme_bg_color @window_bg_color;
+@define-color theme_fg_color @window_fg_color;
+@define-color theme_base_color @view_bg_color;
+@define-color theme_text_color @view_fg_color;
+window, .background { background-color: @window_bg_color; color: @window_fg_color; }
+headerbar, .titlebar { background-image: none; background-color: @headerbar_bg_color; color: @headerbar_fg_color; }
+menu, .menu, .context-menu, popover.background { background-color: @popover_bg_color; color: @popover_fg_color; }
+entry, textview text, .view { background-image: none; background-color: @view_bg_color; color: @view_fg_color; }
+.view:selected, entry selection, textview text selection { background-color: @accent_bg_color; color: @accent_fg_color; }
+"""
+for version, css in (("gtk-3.0", css3), ("gtk-4.0", css)):
     file = config / version / "gtk.css"
     # A file of your own stays as it is.
     if not file.exists() or file.read_text().startswith(MARK):
@@ -115,6 +127,10 @@ if template.is_dir():
     run("gsettings", "set", interface, "cursor-theme", name)
     run("gsettings", "set", interface, "cursor-size", size)
     run("hyprctl", "setcursor", name, size)
+    # Programs of the older kind (X11, such as Claude Desktop) look here, also while they run.
+    # Otherwise they take a black and white pointer in a size of their own.
+    (state / "xresources").write_text(f"Xcursor.theme: {name}\nXcursor.size: {size}\n")
+    run("xrdb", "-merge", "-nocpp", str(state / "xresources"))
 
 # PTLA-portal draws app icons in the theme's colours, if that is switched on there.
 run("ptla", "--retint", "--if-changed", "--accent", c["accent"], "--window", c["window"], "--text", c["text"])

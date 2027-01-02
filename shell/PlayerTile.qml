@@ -7,7 +7,7 @@ Item {
 
     Text {
         visible: !tile.player
-        text: "Nothing playing"
+        text: L.t("Nothing playing")
         color: Theme.text
         opacity: 0.6
         font.pixelSize: 12

@@ -19,7 +19,7 @@ Item {
     Row {
         id: when
         spacing: 8
-        Text { anchors.verticalCenter: parent.verticalCenter; text: "In"; color: Theme.text; font.pixelSize: 12 }
+        Text { anchors.verticalCenter: parent.verticalCenter; text: L.t("In"); color: Theme.text; font.pixelSize: 12 }
         RoundButton { icon: "minus"; onClicked: tile.change(-1) }
         Field {
             id: amount
@@ -29,15 +29,15 @@ Item {
             onAccepted: tile.start()
         }
         RoundButton { icon: "plus"; onClicked: tile.change(1) }
-        Text { anchors.verticalCenter: parent.verticalCenter; text: "min"; color: Theme.text; font.pixelSize: 12 }
+        Text { anchors.verticalCenter: parent.verticalCenter; text: L.t("min"); color: Theme.text; font.pixelSize: 12 }
     }
     Field {
         id: words
         anchors { top: when.bottom; topMargin: 10; left: parent.left; right: go.left; rightMargin: 8 }
-        hint: "Remind me to\u2026"
+        hint: L.t("Remind me to\u2026")
         onAccepted: tile.start()
     }
-    PushButton { id: go; anchors.right: parent.right; anchors.top: words.top; text: "Start"; onClicked: tile.start() }
+    PushButton { id: go; anchors.right: parent.right; anchors.top: words.top; text: L.t("Start"); onClicked: tile.start() }
 
     ListView {
         anchors { top: words.bottom; topMargin: 10; left: parent.left; right: parent.right; bottom: parent.bottom }
@@ -60,7 +60,7 @@ Item {
             Text {
                 id: left_
                 anchors { right: gone.left; rightMargin: 8; verticalCenter: parent.verticalCenter }
-                text: "in " + entry.modelData[2] + " min"
+                text: L.t("in %1 min", entry.modelData[2])
                 color: Theme.text
                 opacity: 0.6
                 font.pixelSize: 11

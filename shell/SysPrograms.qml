@@ -9,7 +9,7 @@ Column {
     property string open: ""
 
     Component.onCompleted: System.ask(["programs"], r => kinds = r)
-    function name(kind) { return kind.fits.find(f => f[0] === kind.now)?.[1] ?? (kind.fits.length ? "not chosen" : "no program installed"); }
+    function name(kind) { return kind.fits.find(f => f[0] === kind.now)?.[1] ?? (kind.fits.length ? L.t("not chosen") : L.t("no program installed")); }
 
     Repeater {
         model: part.kinds
@@ -19,7 +19,7 @@ Column {
             width: part.width
             spacing: 2
             Line {
-                label: kind.modelData.kind
+                label: L.t(kind.modelData.kind)
                 detail: part.name(kind.modelData)
                 on: part.open === kind.modelData.kind
                 onClicked: part.open = on ? "" : kind.modelData.kind

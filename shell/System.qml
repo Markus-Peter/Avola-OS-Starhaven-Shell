@@ -44,7 +44,7 @@ Singleton {
         run(command, input, (code, text, error) => {
             // pkexec: 126 is a closed password window, 127 a wrong password.
             const refused = code === 126 || code === 127 || /not authorized|authentication is required|access denied/i.test(error);
-            done(code === 0, code === 0 ? "" : refused ? "Not changed: no password was given." : error.split("\n").pop() || "That did not work.");
+            done(code === 0, code === 0 ? "" : refused ? L.t("Not changed: no password was given.") : L.said(error.split("\n").pop()) || L.t("That did not work."));
         });
     }
     // Through our own helper: timedatectl gives up after 25 seconds, while you still type.

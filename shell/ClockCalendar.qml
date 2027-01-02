@@ -8,7 +8,8 @@ Item {
     property int year: today.getFullYear()
     property int month: today.getMonth()
     property string marked: ""
-    readonly property var lang: Qt.locale("de_AT")
+    readonly property var lang: L.formats
+    readonly property int weekStart: lang.firstDayOfWeek % 7      // Monday here, Sunday in the USA
     readonly property int decade: Math.floor(year / 10) * 10
 
     function step(n) {
@@ -58,7 +59,7 @@ Item {
         height: 28
         Text {
             anchors.verticalCenter: parent.verticalCenter
-            text: cal.view === 0 ? new Date(cal.year, cal.month, 1).toLocaleDateString(cal.lang, "MMMM yyyy")
+            text: cal.view === 0 ? L.date(new Date(cal.year, cal.month, 1), "month")
                 : cal.view === 1 ? cal.year : cal.decade + " \u2013 " + (cal.decade + 9)
             color: Theme.text
             font.pixelSize: 14
@@ -71,7 +72,7 @@ Item {
             Arrow { by: -1 }
             Text {
                 anchors.verticalCenter: parent.verticalCenter
-                text: "Today"
+                text: L.t("Today")
                 color: Theme.text
                 font.pixelSize: 12
                 MouseArea {
@@ -92,7 +93,7 @@ Item {
         anchors.top: head.bottom
         width: parent.width
         Repeater {
-            model: ["Days", "Months", "Years"]
+            model: [L.t("Days"), L.t("Months"), L.t("Years")]
             Item {
                 id: tab
                 required property string modelData
@@ -122,8 +123,7 @@ Item {
                     height: body.height / 7
                     horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter
-                    // The week starts on Monday.
-                    text: cal.lang.dayName((index + 1) % 7, Locale.ShortFormat).replace(".", "")
+                    text: cal.lang.dayName((index + cal.weekStart) % 7, Locale.ShortFormat).replace(".", "")
                     color: Theme.text
                     opacity: 0.7
                     font.pixelSize: 12
@@ -134,7 +134,7 @@ Item {
                 model: 42
                 Cell {
                     required property int index
-                    readonly property int lead: (new Date(cal.year, cal.month, 1).getDay() + 6) % 7
+                    readonly property int lead: (new Date(cal.year, cal.month, 1).getDay() + 7 - cal.weekStart) % 7
                     readonly property var date: new Date(cal.year, cal.month, index - lead + 1)
                     width: body.width / 7
                     height: body.height / 7

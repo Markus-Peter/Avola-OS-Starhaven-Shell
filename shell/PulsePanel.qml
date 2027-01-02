@@ -107,52 +107,52 @@ Popup {
                 limit: 100
                 note: panel.first(panel.now.topCpu, panel.share)
                 PulseList {
-                    title: (panel.now.cores ?? []).length + " cores"
+                    title: L.t("%1 cores", (panel.now.cores ?? []).length)
                     rows: (panel.now.cores ?? []).map((v, i) => [String(i + 1) + (panel.now.clocks?.[i] ? "   " + Meters.clock(panel.now.clocks[i]) : ""),
                         panel.percent(v), v / 100])
                 }
-                PulseList { title: "Busiest programs"; rows: panel.rowsOf(panel.now.topCpu, panel.share, 100) }
+                PulseList { title: L.t("Busiest programs"); rows: panel.rowsOf(panel.now.topCpu, panel.share, 100) }
             }
             PulseCard {
                 name: "mem"
                 width: panel.widthOf(name)
-                title: "Memory"
+                title: L.t("Memory")
                 device: Meters.size(panel.now.memTotal ?? 0)
-                values: [panel.percent(panel.now.mem), Meters.size(panel.now.memUsed ?? 0) + " used"]
-                    .concat(panel.now.swapTotal ? ["swap " + panel.percent(100 * panel.now.swapUsed / panel.now.swapTotal)] : [])
+                values: [panel.percent(panel.now.mem), L.t("%1 used", Meters.size(panel.now.memUsed ?? 0))]
+                    .concat(panel.now.swapTotal ? [L.t("Swap") + " " + panel.percent(100 * panel.now.swapUsed / panel.now.swapTotal)] : [])
                 series: [Meters.past.mem]
                 limit: 100
                 note: panel.first(panel.now.topMem, Meters.size)
                 PulseList {
-                    rows: [["Free for programs", Meters.size((panel.now.memTotal ?? 0) - (panel.now.memUsed ?? 0)), -1],
-                        ["Files kept ready", Meters.size(panel.now.cached ?? 0), -1]]
-                        .concat(panel.now.swapTotal ? [["Swap", Meters.size(panel.now.swapUsed) + " of " + Meters.size(panel.now.swapTotal), -1]] : [])
+                    rows: [[L.t("Free for programs"), Meters.size((panel.now.memTotal ?? 0) - (panel.now.memUsed ?? 0)), -1],
+                        [L.t("Files kept ready"), Meters.size(panel.now.cached ?? 0), -1]]
+                        .concat(panel.now.swapTotal ? [[L.t("Swap"), L.t("%1 of %2", Meters.size(panel.now.swapUsed), Meters.size(panel.now.swapTotal)), -1]] : [])
                 }
-                PulseList { title: "Programs with the most memory"; rows: panel.rowsOf(panel.now.topMem, Meters.size, panel.now.memTotal ?? 0) }
+                PulseList { title: L.t("Programs with the most memory"); rows: panel.rowsOf(panel.now.topMem, Meters.size, panel.now.memTotal ?? 0) }
             }
             PulseCard {
                 name: "disk"
                 width: panel.widthOf(name)
-                title: "Disk"
+                title: L.t("Disk")
                 device: (panel.now.disk ?? "") + (panel.now.diskSize ? " \u00b7 " + Meters.size(panel.now.diskSize) : "")
                 values: ["\u2193 " + panel.speed(panel.now.read ?? 0), "\u2191 " + panel.speed(panel.now.write ?? 0)]
-                    .concat(panel.now.diskTotal ? [panel.percent(100 * (1 - panel.now.diskFree / panel.now.diskTotal)) + " full"] : [])
+                    .concat(panel.now.diskTotal ? [L.t("%1 full", panel.percent(100 * (1 - panel.now.diskFree / panel.now.diskTotal)))] : [])
                 series: [Meters.past.read, Meters.past.write]
-                note: "read \u00b7 write"
-                PulseList { rows: [["Free", Meters.size(panel.now.diskFree ?? 0), -1], ["Size", Meters.size(panel.now.diskTotal ?? 0), -1]] }
-                PulseList { title: "Your programs using the disk now"; rows: panel.rowsOf(panel.now.topDisk, panel.speed, 0) }
+                note: L.t("read \u00b7 write")
+                PulseList { rows: [[L.t("Free"), Meters.size(panel.now.diskFree ?? 0), -1], [L.t("Size"), Meters.size(panel.now.diskTotal ?? 0), -1]] }
+                PulseList { title: L.t("Your programs using the disk now"); rows: panel.rowsOf(panel.now.topDisk, panel.speed, 0) }
             }
             PulseCard {
                 name: "net"
                 width: panel.widthOf(name)
-                title: "Network"
+                title: L.t("Network")
                 device: panel.now.net ?? ""
                 values: ["\u2193 " + panel.speed(panel.now.down ?? 0), "\u2191 " + panel.speed(panel.now.up ?? 0)]
                 series: [Meters.past.down, Meters.past.up]
-                note: panel.now.address ?? "not connected"
+                note: panel.now.address ?? L.t("not connected")
                 PulseList {
-                    rows: [["This computer", panel.now.address ?? "\u2013", -1], ["Router", panel.now.router ?? "\u2013", -1],
-                        ["Received since the start", Meters.size(panel.now.received ?? 0), -1], ["Sent since the start", Meters.size(panel.now.sent ?? 0), -1]]
+                    rows: [[L.t("This computer"), panel.now.address ?? "\u2013", -1], [L.t("Router"), panel.now.router ?? "\u2013", -1],
+                        [L.t("Received since the start"), Meters.size(panel.now.received ?? 0), -1], [L.t("Sent since the start"), Meters.size(panel.now.sent ?? 0), -1]]
                 }
             }
             Repeater {
@@ -169,7 +169,7 @@ Popup {
                     series: [Meters.past.gpu[index]]
                     limit: 100
                     note: g.vramTotal ? "VRAM " + Meters.size(g.vram) + " / " + Meters.size(g.vramTotal) : ""
-                    PulseList { rows: g.vramTotal ? [["Graphics memory in use", Meters.size(g.vram), g.vram / g.vramTotal], ["Graphics memory", Meters.size(g.vramTotal), -1]] : [] }
+                    PulseList { rows: g.vramTotal ? [[L.t("Graphics memory in use"), Meters.size(g.vram), g.vram / g.vramTotal], [L.t("Graphics memory"), Meters.size(g.vramTotal), -1]] : [] }
                 }
             }
             PulseCard {
@@ -179,14 +179,14 @@ Popup {
                 readonly property var b: panel.battery ?? ({ percent: 0, state: "", watts: 0, now: 0, full: 0, design: 0, cycles: 0 })
                 readonly property bool draining: b.state === "Discharging"
                 readonly property real hours: draining && b.watts > 0 ? b.now / b.watts : 0
-                title: "Battery"
+                title: L.t("Battery")
                 device: b.full > 0 ? Math.round(b.full) + " Wh" : ""
                 values: [panel.percent(b.percent)].concat(b.watts > 0 && b.state !== "Full" ? [(draining ? "\u2212" : "+") + b.watts.toFixed(1) + " W"] : [],
-                    hours > 0 ? [Math.floor(hours) + " h " + Math.round(hours % 1 * 60) + " m left"] : [])
-                note: ({ Discharging: "on battery", Charging: "charging", Full: "full" })[b.state] ?? b.state
+                    hours > 0 ? [L.t("%1 left", Math.floor(hours) + " " + L.t("h") + " " + Math.round(hours % 1 * 60) + " " + L.t("min"))] : [])
+                note: ({ Discharging: L.t("on battery"), Charging: L.t("charging"), Full: L.t("full") })[b.state] ?? b.state
                 PulseList {
-                    rows: (panel.battery?.design > 0 ? [["Health", panel.percent(100 * panel.battery.full / panel.battery.design), panel.battery.full / panel.battery.design]] : [])
-                        .concat(panel.battery?.cycles > 0 ? [["Charged so far", panel.battery.cycles + " times", -1]] : [])
+                    rows: (panel.battery?.design > 0 ? [[L.t("Health"), panel.percent(100 * panel.battery.full / panel.battery.design), panel.battery.full / panel.battery.design]] : [])
+                        .concat(panel.battery?.cycles > 0 ? [[L.t("Charged so far"), L.t("%1 times", panel.battery.cycles), -1]] : [])
                 }
             }
         }
